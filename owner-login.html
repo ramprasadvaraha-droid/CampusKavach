@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Secure CampusKavach owner sign-in for managing institution accounts and platform access.">
+  <title>Owner sign in | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ink: "#0F172A", ice: "#38BDF8", paper: "#F8FAFC" },
+          fontFamily: { sans: ["Inter", "sans-serif"], mono: ["DM Mono", "monospace"] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; --ink:#0f172a; --ice:#38bdf8; --paper:#f8fafc; --ease:cubic-bezier(.2,.75,.25,1); }
+    * { box-sizing:border-box; }
+    html { min-height:100%; scroll-behavior:smooth; }
+    body { min-width:320px; min-height:100vh; margin:0; background:var(--paper); color:var(--ink); font-family:"Inter",sans-serif; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid rgba(56,189,248,.78); outline-offset:3px; }
+    .screen { min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow:hidden; }
+    .auth-panel { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:44px clamp(26px,6vw,88px); background:var(--paper); opacity:0; animation:enter-left .9s .05s var(--ease) forwards; }
+    .back-link { position:absolute; top:37px; left:clamp(26px,4.4vw,66px); display:inline-flex; align-items:center; gap:10px; color:#556477; font-size:11px; font-weight:600; transition:color .2s ease; }
+    .back-link:hover { color:#087eae; }
+    .back-arrow { display:inline-flex; transition:transform .22s var(--ease); }
+    .back-arrow svg { width:15px; height:15px; }
+    .back-link:hover .back-arrow { transform:translateX(-4px); }
+    .auth-content { width:min(100%,430px); padding:42px 0 20px; }
+    .eyebrow { color:#5a6c7f; font:500 10px "DM Mono",monospace; letter-spacing:.19em; text-transform:uppercase; opacity:0; animation:rise .7s .16s var(--ease) forwards; }
+    .page-title { margin:13px 0 11px; color:var(--ink); font-size:clamp(31px,3.2vw,41px); font-weight:700; line-height:1.13; letter-spacing:-1.8px; opacity:0; animation:rise .72s .26s var(--ease) forwards; }
+    .intro { max-width:390px; margin:0; color:rgba(15,23,42,.78); font-size:13px; line-height:1.75; opacity:0; animation:rise .72s .36s var(--ease) forwards; }
+    .auth-card { margin-top:26px; padding:25px; border:1px solid #e6edf3; border-radius:16px; background:#fff; box-shadow:0 15px 38px rgba(15,23,42,.07),0 2px 7px rgba(15,23,42,.025); opacity:0; animation:rise .78s .46s var(--ease) forwards; }
+    .field + .field { margin-top:17px; }
+    .field-label { display:block; margin:0 0 7px 2px; color:#405064; font-size:11px; font-weight:600; transition:color .2s ease,transform .2s ease; transform-origin:left center; }
+    .field:focus-within .field-label { color:#0284c7; transform:translateY(-2px); }
+    .input-wrap { position:relative; }
+    .input-icon { position:absolute; top:50%; left:13px; width:17px; height:17px; color:#8291a0; transform:translateY(-50%); pointer-events:none; transition:color .2s ease; }
+    .field:focus-within .input-icon { color:#0284c7; }
+    .field-input { width:100%; height:48px; padding:0 42px 0 41px; border:1px solid #d8e1e9; border-radius:12px; background:#fff; color:#0f172a; font:500 12px "Inter",sans-serif; transition:border-color .2s ease,box-shadow .2s ease; }
+    .field-input::placeholder { color:#9aa7b4; opacity:1; }
+    .field-input:hover { border-color:#b7c7d4; }
+    .field-input:focus { outline:0; border-color:var(--ice); box-shadow:0 0 0 2px var(--ice),0 0 0 4px white; }
+    .password-toggle { position:absolute; top:50%; right:9px; width:31px; height:31px; display:grid; place-items:center; padding:0; border:0; border-radius:8px; background:transparent; color:#738295; cursor:pointer; transform:translateY(-50%); transition:color .18s ease,background .18s ease; }
+    .password-toggle:hover { background:#f1f7fa; color:#087eae; }
+    .password-toggle svg { width:16px; height:16px; }
+    .form-options { display:flex; justify-content:flex-end; margin-top:11px; }
+    .forgot-link { color:#087eae; font-size:10px; font-weight:600; }
+    .forgot-link:hover { color:#036b94; text-decoration:underline; text-underline-offset:3px; }
+    .submit { position:relative; width:100%; min-height:48px; display:flex; align-items:center; justify-content:center; gap:9px; margin-top:20px; padding:0 18px; overflow:hidden; border:0; border-radius:12px; background:var(--ice); box-shadow:0 8px 24px rgba(56,189,248,.38); color:var(--ink); font:700 12px "Inter",sans-serif; cursor:pointer; transition:transform .2s var(--ease),background .2s ease,box-shadow .2s ease; }
+    .submit::before { position:absolute; inset:-60% auto -60% -35%; width:24%; content:""; background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent); transform:skewX(-22deg); transition:left .55s var(--ease); }
+    .submit:hover { transform:scale(1.02); background:#0ea5e9; box-shadow:0 10px 30px rgba(56,189,248,.53); animation:button-pulse 1.45s ease-in-out infinite; }
+    .submit:hover::before { left:115%; }
+    .submit:active { transform:scale(.95); animation:none; }
+    .submit svg { width:15px; height:15px; transition:transform .2s ease; }
+    .submit:hover svg { transform:translateX(3px); }
+    .status { min-height:0; margin:0; color:#9f3f34; font-size:10px; line-height:1.5; }
+    .status[data-state="success"] { color:#087eae; }
+    .status:not(:empty) { margin-top:12px; }
+    .auth-note { max-width:410px; margin:19px 0 0; color:#647386; font-size:10px; line-height:1.8; opacity:0; animation:rise .72s .56s var(--ease) forwards; }
+    .auth-note a { color:#087eae; font-weight:650; text-decoration:underline; text-decoration-color:rgba(8,126,174,.3); text-underline-offset:3px; }
+    .auth-note a:hover { color:#036b94; text-decoration-color:currentColor; }
+    .panel-foot { position:absolute; right:30px; bottom:22px; left:30px; display:flex; justify-content:center; color:#9aa6b2; font:9px "DM Mono",monospace; opacity:0; animation:rise .7s .66s var(--ease) forwards; }
+
+    .showcase { position:relative; isolation:isolate; min-width:0; display:flex; flex-direction:column; overflow:hidden; padding:35px clamp(30px,5vw,72px) 28px; background:#0f172a; color:#fff; opacity:0; animation:enter-right .95s .12s var(--ease) forwards; }
+    .showcase::before { position:absolute; z-index:-2; inset:0; content:""; background:radial-gradient(ellipse at 73% 19%,rgba(30,64,91,.28),transparent 42%),linear-gradient(150deg,#0f172a 4%,#111e32 56%,#0c1728); }
+    .showcase::after { position:absolute; z-index:-2; inset:0; content:""; opacity:.15; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E"); mix-blend-mode:soft-light; }
+    .glow { position:absolute; z-index:-1; width:530px; height:470px; border-radius:50%; filter:blur(95px); opacity:.2; pointer-events:none; }
+    .glow-one { top:-230px; right:-115px; background:radial-gradient(ellipse at 45% 55%,#0ea5e9,rgba(56,189,248,.55) 28%,transparent 72%); animation:orbit-one 22s ease-in-out infinite alternate; }
+    .glow-two { bottom:-285px; left:-185px; width:600px; height:530px; opacity:.15; background:radial-gradient(ellipse at center,#0891b2,rgba(56,189,248,.35) 31%,transparent 72%); animation:orbit-two 27s ease-in-out infinite alternate; }
+    .glow-three { top:43%; right:-300px; width:550px; height:450px; opacity:.14; background:radial-gradient(ellipse at center,#334155,transparent 70%); animation:orbit-three 31s ease-in-out infinite alternate; }
+    .showcase-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:14px; color:#d3dce7; font-size:11px; font-weight:600; opacity:0; animation:reveal-right .75s .3s var(--ease) forwards; }
+    .brand { display:inline-flex; align-items:center; gap:9px; }
+    .brand-mark { width:27px; height:27px; display:grid; place-items:center; border:1px solid rgba(56,189,248,.27); border-radius:8px; background:rgba(56,189,248,.08); }
+    .brand-mark svg { width:19px; height:19px; }
+    .slash { color:#526174; font-weight:400; }
+    .console-tag { display:inline-flex; align-items:center; gap:6px; color:#9cacbd; font:9px "DM Mono",monospace; }
+    .console-tag svg { width:13px; height:13px; color:#6ee7b7; }
+    .showcase-content { position:relative; z-index:1; width:min(100%,500px); margin:auto; padding:42px 0 50px; }
+    .kicker { display:inline-flex; align-items:center; gap:9px; color:#7dd3fc; font:500 10px "DM Mono",monospace; letter-spacing:.18em; opacity:0; animation:rise .72s .42s var(--ease) forwards; }
+    .kicker-dot { width:6px; height:6px; border-radius:50%; background:#38bdf8; box-shadow:0 0 14px rgba(56,189,248,.75); }
+    .showcase-title { max-width:500px; margin:17px 0 15px; color:#f8fafc; font-size:clamp(40px,5.2vw,62px); font-weight:700; line-height:1.045; letter-spacing:-3.3px; opacity:0; animation:reveal-right .85s .52s var(--ease) forwards; }
+    .showcase-title em { color:#7dd3fc; font-style:normal; }
+    .showcase-copy { max-width:450px; margin:0; color:#b6c4d3; font-size:13px; line-height:1.85; opacity:0; animation:rise .78s .64s var(--ease) forwards; }
+    .owner-message { width:fit-content; max-width:100%; display:flex; align-items:center; gap:10px; margin-top:18px; padding:9px 13px; border:1px solid rgba(125,211,252,.17); border-radius:10px; background:rgba(15,23,42,.36); box-shadow:inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter:blur(12px); opacity:0; animation:rise .78s .72s var(--ease) forwards; }
+    .message-icon { width:27px; height:27px; display:grid; place-items:center; flex:0 0 auto; border:1px solid rgba(110,231,183,.18); border-radius:8px; background:rgba(110,231,183,.08); color:#86efc4; }
+    .message-icon svg { width:14px; height:14px; }
+    .message-label { display:block; color:#7dd3fc; font:500 7px "DM Mono",monospace; letter-spacing:.12em; }
+    .message-copy { display:block; margin-top:3px; color:#d6e1eb; font-size:9px; font-weight:500; }
+    .message-pulse { width:6px; height:6px; flex:0 0 auto; margin-left:5px; border-radius:50%; background:#6ee7b7; animation:pulse 2.4s ease-out infinite; }
+
+    .console { position:relative; overflow:hidden; margin-top:25px; border:1px solid rgba(191,219,254,.17); border-radius:14px; background:linear-gradient(135deg,rgba(30,41,59,.8),rgba(15,23,42,.78)); box-shadow:0 25px 65px rgba(2,8,23,.35),inset 0 1px 0 rgba(255,255,255,.055); backdrop-filter:blur(20px); opacity:0; animation:rise .85s .78s var(--ease) forwards; }
+    .console-bar { height:39px; display:flex; align-items:center; justify-content:space-between; padding:0 13px; border-bottom:1px solid rgba(148,163,184,.12); }
+    .console-name { display:flex; align-items:center; gap:7px; color:#dce7f2; font-size:8px; font-weight:650; }
+    .mini-k { width:17px; height:17px; display:grid; place-items:center; border-radius:5px; background:rgba(56,189,248,.16); color:#7dd3fc; font-size:8px; font-weight:800; }
+    .console-live { display:inline-flex; align-items:center; gap:6px; color:#8da0b3; font:8px "DM Mono",monospace; }
+    .live-dot { width:5px; height:5px; border-radius:50%; background:#34d399; box-shadow:0 0 8px rgba(52,211,153,.65); }
+    .console-grid { display:grid; grid-template-columns:88px 1fr; min-height:175px; }
+    .console-nav { padding:14px 9px; border-right:1px solid rgba(148,163,184,.1); }
+    .console-nav-label { margin:0 0 9px; color:#72849a; font:7px "DM Mono",monospace; text-transform:uppercase; }
+    .console-nav-item { height:23px; display:flex; align-items:center; gap:6px; margin-bottom:3px; padding:0 6px; border-radius:5px; color:#90a1b3; font-size:7px; }
+    .console-nav-item svg { width:10px; height:10px; }
+    .console-nav-item.active { background:rgba(56,189,248,.12); color:#7dd3fc; }
+    .console-main { min-width:0; padding:14px; }
+    .console-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .console-heading strong { color:#e2eaf2; font-size:9px; font-weight:650; }
+    .console-date { color:#8192a4; font:7px "DM Mono",monospace; }
+    .owner-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:12px; }
+    .owner-stat { min-width:0; padding:9px 8px 8px; border:1px solid rgba(148,163,184,.12); border-radius:7px; background:rgba(255,255,255,.025); }
+    .stat-label { display:block; overflow:hidden; color:#8292a4; font-size:6px; white-space:nowrap; text-overflow:ellipsis; }
+    .stat-value { display:block; margin-top:5px; color:#f1f5f9; font:500 15px "DM Mono",monospace; font-variant-numeric:tabular-nums; letter-spacing:-.8px; }
+    .stat-trend { display:block; margin-top:3px; color:#6ee7b7; font:6px "DM Mono",monospace; }
+    .activity-list { margin-top:9px; padding:9px 10px 7px; border:1px solid rgba(148,163,184,.1); border-radius:7px; background:rgba(255,255,255,.016); }
+    .activity-heading { display:flex; align-items:center; justify-content:space-between; color:#91a0b0; font-size:7px; }
+    .activity-heading span:last-child { color:#7dd3fc; font:7px "DM Mono",monospace; }
+    .activity-row { display:flex; align-items:center; gap:7px; margin-top:8px; color:#c6d3df; font-size:7px; }
+    .activity-mark { width:17px; height:17px; display:grid; place-items:center; flex:0 0 auto; border-radius:5px; background:rgba(56,189,248,.11); color:#7dd3fc; font-size:7px; font-weight:700; }
+    .activity-row small { margin-left:auto; color:#708195; font:6px "DM Mono",monospace; }
+    .showcase-caption { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; color:#91a2b4; font-size:8px; }
+    .showcase-caption span { display:inline-flex; align-items:center; gap:7px; }
+    .showcase-caption svg { width:12px; height:12px; color:#7dd3fc; }
+    .showcase-caption span:last-child { color:#7690a3; font:8px "DM Mono",monospace; }
+    .showcase-foot { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:16px; color:#8291a4; font-size:9px; opacity:0; animation:rise .75s .95s var(--ease) forwards; }
+    .showcase-foot span:first-child { display:inline-flex; align-items:center; gap:8px; }
+    .foot-icon { width:14px; height:14px; color:#9babbb; }
+    .showcase-foot span:last-child { color:#607185; font:8px "DM Mono",monospace; }
+
+    @keyframes enter-left { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes enter-right { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes reveal-right { from { opacity:0; transform:translateX(18px); filter:blur(4px); } to { opacity:1; transform:translateX(0); filter:blur(0); } }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes orbit-one { from { transform:translate3d(0,0,0) scale(.93); } to { transform:translate3d(-85px,65px,0) scale(1.08); } }
+    @keyframes orbit-two { from { transform:translate3d(15px,0,0) scale(1); } to { transform:translate3d(85px,-50px,0) scale(1.1); } }
+    @keyframes orbit-three { from { transform:translate3d(0,-30px,0); } to { transform:translate3d(-45px,45px,0); } }
+    @keyframes dashboard-drift { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+    @keyframes button-pulse { 0%,100% { box-shadow:0 10px 30px rgba(56,189,248,.48); } 50% { box-shadow:0 10px 35px rgba(56,189,248,.68); } }
+    @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(110,231,183,.45); } 70%,100% { box-shadow:0 0 0 7px rgba(110,231,183,0); } }
+
+    @media (max-width:900px) {
+      .auth-panel { padding-inline:clamp(24px,5vw,48px); }
+      .back-link { left:clamp(24px,4vw,44px); }
+      .showcase { padding-inline:clamp(25px,4.5vw,48px); }
+      .showcase-title { font-size:clamp(38px,5.5vw,50px); }
+      .console-grid { grid-template-columns:72px 1fr; }
+      .console-main { padding-inline:10px; }
+    }
+    @media (max-width:700px) {
+      .screen { display:flex; flex-direction:column; overflow:visible; }
+      .auth-panel { min-height:100svh; padding:90px 25px 62px; }
+      .back-link { top:24px; left:24px; }
+      .auth-content { width:min(100%,440px); padding:20px 0; }
+      .page-title { font-size:clamp(32px,8vw,40px); }
+      .intro { font-size:12px; }
+      .auth-card { margin-top:23px; padding:22px; }
+      .panel-foot { bottom:17px; }
+      .showcase { min-height:720px; padding:26px 25px 24px; }
+      .showcase-content { width:min(100%,510px); padding:70px 0 52px; }
+      .showcase-title { max-width:470px; font-size:clamp(43px,11vw,59px); }
+      .showcase-copy { font-size:12px; }
+      .console-grid { grid-template-columns:82px 1fr; }
+    }
+    @media (max-width:430px) {
+      .showcase { min-height:680px; padding-inline:20px; }
+      .console-tag { font-size:8px; }
+      .showcase-title { font-size:clamp(39px,10.5vw,48px); letter-spacing:-2.5px; }
+      .showcase-copy { font-size:11px; }
+      .console-grid { grid-template-columns:64px 1fr; min-height:158px; }
+      .console-nav { padding-inline:5px; }
+      .console-nav-item { gap:4px; padding-inline:4px; font-size:6px; }
+      .console-main { padding:11px 8px; }
+      .owner-stats { gap:4px; }
+      .owner-stat { padding-inline:5px; }
+      .stat-value { font-size:13px; }
+      .activity-list { padding-inline:7px; }
+      .activity-row { gap:5px; font-size:6px; }
+      .showcase-foot { font-size:8px; }
+      .showcase-foot span:last-child { font-size:7px; }
+    }
+    @media (max-height:780px) and (min-width:701px) {
+      .auth-panel { padding-block:28px; }
+      .auth-content { padding-top:35px; }
+      .page-title { font-size:34px; }
+      .intro { font-size:12px; }
+      .auth-card { margin-top:19px; padding:21px; }
+      .showcase { padding-block:25px 21px; }
+      .showcase-content { padding-block:27px 30px; }
+      .showcase-title { font-size:48px; }
+      .owner-message { margin-top:13px; }
+      .console { margin-top:19px; }
+      .console-grid { min-height:155px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-delay:0ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+      .auth-panel,.showcase,.eyebrow,.page-title,.intro,.auth-card,.auth-note,.panel-foot,.showcase-top,.kicker,.showcase-title,.showcase-copy,.owner-message,.console,.showcase-foot { opacity:1; transform:none; filter:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen">
+    <section class="auth-panel" aria-labelledby="page-title">
+      <a class="back-link" href="index.html"><span class="back-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4 6.5 10l6 6"/></svg></span>Return to CampusKavach home</a>
+      <div class="auth-content">
+        <div class="eyebrow">Owner portal</div>
+        <h1 class="page-title" id="page-title">Sign in to your workspace</h1>
+        <p class="intro">Use your CampusKavach owner credentials to manage institution accounts and platform access.</p>
+        <form class="auth-card" id="owner-login">
+          <div class="field"><label class="field-label" for="owner-email">Work email</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="m3.5 5.5 6.5 5 6.5-5"/></svg><input class="field-input" id="owner-email" name="email" type="email" autocomplete="username" placeholder="you@campuskavach.com" required></div></div>
+          <div class="field"><label class="field-label" for="owner-password">Password</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="13" height="9" rx="2"/><path d="M6.5 8.5V6a3.5 3.5 0 0 1 7 0v2.5m-3.5 4v1.5"/></svg><input class="field-input" id="owner-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="owner-password"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10s2.9-5 8-5 8 5 8 5-2.9 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2.2"/></svg></button></div></div>
+          <div class="form-options"><a class="forgot-link" href="mailto:hello@campuskavach.com?subject=Owner%20password%20reset">Forgot password?</a></div>
+          <button class="submit" type="submit">Sign in <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></button>
+          <p class="status" id="owner-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-note">Owner access is reserved for CampusKavach platform administration. For campus operations, use <a href="institution-login.html">Institution sign-in</a>.</p>
+      </div>
+      <div class="panel-foot"><span>SECURE OWNER ACCESS &nbsp;&middot;&nbsp; CAMPUSKAVACH</span></div>
+    </section>
+
+    <aside class="showcase" aria-label="CampusKavach owner console overview">
+      <div class="glow glow-one" aria-hidden="true"></div><div class="glow glow-two" aria-hidden="true"></div><div class="glow glow-three" aria-hidden="true"></div>
+      <div class="showcase-top"><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 36 24 10l19 26" stroke="#E2E8F0"/><path d="M12 36 24 20l12 16" stroke="#E2E8F0"/><path d="M19 36l5-6 5 6" stroke="#38BDF8"/></svg></span><span>CampusKavach <span class="slash">/</span> Owner Console</span></div><span class="console-tag"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>PLATFORM ACCESS</span></div>
+      <div class="showcase-content">
+        <div class="kicker"><span class="kicker-dot"></span>ONE VIEW. EVERY INSTITUTION.</div>
+        <h2 class="showcase-title">Every campus.<br><em>One clear view.</em></h2>
+        <p class="showcase-copy">Manage institution accounts, oversee platform activity, and keep campus access organized from one secure owner workspace.</p>
+        <div class="owner-message"><span class="message-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.2 3.8 5v4c0 3.8 2.6 6.4 6.2 8.1 3.6-1.7 6.2-4.3 6.2-8.1V5L10 2.2Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><span><span class="message-label">PLATFORM OVERSIGHT</span><span class="message-copy">A clear view across every campus you manage.</span></span><i class="message-pulse" aria-hidden="true"></i></div>
+        <div class="console" aria-label="CampusKavach owner dashboard preview">
+          <div class="console-bar"><div class="console-name"><span class="mini-k">K</span> CampusKavach <span style="color:#71849a;font-weight:400">/ Owner overview</span></div><span class="console-live"><i class="live-dot"></i>ALL SYSTEMS</span></div>
+          <div class="console-grid">
+            <div class="console-nav" aria-hidden="true"><p class="console-nav-label">Platform</p><div class="console-nav-item active"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Overview</div><div class="console-nav-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 14V6l6-4 6 4v8M5 14v-4h6v4"/></svg>Institutions</div><div class="console-nav-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14a4.5 4.5 0 0 1 9 0m1-10a2.5 2.5 0 0 1 0 5m.5 2a3.5 3.5 0 0 1 2.5 3"/></svg>Users</div><div class="console-nav-item"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2v2m0 8v2m6-6h-2m-8 0H2m10.2-4.2-1.4 1.4m-5.6 5.6-1.4 1.4m8.4 0-1.4-1.4M5.2 5.2 3.8 3.8"/><circle cx="8" cy="8" r="2.5"/></svg>Settings</div></div>
+            <div class="console-main"><div class="console-heading"><strong>Platform overview</strong><span class="console-date">14 OCT 2026</span></div>
+              <div class="owner-stats"><div class="owner-stat"><span class="stat-label">Institutions</span><span class="stat-value">24</span><span class="stat-trend">+3 THIS QUARTER</span></div><div class="owner-stat"><span class="stat-label">Active campuses</span><span class="stat-value">21</span><span class="stat-trend">87.5% ACTIVE</span></div><div class="owner-stat"><span class="stat-label">Staff accounts</span><span class="stat-value">1.2k</span><span class="stat-trend">ALL CAMPUSES</span></div></div>
+              <div class="activity-list"><div class="activity-heading"><span>Recent institution activity</span><span>VIEW ALL &rarr;</span></div><div class="activity-row"><span class="activity-mark">N</span><span>Northfield Campus <small>New institution setup</small></span><small>12 MIN AGO</small></div><div class="activity-row"><span class="activity-mark">W</span><span>Westbridge Hostel <small>Staff access updated</small></span><small>1 HR AGO</small></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="showcase-caption"><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 2.5 4v3.5c0 3.4 2.3 5.7 5.5 7 3.2-1.3 5.5-3.6 5.5-7V4L8 1.5Z"/><path d="m5.5 8 1.7 1.7L10.8 6"/></svg>One platform, every campus</span><span>OWNER WORKSPACE</span></div>
+      </div>
+      <div class="showcase-foot"><span><svg class="foot-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 3.5 5v4c0 4 2.7 6.8 6.5 8.5 3.8-1.7 6.5-4.5 6.5-8.5V5L10 2Z"/><path d="m7 10 2 2 4-4"/></svg>CampusKavach platform administration</span><span>OWNER ACCESS ONLY</span></div>
+    </aside>
+  </main>
+  <script>
+    const passwordInput = document.querySelector("#owner-password");
+    const passwordToggle = document.querySelector(".password-toggle");
+    const loginForm = document.querySelector("#owner-login");
+    const formStatus = document.querySelector("#owner-status");
+
+    passwordToggle.addEventListener("click", () => {
+      const shouldShow = passwordInput.type === "password";
+      passwordInput.type = shouldShow ? "text" : "password";
+      passwordToggle.setAttribute("aria-pressed", String(shouldShow));
+      passwordToggle.setAttribute("aria-label", shouldShow ? "Hide password" : "Show password");
+    });
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = loginForm.querySelector("button[type=submit]");
+      submitButton.disabled = true;
+      formStatus.textContent = "";
+      try {
+        const response = await fetch("/api/auth/owner/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ email: loginForm.elements.email.value, password: loginForm.elements.password.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Sign-in failed.");
+        formStatus.dataset.state = "success";
+        formStatus.textContent = "Sign-in successful. Your secure owner session is active.";
+        window.location.assign("/owner-dashboard.html");
+      } catch (error) {
+        formStatus.dataset.state = "error";
+        formStatus.textContent = error instanceof TypeError
+          ? "Unable to reach the sign-in service. Start the CampusKavach server and try again."
+          : error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

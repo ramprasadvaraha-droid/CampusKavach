@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="View linked children and request hostel permissions.">
+  <title>Family Dashboard | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f8; --line:#d9e4e8; --blue:#087eae; --green:#0d7259; }
+    * { box-sizing:border-box; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 12% 0%,rgba(186,230,253,.32),transparent 40%),linear-gradient(160deg,#f7fafb,#f2f7f6); color:var(--ink); font-family:Inter,sans-serif; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(8,126,174,.55); outline-offset:3px; }
+    .page { width:min(1180px,100%); min-height:100vh; margin:auto; padding:24px clamp(16px,3vw,40px) 38px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:82px; padding:16px 20px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.86); box-shadow:0 10px 28px rgba(15,44,57,.05); }
+    .brand { margin:0 0 5px; color:#53717b; font:500 10px "DM Mono",monospace; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(23px,3vw,34px); letter-spacing:-1px; }
+    .button { min-height:42px; padding:0 15px; border:1px solid #ccdce3; border-radius:9px; background:white; color:#263b4c; font:600 13px Inter,sans-serif; cursor:pointer; }
+    .button.primary { border-color:var(--green); background:var(--green); color:white; }
+    .intro { margin:32px 0 20px; }
+    .eyebrow { margin:0 0 8px; color:#527168; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .intro h2 { margin:0; font-size:clamp(32px,5vw,56px); line-height:1; letter-spacing:-2px; }
+    .intro p:last-child { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .children { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+    .child-card { padding:19px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.88); box-shadow:0 8px 22px rgba(15,44,57,.035); }
+    .child-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .child-name { margin:0; font-size:21px; font-weight:750; overflow-wrap:anywhere; }
+    .child-id { margin:6px 0 0; color:#667987; font:12px "DM Mono",monospace; }
+    .attendance { display:inline-flex; min-height:30px; align-items:center; padding:0 10px; border-radius:7px; background:#d8f3e8; color:#0a7257; font-size:11px; font-weight:800; text-transform:uppercase; }
+    .attendance.outside { background:#fff0da; color:#94551c; }
+    .child-room { margin:18px 0 0; color:#536778; font-size:13px; }
+    .outside-time { margin:7px 0 0; color:#94551c; font-size:12px; }
+    .section { margin-top:30px; padding-top:21px; border-top:1px solid #d8e2e3; }
+    .section-title { margin:0 0 15px; font-size:24px; font-weight:800; letter-spacing:-.8px; }
+    .alert-list { display:grid; gap:10px; }
+    .alert-card { padding:14px 16px; border-left:3px solid #bd6328; border-radius:6px; background:#fff; }
+    .alert-title { margin:0; font-size:14px; font-weight:750; }
+    .alert-detail { margin:5px 0 0; color:#5f7180; font-size:12px; line-height:1.55; }
+    .request-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .field { display:flex; flex-direction:column; gap:7px; min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { color:#354a5a; font-size:12px; font-weight:700; }
+    .field input,.field select,.field textarea { width:100%; min-height:45px; padding:10px 12px; border:1px solid #cad9df; border-radius:8px; background:#fff; color:var(--ink); font:500 14px Inter,sans-serif; }
+    .field textarea { min-height:96px; resize:vertical; }
+    .form-actions { grid-column:1/-1; display:flex; align-items:center; gap:12px; }
+    .message { min-height:20px; margin:0; color:var(--green); font-size:13px; }
+    .message.error { color:#ad3f33; }
+    .request-list { display:grid; gap:10px; }
+    .request-card { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:15px 16px; border:1px solid var(--line); border-radius:9px; background:rgba(255,255,255,.82); }
+    .request-name { margin:0; font-size:14px; font-weight:750; }
+    .request-detail { margin:5px 0 0; color:#5f7180; font-size:12px; line-height:1.55; white-space:pre-line; }
+    .request-status { flex:0 0 auto; padding:6px 9px; border-radius:6px; background:#eef2f5; color:#435568; font-size:10px; font-weight:800; text-transform:uppercase; }
+    .request-status.approved { background:#d8f3e8; color:#0a7257; }
+    .request-status.declined { background:#fff0ed; color:#a33c31; }
+    .empty { padding:22px; border:1px dashed #bccbd0; border-radius:9px; color:#687987; font-size:13px; line-height:1.6; text-align:center; }
+    .foot { margin-top:28px; color:#83929c; font:9px "DM Mono",monospace; text-align:center; }
+    @media(max-width:620px) { .page { padding:14px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; padding:15px; } .topbar .button { width:100%; } .request-form { grid-template-columns:1fr; } .field.full,.form-actions { grid-column:auto; } .form-actions { align-items:stretch; flex-direction:column; } .request-card { flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div><p class="brand">CampusKavach Family</p><h1 id="institution-name">Parent dashboard</h1></div>
+      <button class="button" id="signout" type="button">Sign out</button>
+    </header>
+
+    <section class="intro"><p class="eyebrow">Verified family access</p><h2>Your children</h2><p>View the latest hostel attendance status and send permission requests to the institution.</p></section>
+    <section id="children" class="children" aria-label="Linked children"><p class="empty">Loading linked children...</p></section>
+
+    <section class="section" aria-labelledby="attendance-alerts-title">
+      <h3 class="section-title" id="attendance-alerts-title">Attendance alerts</h3>
+      <div id="attendance-alert-list" class="alert-list" role="log" aria-live="polite"><p class="empty">Loading attendance alerts...</p></div>
+    </section>
+
+    <section class="section" aria-labelledby="permission-title">
+      <h3 class="section-title" id="permission-title">Request permission</h3>
+      <form id="permission-form" class="request-form">
+        <div class="field full"><label for="request-child">Child</label><select id="request-child" name="studentId" required><option value="">Loading...</option></select></div>
+        <div class="field"><label for="request-from">Leaving at</label><input id="request-from" name="requestedFrom" type="datetime-local" required></div>
+        <div class="field"><label for="request-until">Returning by</label><input id="request-until" name="requestedUntil" type="datetime-local" required></div>
+        <div class="field full"><label for="request-reason">Reason for permission</label><textarea id="request-reason" name="reason" minlength="5" maxlength="500" placeholder="Tell the institution why permission is requested" required></textarea></div>
+        <div class="form-actions"><button class="button primary" type="submit">Send request</button><p class="message" id="form-message" role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
+
+    <section class="section" aria-labelledby="history-title">
+      <h3 class="section-title" id="history-title">Permission request history</h3>
+      <div id="request-list" class="request-list"><p class="empty">Loading requests...</p></div>
+    </section>
+    <footer class="foot">PRIVATE FAMILY ACCESS · CAMPUSKAVACH</footer>
+  </main>
+  <script>
+    const childrenElement = document.querySelector("#children");
+    const attendanceAlertList = document.querySelector("#attendance-alert-list");
+    const requestList = document.querySelector("#request-list");
+    const childSelect = document.querySelector("#request-child");
+    const formMessage = document.querySelector("#form-message");
+    const permissionForm = document.querySelector("#permission-form");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function renderChildren(children) {
+      if (!children.length) {
+        childrenElement.innerHTML = '<p class="empty">No child records are linked to this verified guardian yet. Contact the institution to confirm the registered parent mobile number.</p>';
+        childSelect.innerHTML = '<option value="">No linked children</option>';
+        childSelect.disabled = true;
+        permissionForm.querySelector("button[type=submit]").disabled = true;
+        return;
+      }
+      childSelect.disabled = false;
+      permissionForm.querySelector("button[type=submit]").disabled = false;
+      childSelect.innerHTML = children.map((child) => `<option value="${escapeHTML(child.id)}">${escapeHTML(child.name)} · ${escapeHTML(child.studentId)}</option>`).join("");
+      childrenElement.innerHTML = children.map((child) => {
+        const outside = child.status === "Outside";
+        const since = outside && child.outsideSince ? `<p class="outside-time">Outside since ${escapeHTML(new Date(child.outsideSince).toLocaleString())}</p>` : "";
+        return `<article class="child-card"><div class="child-top"><div><h3 class="child-name">${escapeHTML(child.name)}</h3><p class="child-id">${escapeHTML(child.studentId)}</p></div><span class="attendance ${outside ? "outside" : ""}">${outside ? "Outside hostel" : "Inside hostel"}</span></div><p class="child-room">Room: ${escapeHTML(child.room || "Not assigned")}</p>${since}</article>`;
+      }).join("");
+    }
+
+    function renderAttendanceAlerts(alerts) {
+      if (!alerts.length) {
+        attendanceAlertList.innerHTML = '<p class="empty">No late-return alerts.</p>';
+        return;
+      }
+      attendanceAlertList.innerHTML = alerts.map((alert) => `<article class="alert-card"><p class="alert-title">${escapeHTML(alert.studentName)} has been outside the hostel for 4 hours or more</p><p class="alert-detail">Student ID: ${escapeHTML(alert.studentId)} · Since ${escapeHTML(new Date(alert.episodeStartedAt).toLocaleString())}</p></article>`).join("");
+    }
+
+    function renderRequests(requests) {
+      if (!requests.length) {
+        requestList.innerHTML = '<p class="empty">No permission requests yet.</p>';
+        return;
+      }
+      requestList.innerHTML = requests.map((request) => `<article class="request-card"><div><p class="request-name">${escapeHTML(request.studentName)}</p><p class="request-detail">${escapeHTML(new Date(request.requestedFrom).toLocaleString())} to ${escapeHTML(new Date(request.requestedUntil).toLocaleString())}\n${escapeHTML(request.reason)}${request.reviewNote ? `\nInstitution note: ${escapeHTML(request.reviewNote)}` : ""}</p></div><span class="request-status ${escapeHTML(request.status)}">${escapeHTML(request.status)}</span></article>`).join("");
+    }
+
+    async function loadDashboard() {
+      try {
+        const [session, children, alerts, requests] = await Promise.all([
+          requestJson("/api/auth/me"),
+          requestJson("/api/parent/children"),
+          requestJson("/api/parent/attendance-alerts"),
+          requestJson("/api/parent/permission-requests")
+        ]);
+        if (session.role !== "parent") {
+          window.location.replace("/parent-portal.html");
+          return;
+        }
+        document.querySelector("#institution-name").textContent = `${children.institutionName || "Institution"} · Family portal`;
+        renderChildren(children.children);
+        renderAttendanceAlerts(alerts.alerts);
+        renderRequests(requests.requests);
+      } catch (error) {
+        window.location.replace("/parent-portal.html");
+      }
+    }
+
+    permissionForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = permissionForm.querySelector("button[type=submit]");
+      submitButton.disabled = true;
+      formMessage.classList.remove("error");
+      formMessage.textContent = "";
+      try {
+        const formData = new FormData(permissionForm);
+        await requestJson("/api/parent/permission-requests", {
+          method: "POST",
+          body: JSON.stringify({
+            studentId: formData.get("studentId"),
+            requestedFrom: new Date(String(formData.get("requestedFrom"))).toISOString(),
+            requestedUntil: new Date(String(formData.get("requestedUntil"))).toISOString(),
+            reason: formData.get("reason")
+          })
+        });
+        permissionForm.reset();
+        formMessage.textContent = "Permission request sent to the institution.";
+        await loadDashboard();
+      } catch (error) {
+        formMessage.textContent = error.message;
+        formMessage.classList.add("error");
+      } finally {
+        submitButton.disabled = childSelect.disabled;
+      }
+    });
+
+    document.querySelector("#signout").addEventListener("click", async (event) => {
+      event.currentTarget.disabled = true;
+      try {
+        await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: "{}" });
+      } finally {
+        window.location.assign("/parent-portal.html");
+      }
+    });
+
+    window.setInterval(loadDashboard, 30 * 1000);
+    loadDashboard();
+  </script>
+</body>
+</html>

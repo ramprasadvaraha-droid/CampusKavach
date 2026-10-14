@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f8fafc">
+	<meta name="description" content="Automate hostel operations with CampusKavach. Connect eSSL biometrics, room allocation, and payments in one calm, clear platform.">
+	<title>CampusKavach | Hostel management, without the chaos</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #0f172a;
+			--muted: #526174;
+			--blue: #38bdf8;
+			--blue-hover: #0ea5e9;
+			--blue-pale: #e7f7ff;
+			--green: #10b981;
+			--red: #f87171;
+			--paper: #f8fafc;
+			--white: #fff;
+			--line: #e5edf3;
+			--shadow: 0 18px 55px rgba(15, 23, 42, .08);
+			--mono: "DM Mono", monospace;
+		}
+
+		* { box-sizing: border-box; }
+		html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+		body {
+			margin: 0;
+			background: var(--paper);
+			color: var(--ink);
+			font-family: "Inter", sans-serif;
+			-webkit-font-smoothing: antialiased;
+		}
+		a { color: inherit; text-decoration: none; }
+		button, a { -webkit-tap-highlight-color: transparent; }
+		button:focus-visible, a:focus-visible { outline: 3px solid #0284c7; outline-offset: 4px; }
+		.wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+		.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+		.site-header {
+			height: 76px;
+			position: sticky;
+			top: 0;
+			z-index: 10;
+			border-bottom: 1px solid rgba(226, 232, 240, .75);
+			background: rgba(248, 250, 252, .82);
+			backdrop-filter: blur(18px);
+			-webkit-backdrop-filter: blur(18px);
+		}
+		.nav { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+		.brand { display: inline-flex; align-items: center; flex-shrink: 0; font-size: 19px; font-weight: 800; letter-spacing: -.8px; }
+		.brand svg { width: 32px; height: 32px; margin-right: 10px; }
+		.nav-links { display: flex; align-items: center; gap: 30px; margin-left: auto; }
+		.mobile-login { display: none; }
+		.nav-links .mobile-register { display: none; }
+		.nav-links a, .login { color: #425166; font-size: 13px; font-weight: 600; transition: color .2s ease; }
+		.nav-links a:hover, .login:hover { color: #0284c7; }
+		.nav-actions { display: flex; align-items: center; gap: 22px; }
+		.button {
+			min-height: 48px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 9px;
+			padding: 0 19px;
+			border: 1px solid transparent;
+			border-radius: 12px;
+			font: 700 13px "Inter", sans-serif;
+			cursor: pointer;
+			transition: transform .2s ease, background .2s ease, box-shadow .2s ease, border-color .2s ease;
+		}
+		.button:hover { transform: translateY(-2px); }
+		.button-primary { color: var(--ink); background: var(--blue); box-shadow: 0 8px 24px rgba(56, 189, 248, .38); }
+		.button-primary:hover { background: var(--blue-hover); box-shadow: 0 11px 28px rgba(56, 189, 248, .45); }
+		.button-small { min-height: 42px; padding: 0 15px; font-size: 12px; }
+		.button-ghost { color: var(--ink); background: rgba(255,255,255,.56); border-color: #d7e1e9; }
+		.button-ghost:hover { border-color: #9fcfe5; background: white; }
+		.menu-toggle { display: none; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); cursor: pointer; }
+		.menu-toggle svg { width: 20px; height: 20px; vertical-align: middle; }
+
+		.hero { overflow: hidden; position: relative; padding: 76px 0 65px; }
+		.hero::before {
+			content: "";
+			position: absolute;
+			width: 700px;
+			height: 700px;
+			top: -210px;
+			right: -135px;
+			pointer-events: none;
+			background: radial-gradient(circle, rgba(125, 211, 252, .24) 0, rgba(186, 230, 253, .14) 34%, rgba(248, 250, 252, 0) 70%);
+		}
+		.hero-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); align-items: center; gap: 64px; position: relative; }
+		.hero-copy-block { min-width: 0; }
+		.eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #087eae; font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+		.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16,185,129,.12); }
+		h1 { max-width: 100%; margin: 22px 0 20px; font-size: clamp(40px, 3.8vw, 51px); line-height: 1.07; letter-spacing: -3.4px; font-weight: 800; }
+		h1 .title-line { display: block; white-space: nowrap; }
+		h1 .title-line.accent { color: #129ed1; }
+		.hero-copy { max-width: 505px; margin: 0; color: rgba(15, 23, 42, .76); font-size: 16px; line-height: 1.8; }
+		.hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+		.play-icon { width: 17px; height: 17px; }
+		.proof-points { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 23px; }
+		.proof { display: inline-flex; align-items: center; gap: 7px; color: #536274; font-size: 10px; font-weight: 600; }
+		.proof svg { width: 14px; height: 14px; color: #07976d; flex: 0 0 auto; }
+
+		.dashboard-stage { min-width: 0; position: relative; padding: 32px 0 28px 20px; perspective: 1200px; }
+		.dashboard-glow { position: absolute; inset: 9% 3% 4% 8%; border-radius: 50%; background: radial-gradient(ellipse, rgba(56,189,248,.25), rgba(125,211,252,.13) 42%, transparent 72%); filter: blur(20px); }
+		.dashboard {
+			position: relative;
+			overflow: hidden;
+			min-height: 420px;
+			border: 1px solid rgba(203, 222, 234, .88);
+			border-radius: 17px;
+			background: rgba(255,255,255,.96);
+			box-shadow: 0 30px 80px rgba(37, 90, 117, .16), 0 4px 14px rgba(15,23,42,.06);
+			animation: float 6s ease-in-out infinite;
+		}
+		.dash-top { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 17px; border-bottom: 1px solid #edf2f6; }
+		.dash-brand { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; letter-spacing: -.2px; }
+		.mini-mark { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; background: #dff5ff; color: #0284c7; font-size: 12px; font-weight: 800; }
+		.dash-top-right { display: flex; align-items: center; gap: 11px; color: #8794a2; }
+		.dash-top-right svg { width: 14px; height: 14px; }
+		.avatar { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #d9edf8; color: #176381; font-size: 9px; font-weight: 700; }
+		.dash-body { display: grid; grid-template-columns: 126px 1fr; min-height: 371px; }
+		.dash-sidebar { padding: 20px 11px; border-right: 1px solid #edf2f6; background: #fcfdfe; }
+		.side-label { padding: 0 8px; margin: 0 0 11px; color: #a0aab5; font: 9px var(--mono); text-transform: uppercase; }
+		.side-item { display: flex; align-items: center; gap: 8px; height: 32px; margin-bottom: 3px; padding: 0 8px; border-radius: 7px; color: #718092; font-size: 9px; font-weight: 600; }
+		.side-item svg { width: 13px; height: 13px; }
+		.side-item.active { background: #e7f7ff; color: #087eae; }
+		.side-spacer { height: 21px; }
+		.dash-content { min-width: 0; padding: 21px 19px; }
+		.dash-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+		.dash-heading h2 { margin: 0 0 5px; font-size: 16px; letter-spacing: -.45px; }
+		.dash-heading p { margin: 0; color: #8995a2; font-size: 9px; }
+		.date-pill { padding: 7px 9px; border: 1px solid #e6edf2; border-radius: 7px; color: #657486; font-size: 8px; white-space: nowrap; }
+		.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 18px; }
+		.metric { min-width: 0; padding: 11px 10px; border: 1px solid #edf1f4; border-radius: 9px; background: #fff; }
+		.metric-label { display: block; color: #8b98a6; font-size: 8px; }
+		.metric-value { display: block; margin-top: 6px; color: #142237; font: 500 20px var(--mono); letter-spacing: -1.1px; }
+		.metric-delta { display: inline-block; margin-top: 4px; color: #059669; font: 8px var(--mono); }
+		.metric-delta.neutral { color: #718092; }
+		.chart-panel { margin-top: 10px; padding: 12px 12px 7px; border: 1px solid #edf1f4; border-radius: 9px; }
+		.panel-heading { display: flex; justify-content: space-between; gap: 10px; color: #29384b; font-size: 9px; font-weight: 700; }
+		.chart-legend { display: flex; gap: 10px; color: #8995a2; font-size: 7px; font-weight: 500; }
+		.legend-dot { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #38bdf8; }
+		.legend-dot.green { background: #34d399; }
+		.chart { display: block; width: 100%; height: 112px; margin-top: 7px; overflow: visible; }
+		.chart-line { stroke-dasharray: 430; stroke-dashoffset: 430; animation: draw-line 2s .5s ease forwards; }
+		.dash-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+		.mini-panel { padding: 11px 12px; border: 1px solid #edf1f4; border-radius: 9px; }
+		.mini-panel-title { color: #4d5b6c; font-size: 8px; font-weight: 700; }
+		.occupancy-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+		.progress { height: 5px; flex: 1; overflow: hidden; border-radius: 5px; background: #eaf0f4; }
+		.progress span { display: block; width: 78%; height: 100%; border-radius: inherit; background: #38bdf8; transform-origin: left; animation: grow 1.2s .6s both; }
+		.occupancy-number { font: 9px var(--mono); color: #526174; }
+		.checkin { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #536274; font-size: 8px; }
+		.checkin-icon { width: 20px; height: 20px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 6px; background: #e8fbf3; color: #059669; }
+		.checkin-icon svg { width: 11px; height: 11px; }
+		.float-note { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid rgba(227, 237, 244, .95); border-radius: 11px; background: rgba(255,255,255,.94); box-shadow: 0 12px 35px rgba(15,23,42,.1); animation: note-float 5s ease-in-out infinite; }
+		.note-one { top: 12px; right: -13px; }
+		.note-two { bottom: 8px; left: -2px; animation-delay: -2.5s; }
+		.note-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: #e9fbf4; color: #059669; }
+		.note-icon.blue { background: #e8f7ff; color: #0284c7; }
+		.note-icon svg { width: 16px; height: 16px; }
+		.note-label { color: #8491a0; font-size: 8px; }
+		.note-value { margin-top: 3px; color: var(--ink); font-size: 10px; font-weight: 700; }
+
+		.trust { border-top: 1px solid #e9eff4; border-bottom: 1px solid #e9eff4; background: rgba(255,255,255,.62); }
+		.trust-inner { min-height: 90px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+		.trust-copy { color: #7b8998; font-size: 11px; font-weight: 600; }
+		.trust-logos { display: flex; align-items: center; gap: clamp(24px, 6vw, 70px); color: #82909d; }
+		.trust-logo { display: inline-flex; align-items: center; gap: 7px; filter: grayscale(1); opacity: .75; font-size: 15px; font-weight: 800; letter-spacing: -.5px; }
+		.trust-logo svg { width: 20px; height: 20px; }
+		.trust-logo small { font-size: 9px; font-weight: 600; letter-spacing: .1px; }
+
+		.section { padding: 104px 0; }
+		.section-heading { max-width: 640px; margin-bottom: 42px; }
+		.section-kicker { color: #0785b6; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+		.section-heading h2 { margin: 13px 0 12px; font-size: clamp(32px, 4vw, 44px); line-height: 1.13; letter-spacing: -2px; }
+		.section-heading p { max-width: 570px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+		.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+		.feature-card { min-height: 202px; padding: 24px; border: 1px solid #e6edf2; border-radius: 16px; background: white; box-shadow: 0 3px 12px rgba(15,23,42,.025); transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+		.feature-card:hover { transform: translateY(-2px); border-color: #c7e9f7; box-shadow: var(--shadow); }
+		.feature-icon { width: 39px; height: 39px; display: grid; place-items: center; margin-bottom: 22px; border-radius: 11px; background: #e6f7ff; color: #0284c7; }
+		.feature-icon.green { background: #e8fbf3; color: #059669; }
+		.feature-icon.coral { background: #fff0ed; color: #e56b5d; }
+		.feature-icon svg { width: 19px; height: 19px; }
+		.feature-card h3 { margin: 0 0 9px; font-size: 15px; letter-spacing: -.3px; }
+		.feature-card p { max-width: 300px; margin: 0; color: #687789; font-size: 12px; line-height: 1.7; }
+
+		.how { position: relative; overflow: hidden; background: #eef8fc; }
+		.how::after { content: ""; position: absolute; top: -200px; right: -110px; width: 480px; height: 480px; border-radius: 50%; background: radial-gradient(circle, rgba(125,211,252,.2), transparent 68%); pointer-events: none; }
+		.steps { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+		.step { padding-top: 21px; border-top: 1px solid #c9e1eb; }
+		.step-number { color: #0785b6; font: 11px var(--mono); }
+		.step h3 { margin: 18px 0 9px; font-size: 16px; letter-spacing: -.4px; }
+		.step p { max-width: 300px; margin: 0; color: #5e6e7f; font-size: 12px; line-height: 1.75; }
+
+		.pricing { padding: 92px 0; }
+		.pricing-band { display: flex; align-items: center; justify-content: space-between; gap: 36px; padding: 38px 42px; border: 1px solid #d9ebf3; border-radius: 16px; background: linear-gradient(110deg, #fff 0%, #f1faff 100%); box-shadow: 0 12px 34px rgba(15,23,42,.04); }
+		.pricing-copy { max-width: 570px; }
+		.pricing-copy .section-kicker { display: block; margin-bottom: 12px; }
+		.pricing-copy h2 { margin: 0 0 10px; font-size: 27px; letter-spacing: -1px; }
+		.pricing-copy p { margin: 0; color: #5e6e7f; font-size: 13px; line-height: 1.7; }
+		.pricing-action { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+		.pricing-note { color: #758494; font-size: 10px; }
+
+		footer { background: var(--ink); color: white; }
+		.footer-inner { min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+		.footer-brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 700; letter-spacing: -.4px; }
+		.footer-brand svg { width: 25px; height: 25px; }
+		.copyright { color: #9ba8b7; font-size: 10px; }
+		.footer-links { display: flex; gap: 22px; color: #c7d0db; font-size: 10px; }
+		.footer-links a:hover { color: var(--blue); }
+
+		.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.75,.3,1); }
+		.reveal.is-visible { opacity: 1; transform: translateY(0); }
+		.reveal-delay-1 { transition-delay: .12s; }
+		.reveal-delay-2 { transition-delay: .22s; }
+		.reveal-delay-3 { transition-delay: .32s; }
+		@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+		@keyframes note-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-.4deg); } }
+		@keyframes draw-line { to { stroke-dashoffset: 0; } }
+		@keyframes grow { from { transform: scaleX(.1); } to { transform: scaleX(1); } }
+
+		@media (max-width: 960px) {
+			.nav-links { gap: 19px; }
+			.nav-actions { gap: 14px; }
+			.hero-grid { gap: 34px; }
+			h1 { font-size: clamp(32px, 4.2vw, 40px); letter-spacing: -2.5px; }
+			.dashboard-stage { padding-left: 0; }
+			.dash-body { grid-template-columns: 105px 1fr; }
+			.dash-sidebar { padding-inline: 8px; }
+			.dash-content { padding-inline: 12px; }
+			.note-one { right: -7px; }
+		}
+		@media (max-width: 760px) {
+			.wrap { width: min(100% - 36px, 560px); }
+			.site-header { height: 68px; }
+			.nav { gap: 12px; }
+			.brand { font-size: 17px; }
+			.brand svg { width: 29px; height: 29px; margin-right: 8px; }
+			.menu-toggle { display: block; order: 3; }
+			.nav-actions { margin-left: auto; }
+			.nav-actions .login { display: block; }
+			.nav-actions .button { display: none; }
+			.nav-links { display: none; position: absolute; top: 67px; left: 0; right: 0; padding: 13px 22px 18px; border-bottom: 1px solid var(--line); background: rgba(248,250,252,.98); box-shadow: 0 14px 24px rgba(15,23,42,.07); }
+			.nav-links.open { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+			.nav-links a { padding: 12px 4px; }
+			.nav-links .mobile-login { display: none; }
+			.nav-links .mobile-register { display: inline-flex; grid-column: 1 / -1; justify-self: start; min-height: 38px; margin-top: 7px; padding: 0 14px; }
+			.hero { padding: 55px 0 42px; }
+			.hero-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+			h1 { max-width: 100%; margin-top: 18px; font-size: clamp(26px, 7.8vw, 44px); letter-spacing: -2px; }
+			.hero-copy { font-size: 14px; }
+			.proof-points { gap: 11px 15px; }
+			.proof { font-size: 9px; }
+			.dashboard-stage { width: min(100%, 550px); justify-self: center; margin-top: 8px; padding: 23px 0 24px; }
+			.dashboard { min-height: 395px; }
+			.dash-body { min-height: 346px; grid-template-columns: 105px 1fr; }
+			.dash-content { padding: 18px 12px; }
+			.note-one { right: -5px; }
+			.trust-inner { min-height: 105px; flex-direction: column; justify-content: center; gap: 15px; }
+			.trust-logos { width: 100%; justify-content: space-around; gap: 12px; }
+			.trust-logo { font-size: 13px; }
+			.section { padding: 76px 0; }
+			.section-heading { margin-bottom: 30px; }
+			.feature-grid { grid-template-columns: 1fr 1fr; gap: 11px; }
+			.feature-card { min-height: 190px; padding: 19px; }
+			.feature-card p { font-size: 11px; }
+			.steps { gap: 22px; }
+			.pricing { padding: 65px 0; }
+			.pricing-band { align-items: flex-start; flex-direction: column; padding: 28px; gap: 24px; }
+		}
+		@media (max-width: 480px) {
+			.wrap { width: calc(100% - 32px); }
+			.brand { font-size: 15px; }
+			.nav-actions .button { max-width: 112px; text-align: center; line-height: 1.15; }
+			.hero { padding-top: 43px; }
+			h1 { font-size: clamp(26px, 7.8vw, 38px); line-height: 1.08; letter-spacing: -1.8px; }
+			.hero-actions { align-items: stretch; }
+			.hero-actions .button { flex: 1 1 100%; }
+			.hero-actions .button-ghost { flex-basis: auto; }
+			.proof-points { max-width: 330px; }
+			.dashboard-stage { width: calc(100% + 8px); margin-left: -4px; }
+			.dashboard { min-height: 366px; border-radius: 13px; }
+			.dash-body { grid-template-columns: 77px 1fr; min-height: 317px; }
+			.dash-sidebar { padding: 16px 5px; }
+			.side-item { height: 30px; gap: 5px; padding: 0 5px; font-size: 7px; }
+			.side-item svg { width: 11px; height: 11px; }
+			.side-label { padding-inline: 5px; font-size: 7px; }
+			.dash-content { padding: 15px 9px; }
+			.dash-heading h2 { font-size: 14px; }
+			.dash-heading p { font-size: 8px; }
+			.date-pill { padding: 6px; font-size: 7px; }
+			.metric-grid { gap: 5px; margin-top: 14px; }
+			.metric { padding: 9px 6px; }
+			.metric-label { font-size: 7px; }
+			.metric-value { font-size: 16px; }
+			.metric-delta { font-size: 7px; }
+			.chart-panel { padding: 10px 8px 5px; }
+			.chart { height: 91px; }
+			.chart-legend { gap: 5px; font-size: 6px; }
+			.dash-bottom { gap: 5px; margin-top: 6px; }
+			.mini-panel { padding: 9px 7px; }
+			.mini-panel-title { font-size: 7px; }
+			.occupancy-row { gap: 5px; }
+			.occupancy-number { font-size: 8px; }
+			.checkin { gap: 5px; font-size: 7px; }
+			.checkin-icon { width: 17px; height: 17px; }
+			.float-note { padding: 8px 10px; }
+			.note-icon { width: 26px; height: 26px; }
+			.note-one { top: 8px; right: -1px; }
+			.note-two { bottom: 5px; left: -1px; }
+			.trust-copy { font-size: 10px; }
+			.trust-logo { gap: 4px; font-size: 11px; }
+			.trust-logo svg { width: 17px; height: 17px; }
+			.trust-logo small { font-size: 7px; }
+			.section { padding: 66px 0; }
+			.section-heading h2 { font-size: 34px; }
+			.feature-grid { grid-template-columns: 1fr; }
+			.feature-card { min-height: auto; padding: 20px; }
+			.feature-icon { margin-bottom: 17px; }
+			.feature-card p { max-width: none; font-size: 12px; }
+			.steps { grid-template-columns: 1fr; gap: 25px; }
+			.step { padding-top: 15px; }
+			.step h3 { margin-top: 11px; }
+			.pricing-band { padding: 23px; }
+			.pricing-copy h2 { font-size: 24px; }
+			.pricing-action { align-items: flex-start; flex-direction: column; }
+			.footer-inner { justify-content: center; flex-wrap: wrap; padding: 25px 0; }
+			.footer-brand { flex-basis: 100%; justify-content: center; }
+			.copyright { order: 3; flex-basis: 100%; text-align: center; }
+			.footer-links { gap: 16px; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+			.reveal { opacity: 1; transform: none; }
+		}
+	</style>
+</head>
+<body>
+	<header class="site-header">
+		<nav class="nav wrap" aria-label="Main navigation">
+			<a class="brand" href="#top" aria-label="CampusKavach home">
+				<svg viewBox="0 0 48 48" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 36 24 10l19 26" stroke="#0F172A"/><path d="M12 36 24 20l12 16" stroke="#0F172A"/><path d="M19 36l5-6 5 6" stroke="#38BDF8"/></svg>
+				<span>CampusKavach</span>
+			</a>
+			<div class="nav-links" id="nav-links">
+				<a href="#features">Features</a>
+				<a href="#how-it-works">How it works</a>
+				<a href="#pricing">Pricing</a>
+				<a href="#contact">Contact</a>
+				<a class="button button-primary button-small mobile-register" href="#contact">Register Your Institution</a>
+			</div>
+			<div class="nav-actions">
+				<a class="login" href="portal.html">Log in</a>
+				<a class="button button-primary button-small" href="#contact">Register Your Institution</a>
+			</div>
+			<button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-links">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+			</button>
+		</nav>
+	</header>
+
+	<main id="top">
+		<section class="hero">
+			<div class="wrap hero-grid">
+				<div class="hero-copy-block">
+					<div class="eyebrow"><span class="eyebrow-dot"></span> The operating system for better hostels</div>
+					<h1><span class="title-line">Automate Your Hostel.</span><span class="title-line">Zero Chaos.</span><span class="title-line accent">100% Control.</span></h1>
+					<p class="hero-copy">A comprehensive, automated management system syncing eSSL biometrics, room allocation, and financial tracking into a single, intuitive platform.</p>
+					<div class="hero-actions">
+						<a class="button button-primary" href="#contact">Register Your Institution <span aria-hidden="true">&rarr;</span></a>
+						<a class="button button-ghost" href="#how-it-works"><svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Watch 2-min demo</a>
+					</div>
+					<div class="proof-points" aria-label="Benefits">
+						<span class="proof"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Setup in a day</span>
+						<span class="proof"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No hardware change</span>
+						<span class="proof"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Works with your eSSL devices</span>
+					</div>
+				</div>
+
+				<div class="dashboard-stage" aria-label="Preview of the CampusKavach hostel management dashboard">
+					<div class="dashboard-glow"></div>
+					<div class="float-note note-one" aria-hidden="true">
+						<span class="note-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5 8 14l8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+						<span><span class="note-label">Biometric sync</span><span class="note-value" style="display:block">All devices online</span></span>
+					</div>
+					<div class="dashboard">
+						<div class="dash-top">
+							<div class="dash-brand"><span class="mini-mark">K</span> CampusKavach</div>
+							<div class="dash-top-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="avatar">AK</span></div>
+						</div>
+						<div class="dash-body">
+							<aside class="dash-sidebar" aria-hidden="true">
+								<p class="side-label">Workspace</p>
+								<div class="side-item active"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><rect x="12" y="12" width="5" height="5" rx="1"/></svg>Overview</div>
+								<div class="side-item"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17V8l7-5 7 5v9H3Z"/><path d="M7 17v-5h6v5"/></svg>Hostel</div>
+								<div class="side-item"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="3"/><path d="M2 17a5 5 0 0 1 10 0M14 5a3 3 0 0 1 0 6m1 2a4 4 0 0 1 3 4"/></svg>Residents</div>
+								<div class="side-item"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M6 2v4m8-4v4M3 8h14"/></svg>Attendance</div>
+								<div class="side-item"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M3 8h14m-10 4h3"/></svg>Payments</div>
+								<div class="side-spacer"></div>
+								<p class="side-label">Management</p>
+								<div class="side-item"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.5v2m0 11v2m7.5-7.5h-2m-11 0h-2m12.8-5.3-1.4 1.4M6.1 13.9l-1.4 1.4m10.6 0-1.4-1.4M6.1 6.1 4.7 4.7"/><circle cx="10" cy="10" r="3.5"/></svg>Settings</div>
+							</aside>
+							<div class="dash-content">
+								<div class="dash-heading"><div><h2>Good morning, Aditi</h2><p>Here&apos;s what&apos;s happening at your hostel today.</p></div><span class="date-pill">14 OCT 2026</span></div>
+								<div class="metric-grid">
+									<div class="metric"><span class="metric-label">Residents</span><span class="metric-value">248</span><span class="metric-delta">&#8593; 12 this month</span></div>
+									<div class="metric"><span class="metric-label">Present today</span><span class="metric-value">231</span><span class="metric-delta">93.1% attendance</span></div>
+									<div class="metric"><span class="metric-label">Fees collected</span><span class="metric-value">&#8377;8.4L</span><span class="metric-delta neutral">of &#8377;9.2L</span></div>
+								</div>
+								<div class="chart-panel">
+									<div class="panel-heading"><span>Attendance overview</span><span class="chart-legend"><span><i class="legend-dot"></i>Present</span><span><i class="legend-dot green"></i>On leave</span></span></div>
+									<svg class="chart" viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label="Attendance trend, increasing across the week">
+										<defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".2"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+										<path d="M0 92H400M0 63H400M0 34H400" stroke="#edf2f5" stroke-width="1" stroke-dasharray="3 4"/>
+										<path d="M0 79 C22 75 32 83 52 69 S82 65 100 71 S132 49 150 56 S177 66 198 46 S225 52 245 39 S275 48 295 31 S325 40 345 22 S375 31 400 12 V112 H0Z" fill="url(#chart-fill)"/>
+										<path class="chart-line" d="M0 79 C22 75 32 83 52 69 S82 65 100 71 S132 49 150 56 S177 66 198 46 S225 52 245 39 S275 48 295 31 S325 40 345 22 S375 31 400 12" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
+										<g fill="#98a7b5" font-family="DM Mono,monospace" font-size="7"><text x="0" y="108">MON</text><text x="64" y="108">TUE</text><text x="128" y="108">WED</text><text x="192" y="108">THU</text><text x="256" y="108">FRI</text><text x="320" y="108">SAT</text><text x="380" y="108">SUN</text></g>
+									</svg>
+								</div>
+								<div class="dash-bottom">
+									<div class="mini-panel"><div class="mini-panel-title">Room occupancy</div><div class="occupancy-row"><div class="progress"><span></span></div><span class="occupancy-number">78%</span></div></div>
+									<div class="mini-panel"><div class="mini-panel-title">Latest check-in</div><div class="checkin"><span class="checkin-icon"><svg viewBox="0 0 16 16" fill="none"><path d="m3 8 3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Biometric verified</span></div></div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="float-note note-two" aria-hidden="true">
+						<span class="note-icon blue"><svg viewBox="0 0 20 20" fill="none"><path d="M3 5h14v10H3zM3 7l7 5 7-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+						<span><span class="note-label">Fee reminders</span><span class="note-value" style="display:block">Sent automatically</span></span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="trust" aria-label="Integrations">
+			<div class="wrap trust-inner">
+				<span class="trust-copy">Works with the tools you already use</span>
+				<div class="trust-logos">
+					<span class="trust-logo">eSSL</span>
+					<span class="trust-logo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a9.8 9.8 0 0 0-8.4 14.9L2.3 22l5.3-1.4A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3.1.8.8-3-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8.9-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5.2-.4v-.4c0-.1-.5-1.2-.7-1.7s-.4-.4-.5-.4H9c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.4a8.5 8.5 0 0 0 3.3 3c.5.2.9.4 1.2.5.5.2 1 .2 1.3.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1s-.2-.2-.4-.3Z"/></svg>WhatsApp</span>
+					<span class="trust-logo"><small>Powered by</small> Razorpay</span>
+				</div>
+			</div>
+		</section>
+
+		<section class="section" id="features">
+			<div class="wrap">
+				<div class="section-heading reveal">
+					<span class="section-kicker">One platform. Every moving part.</span>
+					<h2>Less admin. More peace of mind.</h2>
+					<p>Bring the daily work of running a hostel into one dependable place, so your team can spend less time chasing updates and more time supporting students.</p>
+				</div>
+				<div class="feature-grid">
+					<article class="feature-card reveal reveal-delay-1"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Biometric attendance</h3><p>Connect eSSL devices to attendance records automatically. Know who&apos;s in without a clipboard round.</p></article>
+					<article class="feature-card reveal reveal-delay-2"><span class="feature-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/></svg></span><h3>Room allocation</h3><p>See room capacity at a glance, manage move-ins, and keep resident details connected to their room.</p></article>
+					<article class="feature-card reveal reveal-delay-3"><span class="feature-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg></span><h3>Fees &amp; payments</h3><p>Track collections, spot pending dues, and send timely reminders without switching tools.</p></article>
+					<article class="feature-card reveal reveal-delay-1"><span class="feature-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></span><h3>Resident communication</h3><p>Keep important updates and fee reminders moving through the channels your community already checks.</p></article>
+					<article class="feature-card reveal reveal-delay-2"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"/></svg></span><h3>Clear daily insights</h3><p>Get an at-a-glance view of occupancy, attendance, and collections to make the next decision with confidence.</p></article>
+					<article class="feature-card reveal reveal-delay-3"><span class="feature-icon coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h3>Made for busy teams</h3><p>Bring routine tasks into a simpler flow, with the essentials easy to find when the day gets busy.</p></article>
+				</div>
+			</div>
+		</section>
+
+		<section class="section how" id="how-it-works">
+			<div class="wrap">
+				<div class="section-heading reveal">
+					<span class="section-kicker">Up and running, without the runaround</span>
+					<h2>Your hostel, in sync by tomorrow.</h2>
+					<p>A simple transition for your team, designed to work with the systems and hardware you already have.</p>
+				</div>
+				<div class="steps">
+					<article class="step reveal"><span class="step-number">01 / CONNECT</span><h3>Bring your systems together</h3><p>We connect your eSSL devices and help bring your hostel records into one shared workspace.</p></article>
+					<article class="step reveal reveal-delay-1"><span class="step-number">02 / CONFIGURE</span><h3>Set up your way of working</h3><p>Organize rooms, residents, fee schedules, and staff access around your institution.</p></article>
+					<article class="step reveal reveal-delay-2"><span class="step-number">03 / TAKE CONTROL</span><h3>Start each day with clarity</h3><p>Your team can track attendance, occupancy, and collections from one live dashboard.</p></article>
+				</div>
+			</div>
+		</section>
+
+		<section class="pricing" id="pricing">
+			<div class="wrap">
+				<div class="pricing-band reveal">
+					<div class="pricing-copy"><span class="section-kicker">Straightforward from day one</span><h2>A plan that fits your institution.</h2><p>Every campus runs a little differently. Let&apos;s find the right setup for your hostel, your team, and your residents.</p></div>
+					<div class="pricing-action"><a class="button button-primary" href="#contact">Talk to our team <span aria-hidden="true">&rarr;</span></a><span class="pricing-note">No hardware changes required</span></div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer id="contact">
+		<div class="wrap footer-inner">
+			<a class="footer-brand" href="#top"><svg viewBox="0 0 48 48" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 36 24 10l19 26" stroke="#fff"/><path d="M12 36 24 20l12 16" stroke="#fff"/><path d="M19 36l5-6 5 6" stroke="#38BDF8"/></svg>CampusKavach</a>
+			<span class="copyright">&copy; 2026 CampusKavach. Built for calmer campuses.</span>
+			<nav class="footer-links" aria-label="Footer navigation"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="mailto:hello@campuskavach.com">Get in touch</a></nav>
+		</div>
+	</footer>
+
+	<script>
+		const menuButton = document.querySelector(".menu-toggle");
+		const navigation = document.querySelector(".nav-links");
+
+		menuButton.addEventListener("click", () => {
+			const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+			menuButton.setAttribute("aria-expanded", String(!isOpen));
+			menuButton.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
+			navigation.classList.toggle("open", !isOpen);
+		});
+
+		navigation.querySelectorAll("a").forEach((link) => {
+			link.addEventListener("click", () => {
+				menuButton.setAttribute("aria-expanded", "false");
+				menuButton.setAttribute("aria-label", "Open navigation");
+				navigation.classList.remove("open");
+			});
+		});
+
+		const revealObserver = new IntersectionObserver((entries, observer) => {
+			entries.forEach((entry) => {
+				if (entry.isIntersecting) {
+					entry.target.classList.add("is-visible");
+					observer.unobserve(entry.target);
+				}
+			});
+		}, { threshold: 0.12 });
+
+		document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
+	</script>
+</body>
+</html>

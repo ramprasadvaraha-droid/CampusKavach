@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Choose a secure CampusKavach portal for your role.">
+  <title>Choose your portal | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#0F172A",
+            ice: "#38BDF8",
+            mint: "#6EE7B7"
+          },
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            mono: ["DM Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #0f172a;
+      --ice: #38bdf8;
+      --mint: #6ee7b7;
+      --muted: #94a3b8;
+      --ease-out: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--ink); }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--ink);
+      color: #f8fafc;
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--ice); outline-offset: 5px; }
+
+    .scene {
+      isolation: isolate;
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 4%, rgba(30, 64, 91, .2), transparent 48%),
+        linear-gradient(145deg, #0f172a 8%, #111c30 53%, #0d192b 100%);
+    }
+    .scene::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      opacity: .18;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    .ambient {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: .24;
+      will-change: transform;
+    }
+    .ambient-one {
+      top: -270px;
+      left: calc(50% - 420px);
+      width: 680px;
+      height: 590px;
+      background: radial-gradient(ellipse at 48% 58%, #0284c7 0%, rgba(56,189,248,.65) 23%, transparent 72%);
+      animation: drift-one 27s ease-in-out infinite alternate;
+    }
+    .ambient-two {
+      right: -260px;
+      bottom: -310px;
+      width: 720px;
+      height: 610px;
+      background: radial-gradient(ellipse at 42% 44%, rgba(13,148,136,.72), rgba(56,189,248,.4) 31%, transparent 72%);
+      opacity: .18;
+      animation: drift-two 32s ease-in-out infinite alternate;
+    }
+    .ambient-three {
+      top: 42%;
+      left: -380px;
+      width: 640px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(56,189,248,.44), transparent 69%);
+      opacity: .13;
+      animation: drift-three 24s ease-in-out infinite alternate;
+    }
+    .orbit-line {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: min(1020px, 95vw);
+      height: 420px;
+      border: 1px solid rgba(148, 163, 184, .055);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-13deg);
+      pointer-events: none;
+    }
+    .orbit-line::after {
+      position: absolute;
+      top: 18%;
+      right: 12%;
+      width: 5px;
+      height: 5px;
+      content: "";
+      border-radius: 50%;
+      background: #7dd3fc;
+      box-shadow: 0 0 18px 5px rgba(56, 189, 248, .24);
+      animation: beacon 4s ease-in-out infinite;
+    }
+
+    .topbar {
+      width: min(1160px, calc(100% - 56px));
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(148, 163, 184, .1);
+      opacity: 0;
+      animation: rise-in .8s .04s var(--ease-out) forwards;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; letter-spacing: -.45px; }
+    .brand-mark { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(56,189,248,.28); border-radius: 9px; background: rgba(56,189,248,.09); }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .brand-word { color: #f8fafc; }
+    .brand-word span { color: #7dd3fc; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; color: #9aa9ba; font-size: 11px; font-weight: 600; transition: color .2s ease; }
+    .back-link:hover { color: #e2f6ff; }
+    .back-link svg { width: 14px; height: 14px; transition: transform .2s ease; }
+    .back-link:hover svg { transform: translateX(-3px); }
+
+    .portal-main {
+      width: min(1090px, calc(100% - 48px));
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      margin: 0 auto;
+      padding: 56px 0 68px;
+    }
+    .intro { margin: 0 auto 36px; text-align: center; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #7dd3fc;
+      font: 500 9px "DM Mono", monospace;
+      letter-spacing: .22em;
+      opacity: 0;
+      animation: rise-in .75s .16s var(--ease-out) forwards;
+    }
+    .eyebrow::before, .eyebrow::after { width: 19px; height: 1px; content: ""; background: rgba(125,211,252,.46); }
+    .intro h1 {
+      margin: 15px 0 11px;
+      color: #f8fafc;
+      font-size: clamp(37px, 5vw, 54px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -2.7px;
+      opacity: 0;
+      animation: rise-in .8s .25s var(--ease-out) forwards;
+    }
+    .intro-copy {
+      max-width: 470px;
+      margin: 0 auto;
+      color: #a4b2c3;
+      font-size: 13px;
+      line-height: 1.75;
+      opacity: 0;
+      animation: rise-in .8s .37s var(--ease-out) forwards;
+    }
+    .portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .portal-card {
+      --spot-x: 50%;
+      --spot-y: 50%;
+      --accent-rgb: 56, 189, 248;
+      position: relative;
+      min-height: 238px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 24px 23px 21px;
+      border: 1px solid rgba(186, 230, 253, .15);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.027) 70%);
+      box-shadow: 0 18px 50px rgba(2, 8, 23, .14), inset 0 1px 0 rgba(255,255,255,.055);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+      opacity: 0;
+      transform: translateY(24px) scale(.985);
+      animation: card-in .9s var(--delay, .5s) var(--ease-out) forwards;
+      transition: transform .32s var(--ease-out), border-color .32s ease, box-shadow .32s ease, background .32s ease;
+      will-change: transform;
+    }
+    .portal-card:nth-child(1) { --delay: .5s; --accent-rgb: 56, 189, 248; }
+    .portal-card:nth-child(2) { --delay: .65s; --accent-rgb: 110, 231, 183; }
+    .portal-card:nth-child(3) { --delay: .8s; --accent-rgb: 251, 191, 120; }
+    .portal-card::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      content: "";
+      background: radial-gradient(340px circle at var(--spot-x) var(--spot-y), rgba(var(--accent-rgb), .2), transparent 66%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+    .portal-card::after {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      content: "";
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,.04), transparent 42%, rgba(56,189,248,.025));
+      pointer-events: none;
+    }
+    .portal-card:hover {
+      z-index: 1;
+      transform: translateY(-4px);
+      border-color: rgba(var(--accent-rgb), .46);
+      background-color: rgba(255,255,255,.045);
+      box-shadow: 0 25px 70px rgba(2,8,23,.28), 0 0 34px rgba(var(--accent-rgb), .09), inset 0 1px 0 rgba(255,255,255,.11);
+    }
+    .portal-card:hover::before, .portal-card:focus-visible::before { opacity: 1; }
+    .portal-card:focus-visible { outline: 2px solid rgba(125,211,252,.8); outline-offset: 4px; }
+    .card-top, .card-copy, .card-bottom { position: relative; z-index: 1; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+    .portal-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(var(--accent-rgb), .23);
+      border-radius: 13px;
+      background: rgba(var(--accent-rgb), .09);
+      color: rgb(var(--accent-rgb));
+      box-shadow: 0 6px 24px rgba(var(--accent-rgb), .055);
+      transition: transform .3s var(--ease-out), background .3s ease;
+    }
+    .portal-icon svg { width: 22px; height: 22px; }
+    .portal-card:hover .portal-icon { transform: translateY(-2px) scale(1.04); background: rgba(var(--accent-rgb), .14); }
+    .card-index { padding-top: 4px; color: #66768a; font: 10px "DM Mono", monospace; letter-spacing: .08em; }
+    .card-copy { margin-top: 25px; }
+    .card-title { margin: 0; color: #f8fafc; font-size: 17px; font-weight: 650; letter-spacing: -.42px; }
+    .card-description { max-width: 250px; margin: 9px 0 0; color: #a4b2c3; font-size: 11px; line-height: 1.7; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 20px; }
+    .card-access { display: inline-flex; align-items: center; gap: 7px; color: #85dafa; font: 9px "DM Mono", monospace; letter-spacing: .07em; text-transform: uppercase; }
+    .card-access::before { width: 5px; height: 5px; content: ""; border-radius: 50%; background: rgb(var(--accent-rgb)); box-shadow: 0 0 10px rgba(var(--accent-rgb), .65); }
+    .card-arrow { display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid rgba(148,163,184,.16); border-radius: 50%; color: #e2e8f0; transition: transform .3s var(--ease-out), color .3s ease, border-color .3s ease, background .3s ease; }
+    .card-arrow svg { width: 15px; height: 15px; }
+    .portal-card:hover .card-arrow, .portal-card:focus-visible .card-arrow { transform: translateX(4px); border-color: rgba(var(--accent-rgb), .4); background: rgba(var(--accent-rgb), .1); color: rgb(var(--accent-rgb)); }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 27px;
+      color: #77879a;
+      font: 9px "DM Mono", monospace;
+      letter-spacing: .035em;
+      opacity: 0;
+      animation: rise-in .8s 1.02s var(--ease-out) forwards;
+    }
+    .secure-note svg { width: 13px; height: 13px; color: #6ee7b7; }
+    .bottomline {
+      width: min(1160px, calc(100% - 56px));
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 auto;
+      border-top: 1px solid rgba(148, 163, 184, .1);
+      color: #6f8094;
+      font-size: 9px;
+      opacity: 0;
+      animation: rise-in .75s 1.12s var(--ease-out) forwards;
+    }
+    .bottomline a { transition: color .2s ease; }
+    .bottomline a:hover { color: #c6edfc; }
+    .status { display: inline-flex; align-items: center; gap: 7px; color: #95a4b6; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px rgba(52,211,153,.5); }
+
+    @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes card-in { from { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(5px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+    @keyframes drift-one { from { transform: translate3d(-28px, -12px, 0) scale(.96); } to { transform: translate3d(66px, 54px, 0) scale(1.08); } }
+    @keyframes drift-two { from { transform: translate3d(25px, 14px, 0) scale(1.02); } to { transform: translate3d(-70px, -42px, 0) scale(.94); } }
+    @keyframes drift-three { from { transform: translate3d(0, 26px, 0) scale(1); } to { transform: translate3d(72px, -32px, 0) scale(1.06); } }
+    @keyframes beacon { 0%, 100% { opacity: .5; box-shadow: 0 0 12px 3px rgba(56,189,248,.16); } 50% { opacity: 1; box-shadow: 0 0 22px 8px rgba(56,189,248,.28); } }
+
+    @media (max-width: 800px) {
+      .portal-main { width: min(600px, calc(100% - 40px)); padding: 54px 0 55px; }
+      .intro { margin-bottom: 29px; }
+      .portal-grid { grid-template-columns: 1fr; gap: 11px; }
+      .portal-card { min-height: 152px; padding: 19px 20px; }
+      .card-top { align-items: center; }
+      .portal-icon { width: 40px; height: 40px; }
+      .card-copy { margin-top: 13px; }
+      .card-title { font-size: 15px; }
+      .card-description { max-width: 330px; margin-top: 5px; font-size: 10px; }
+      .card-bottom { position: absolute; right: 19px; bottom: 18px; padding: 0; }
+      .card-access { display: none; }
+      .card-arrow { width: 30px; height: 30px; }
+      .card-index { font-size: 9px; }
+      .secure-note { margin-top: 20px; }
+      .bottomline { min-height: 54px; }
+    }
+    @media (max-width: 480px) {
+      .topbar, .bottomline { width: calc(100% - 36px); }
+      .topbar { height: 70px; }
+      .brand { font-size: 13px; }
+      .brand-mark { width: 27px; height: 27px; }
+      .back-link { font-size: 10px; }
+      .portal-main { width: calc(100% - 36px); justify-content: flex-start; padding: clamp(50px, 13vh, 90px) 0 38px; }
+      .intro { margin-bottom: 27px; }
+      .intro h1 { margin-top: 14px; font-size: clamp(36px, 10vw, 44px); letter-spacing: -2.1px; }
+      .intro-copy { max-width: 310px; font-size: 11px; }
+      .portal-card { min-height: 145px; padding: 17px 17px; }
+      .card-copy { margin-top: 11px; }
+      .card-title { font-size: 14px; }
+      .card-description { max-width: calc(100% - 36px); font-size: 9px; }
+      .card-bottom { right: 16px; bottom: 16px; }
+      .secure-note { font-size: 8px; }
+      .bottomline { min-height: 50px; font-size: 8px; }
+      .bottomline .status { font-size: 0; }
+      .bottomline .status-dot { width: 7px; height: 7px; }
+    }
+    @media (max-height: 760px) and (min-width: 801px) {
+      .topbar { height: 68px; }
+      .portal-main { padding: 34px 0 38px; }
+      .intro { margin-bottom: 25px; }
+      .intro h1 { font-size: 46px; }
+      .portal-card { min-height: 218px; }
+      .bottomline { min-height: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .portal-card { opacity: 1; transform: none; filter: none; }
+      .topbar, .eyebrow, h1, .intro-copy, .secure-note, .bottomline { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+    <div class="ambient ambient-three" aria-hidden="true"></div>
+    <div class="orbit-line" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="CampusKavach home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 36 24 10l19 26" stroke="#E2E8F0"/><path d="M12 36 24 20l12 16" stroke="#E2E8F0"/><path d="M19 36l5-6 5 6" stroke="#38BDF8"/></svg>
+        </span>
+        <span class="brand-word">Campus<span>Kavach</span></span>
+      </a>
+      <a class="back-link" href="./index.html">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>
+        Back to campuskavach.com
+      </a>
+    </header>
+
+    <main class="portal-main">
+      <div class="intro">
+        <div class="eyebrow">Secure portal access</div>
+        <h1>Choose your portal</h1>
+        <p class="intro-copy">A dedicated space for every part of your campus community. Select your portal to continue securely.</p>
+      </div>
+
+      <nav class="portal-grid" aria-label="Choose a CampusKavach portal">
+        <a class="portal-card" href="institution-login.html" aria-label="Institution Portal: for administrators and hostel staff">
+          <div class="card-top">
+            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/></svg></span>
+            <span class="card-index">01 / 03</span>
+          </div>
+          <div class="card-copy"><h2 class="card-title">Institution Portal</h2><p class="card-description">For administrators and hostel staff</p></div>
+          <div class="card-bottom"><span class="card-access">Institution access</span><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></span></div>
+        </a>
+
+        <a class="portal-card" href="owner-login.html" aria-label="Owner Login: for the CampusKavach owner to manage institutions">
+          <div class="card-top">
+            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0M17 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a5.8 5.8 0 0 1 3 5.1"/></svg></span>
+            <span class="card-index">02 / 03</span>
+          </div>
+          <div class="card-copy"><h2 class="card-title">Owner Login</h2><p class="card-description">For the CampusKavach owner to manage institutions</p></div>
+          <div class="card-bottom"><span class="card-access">Owner access</span><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></span></div>
+        </a>
+
+        <a class="portal-card" href="parent-portal.html" aria-label="Parent Portal: for parents and guardians">
+          <div class="card-top">
+            <span class="portal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg></span>
+            <span class="card-index">03 / 03</span>
+          </div>
+          <div class="card-copy"><h2 class="card-title">Parent Portal</h2><p class="card-description">For parents and guardians</p></div>
+          <div class="card-bottom"><span class="card-access">Family access</span><span class="card-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></span></div>
+        </a>
+      </nav>
+
+      <div class="secure-note"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 4v1.5"/></svg>Encrypted access &middot; Your institution&apos;s data stays private</div>
+    </main>
+
+    <footer class="bottomline">
+      <span>&copy; 2026 CampusKavach</span>
+      <span class="status"><i class="status-dot" aria-hidden="true"></i> All systems operational</span>
+      <a href="mailto:hello@campuskavach.com">Need help?</a>
+    </footer>
+  </div>
+
+  <script>
+    const portalCards = document.querySelectorAll(".portal-card");
+
+    portalCards.forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const bounds = card.getBoundingClientRect();
+        card.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+        card.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+      });
+    });
+  </script>
+</body>
+</html>

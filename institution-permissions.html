@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Review permission requests submitted by verified guardians.">
+  <title>Permission Requests | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f3; --line:#dbe5dd; --green:#0d5a48; }
+    * { box-sizing:border-box; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.38),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button:focus-visible,a:focus-visible,textarea:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .page { width:min(1120px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(16px,3vw,40px) 38px; }
+    .topbar { min-height:86px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:17px 20px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.9); }
+    .eyebrow { margin:0 0 6px; color:#5b7183; font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(23px,3vw,34px); letter-spacing:-1px; }
+    .top-actions { display:flex; gap:9px; }
+    .button { min-height:40px; padding:0 14px; border:1px solid #d0dce6; border-radius:8px; background:#fff; color:#35475b; font:600 12px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+    .intro { margin:32px 0 18px; }
+    .intro h2 { margin:8px 0 0; font-size:clamp(34px,4.5vw,56px); font-weight:800; letter-spacing:-1.8px; line-height:1; }
+    .intro p:last-child { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .request-list { display:grid; gap:12px; }
+    .request { padding:18px; border:1px solid var(--line); border-radius:10px; background:rgba(255,255,255,.9); box-shadow:0 7px 20px rgba(24,57,39,.035); }
+    .request-head { display:flex; justify-content:space-between; gap:15px; }
+    .student-name { margin:0; color:#132033; font-size:19px; font-weight:750; }
+    .student-id { margin:5px 0 0; color:#617487; font:12px ui-monospace,monospace; }
+    .status { flex:0 0 auto; align-self:flex-start; padding:6px 9px; border-radius:6px; background:#fff2db; color:#865317; font-size:10px; font-weight:800; text-transform:uppercase; }
+    .status.approved { background:#d8f3e8; color:#0a7257; }
+    .status.declined { background:#fff0ed; color:#a33c31; }
+    .request-body { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:15px; padding-top:14px; border-top:1px solid #e5ebe6; }
+    .detail-label { display:block; color:#748390; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .detail-value { display:block; margin-top:5px; color:#26384a; font-size:13px; line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; }
+    .review { display:flex; align-items:center; gap:9px; margin-top:14px; }
+    .review textarea { flex:1; min-height:40px; padding:9px 11px; border:1px solid #d3dee1; border-radius:8px; background:#fff; color:var(--ink); font:13px Inter,sans-serif; resize:vertical; }
+    .approve { border-color:#0d5a48; background:#0d5a48; color:#fff; }
+    .decline { border-color:#e2c9c4; color:#9b3f35; }
+    .empty { padding:26px; border:1px dashed #bdcbc0; border-radius:9px; color:#64748b; font-size:13px; text-align:center; }
+    .message { min-height:19px; margin-top:15px; color:#0f766e; font-size:13px; }
+    .message.error { color:#a84138; }
+    .foot { margin-top:25px; color:#829087; font-size:10px; }
+    @media(max-width:600px) { .page { padding:14px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; padding:15px; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } .request-head { flex-direction:column-reverse; } .request-body { grid-template-columns:1fr; } .review { align-items:stretch; flex-direction:column; } .review .button { width:100%; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar"><div><p class="eyebrow">Institution Workspace</p><h1 id="institution-name">Loading institution...</h1></div><div class="top-actions"><a class="button" href="/institution-dashboard.html">Dashboard</a><button class="button" id="signout" type="button">Sign out</button></div></header>
+    <section class="intro"><p class="eyebrow">Family requests</p><h2>Permission requests</h2><p>Review outing details sent by verified parents and record your decision.</p></section>
+    <section id="request-list" class="request-list" aria-live="polite"><p class="empty">Loading requests...</p></section>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <footer class="foot">CampusKavach · Institution staff review</footer>
+  </main>
+  <script>
+    const requestList = document.querySelector("#request-list");
+    const message = document.querySelector("#message");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function renderRequests(requests) {
+      if (!requests.length) {
+        requestList.innerHTML = '<p class="empty">No permission requests have been submitted.</p>';
+        return;
+      }
+      requestList.innerHTML = requests.map((request) => `<article class="request">
+        <div class="request-head"><div><h3 class="student-name">${escapeHTML(request.studentName)}</h3><p class="student-id">${escapeHTML(request.studentId)}</p></div><span class="status ${escapeHTML(request.status)}">${escapeHTML(request.status)}</span></div>
+        <div class="request-body"><div><span class="detail-label">Requested outing</span><span class="detail-value">${escapeHTML(new Date(request.requestedFrom).toLocaleString())}<br>Return by ${escapeHTML(new Date(request.requestedUntil).toLocaleString())}</span></div><div><span class="detail-label">Reason</span><span class="detail-value">${escapeHTML(request.reason)}</span></div></div>
+        ${request.reviewNote ? `<p class="detail-value">Previous note: ${escapeHTML(request.reviewNote)}</p>` : ""}
+        ${request.status === "pending" ? `<div class="review"><textarea maxlength="500" placeholder="Optional note for the parent" aria-label="Review note for ${escapeHTML(request.studentName)}" data-review-note="${escapeHTML(request.id)}"></textarea><button class="button approve" type="button" data-review="approved" data-request-id="${escapeHTML(request.id)}">Approve</button><button class="button decline" type="button" data-review="declined" data-request-id="${escapeHTML(request.id)}">Decline</button></div>` : ""}
+      </article>`).join("");
+      requestList.querySelectorAll("[data-review]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            const id = button.dataset.requestId;
+            const note = requestList.querySelector(`[data-review-note="${CSS.escape(id)}"]`).value;
+            await requestJson(`/api/institution/permission-requests/${encodeURIComponent(id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({ status: button.dataset.review, reviewNote: note })
+            });
+            message.classList.remove("error");
+            message.textContent = `Request ${button.dataset.review}.`;
+            await loadDashboard();
+          } catch (error) {
+            message.textContent = error.message;
+            message.classList.add("error");
+            button.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadDashboard() {
+      try {
+        const [session, data] = await Promise.all([requestJson("/api/auth/me"), requestJson("/api/institution/permission-requests")]);
+        if (session.role !== "institution") {
+          window.location.replace("/institution-login.html");
+          return;
+        }
+        document.querySelector("#institution-name").textContent = session.institutionName || "Institution";
+        renderRequests(data.requests);
+      } catch (error) {
+        requestList.innerHTML = `<p class="empty">${escapeHTML(error.message)}</p>`;
+      }
+    }
+
+    document.querySelector("#signout").addEventListener("click", async (event) => {
+      event.currentTarget.disabled = true;
+      try {
+        await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: "{}" });
+      } finally {
+        window.location.assign("/institution-login.html");
+      }
+    });
+
+    window.setInterval(loadDashboard, 30 * 1000);
+    loadDashboard();
+  </script>
+</body>
+</html>

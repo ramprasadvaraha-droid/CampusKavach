@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <meta name="description" content="Set a secure password for your CampusKavach institution account.">
+  <title>Set up institution access | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#0f172a; --muted:#64748b; --line:#dbe5dd; --ice:#38bdf8; --ease:cubic-bezier(.2,.75,.25,1); }
+    * { box-sizing:border-box; }
+    body { min-width:320px; min-height:100vh; display:grid; place-items:center; margin:0; padding:24px; background:radial-gradient(ellipse at 78% 4%,rgba(197,225,205,.32),transparent 40%),#f4f7f3; color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    .card { width:min(100%,480px); padding:clamp(23px,5vw,38px); border:1px solid #dbe5dd; border-radius:14px; background:rgba(255,255,255,.95); box-shadow:0 18px 55px rgba(24,57,39,.08); animation:rise .7s var(--ease) both; }
+    .brand { display:flex; align-items:center; gap:10px; color:#1b3025; font-size:12px; font-weight:750; }
+    .mark { width:29px; height:29px; display:grid; place-items:center; border-radius:8px; background:#e5f6fc; color:#087eae; font-weight:800; }
+    .eyebrow { margin:29px 0 8px; color:#397252; font-size:9px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:0; color:#14221b; font-size:clamp(27px,7vw,35px); font-weight:700; line-height:1.14; letter-spacing:-1.2px; }
+    .intro { margin:10px 0 24px; color:#65756b; font-size:12px; line-height:1.7; }
+    label { display:block; margin:15px 0 7px; color:#435449; font-size:10px; font-weight:650; }
+    input { width:100%; height:45px; padding:0 12px; border:1px solid #d5e0d8; border-radius:9px; background:#fff; color:#14221b; font-size:12px; }
+    input:focus { outline:0; border-color:var(--ice); box-shadow:0 0 0 2px rgba(56,189,248,.24); }
+    .hint { margin:6px 1px 0; color:#7e8b82; font-size:9px; }
+    button { width:100%; min-height:46px; margin-top:22px; border:0; border-radius:10px; background:var(--ice); box-shadow:0 7px 19px rgba(56,189,248,.29); color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; transition:transform .18s ease,background .18s ease,box-shadow .18s ease; }
+    button:hover { transform:translateY(-1px); background:#0ea5e9; box-shadow:0 9px 24px rgba(56,189,248,.38); }
+    button:disabled { opacity:.6; cursor:wait; transform:none; }
+    .status { min-height:0; margin:0; color:#a84138; font-size:10px; line-height:1.6; }
+    .status:not(:empty) { margin-top:13px; }
+    .status[data-state="success"] { color:#21744b; }
+    .expired { padding:13px; border:1px solid #f0d6cd; border-radius:9px; background:#fff7f3; color:#994839; font-size:11px; line-height:1.6; }
+    .expired[hidden],form[hidden] { display:none; }
+    .back { display:inline-block; margin-top:22px; color:#367150; font-size:10px; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true">K</span>CampusKavach</a>
+    <p class="eyebrow">Institution account setup</p>
+    <h1>Set your password</h1>
+    <p class="intro">Create a password for your institution workspace. This one-time setup link can only be used once.</p>
+    <div class="expired" id="invalid-link" hidden>This setup link is missing or invalid. Ask the CampusKavach owner to issue a new institution invitation.</div>
+    <form id="setup-form">
+      <label for="password">New password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <p class="hint">Use at least 8 characters, including an uppercase letter, a number, and a special character.</p>
+      <label for="confirm-password">Confirm password</label>
+      <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+      <p class="status" id="setup-status" role="status" aria-live="polite"></p>
+      <button id="submit-setup" type="submit">Activate institution account</button>
+    </form>
+    <a class="back" href="portal.html">Back to portal selection</a>
+  </main>
+  <script>
+    const setupToken = new URLSearchParams(window.location.search).get("token") || "";
+    const setupForm = document.querySelector("#setup-form");
+    const setupStatus = document.querySelector("#setup-status");
+    const invalidLink = document.querySelector("#invalid-link");
+    const confirmPassword = document.querySelector("#confirm-password");
+
+    if (!/^[A-Za-z0-9_-]{40,50}$/.test(setupToken)) {
+      setupForm.hidden = true;
+      invalidLink.hidden = false;
+    }
+
+    confirmPassword.addEventListener("input", () => {
+      confirmPassword.setCustomValidity(confirmPassword.value === document.querySelector("#password").value ? "" : "Passwords do not match.");
+    });
+    document.querySelector("#password").addEventListener("input", () => {
+      confirmPassword.setCustomValidity(confirmPassword.value === document.querySelector("#password").value ? "" : "Passwords do not match.");
+    });
+
+    setupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = document.querySelector("#submit-setup");
+      submit.disabled = true;
+      setupStatus.textContent = "";
+      try {
+        const response = await fetch("/api/auth/institution/activate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ token: setupToken, password: document.querySelector("#password").value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not activate this account.");
+        setupStatus.dataset.state = "success";
+        setupStatus.textContent = `Account activated for ${result.institutionName}. Opening your workspace...`;
+        window.setTimeout(() => window.location.assign("/institution-dashboard.html"), 700);
+      } catch (error) {
+        setupStatus.dataset.state = "error";
+        setupStatus.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

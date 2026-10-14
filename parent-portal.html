@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Verify your student and registered guardian details to access the CampusKavach Parent Portal.">
+  <title>Parent Portal | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { ink: "#0F172A", ice: "#38BDF8", paper: "#F8FAFC" },
+          fontFamily: { sans: ["Inter", "sans-serif"], mono: ["DM Mono", "monospace"] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; --ink:#0f172a; --ice:#38bdf8; --paper:#f8fafc; --ease:cubic-bezier(.2,.75,.25,1); }
+    * { box-sizing:border-box; }
+    html { min-height:100%; scroll-behavior:smooth; }
+    body { min-width:320px; min-height:100vh; margin:0; background:var(--paper); color:var(--ink); font-family:"Inter",sans-serif; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid rgba(56,189,248,.78); outline-offset:3px; }
+    .portal-screen { min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow:hidden; }
+
+    .family-panel { position:relative; isolation:isolate; min-width:0; display:flex; flex-direction:column; overflow:hidden; padding:34px clamp(28px,5.2vw,78px) 27px; background:#0f172a; color:white; opacity:0; animation:enter-left .95s .05s var(--ease) forwards; }
+    .family-panel::before { position:absolute; z-index:-2; inset:0; content:""; background:radial-gradient(ellipse at 70% 14%,rgba(30,64,91,.3),transparent 43%),linear-gradient(150deg,#0f172a 4%,#111e32 56%,#0c1728); }
+    .family-panel::after { position:absolute; z-index:-2; inset:0; content:""; opacity:.14; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E"); mix-blend-mode:soft-light; }
+    .glow { position:absolute; z-index:-1; width:540px; height:470px; border-radius:50%; filter:blur(94px); opacity:.2; pointer-events:none; }
+    .glow-top { top:-225px; left:-125px; background:radial-gradient(ellipse at 48% 55%,#0284c7,rgba(56,189,248,.56) 29%,transparent 73%); animation:float-top 25s ease-in-out infinite alternate; }
+    .glow-bottom { right:-225px; bottom:-280px; width:600px; height:530px; opacity:.16; background:radial-gradient(ellipse at center,#0e7490,rgba(56,189,248,.4) 32%,transparent 72%); animation:float-bottom 29s ease-in-out infinite alternate; }
+    .orbit { position:absolute; z-index:-1; top:51%; left:47%; width:min(780px,105vw); height:390px; border:1px solid rgba(148,163,184,.06); border-radius:50%; transform:translate(-50%,-50%) rotate(-19deg); pointer-events:none; }
+    .orbit::after { position:absolute; top:15%; right:18%; width:5px; height:5px; content:""; border-radius:50%; background:#7dd3fc; box-shadow:0 0 16px 5px rgba(56,189,248,.25); animation:beacon 3.5s ease-in-out infinite; }
+    .family-top { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:14px; opacity:0; animation:rise .75s .2s var(--ease) forwards; }
+    .brand { display:inline-flex; align-items:center; gap:9px; color:#e5edf5; font-size:12px; font-weight:650; letter-spacing:-.2px; }
+    .brand-mark { width:29px; height:29px; display:grid; place-items:center; border:1px solid rgba(56,189,248,.24); border-radius:9px; background:rgba(56,189,248,.08); }
+    .brand-mark svg { width:20px; height:20px; }
+    .back-link { display:inline-flex; align-items:center; gap:7px; color:#9aabba; font-size:10px; font-weight:550; transition:color .2s ease; }
+    .back-link:hover { color:#e5f7ff; }
+    .back-link svg { width:14px; height:14px; transition:transform .2s var(--ease); }
+    .back-link:hover svg { transform:translateX(-3px); }
+    .family-content { position:relative; z-index:1; width:min(100%,510px); margin:auto; padding:48px 0 62px; }
+    .family-kicker { display:inline-flex; align-items:center; gap:9px; color:#7dd3fc; font:500 10px "DM Mono",monospace; letter-spacing:.18em; opacity:0; animation:rise .75s .3s var(--ease) forwards; }
+    .kicker-dot { width:6px; height:6px; border-radius:50%; background:#38bdf8; box-shadow:0 0 14px rgba(56,189,248,.75); }
+    .family-title { max-width:520px; margin:17px 0 14px; color:#f8fafc; font-size:clamp(36px,3.5vw,52px); font-weight:700; line-height:1.06; letter-spacing:-2.7px; opacity:0; animation:reveal .85s .4s var(--ease) forwards; }
+    .family-title em { color:#7dd3fc; font-style:normal; }
+    .family-copy { max-width:455px; margin:0; color:#bbc9d7; font-size:13px; line-height:1.85; opacity:0; animation:rise .8s .52s var(--ease) forwards; }
+    .safety-card { display:flex; align-items:flex-start; gap:13px; margin-top:24px; padding:15px 16px; border:1px solid rgba(125,211,252,.17); border-radius:13px; background:rgba(15,23,42,.39); box-shadow:inset 0 1px 0 rgba(255,255,255,.045); backdrop-filter:blur(15px); opacity:0; animation:rise .8s .64s var(--ease) forwards; }
+    .safety-icon { width:35px; height:35px; display:grid; place-items:center; flex:0 0 auto; border:1px solid rgba(110,231,183,.19); border-radius:10px; background:rgba(110,231,183,.08); color:#86efc4; }
+    .safety-icon svg { width:18px; height:18px; }
+    .safety-label { display:block; color:#7dd3fc; font:500 8px "DM Mono",monospace; letter-spacing:.13em; }
+    .safety-text { display:block; margin-top:5px; color:#e0eaf2; font-size:10px; line-height:1.65; }
+    .safety-pulse { width:7px; height:7px; flex:0 0 auto; margin:3px 1px 0 auto; border-radius:50%; background:#6ee7b7; animation:pulse 2.4s ease-out infinite; }
+
+    .verification-preview { position:relative; margin-top:25px; padding:15px 16px 12px; border:1px solid rgba(191,219,254,.14); border-radius:13px; background:linear-gradient(135deg,rgba(30,41,59,.71),rgba(15,23,42,.68)); box-shadow:0 19px 48px rgba(2,8,23,.25),inset 0 1px 0 rgba(255,255,255,.045); backdrop-filter:blur(18px); opacity:0; animation:rise .85s .76s var(--ease) forwards; }
+    .preview-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .preview-title { color:#e6eef6; font-size:9px; font-weight:650; }
+    .preview-tag { display:inline-flex; align-items:center; gap:5px; color:#91a2b4; font:7px "DM Mono",monospace; }
+    .preview-lock { width:11px; height:11px; color:#7dd3fc; }
+    .safety-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+    .safety-step { min-width:0; display:flex; align-items:center; gap:8px; padding:9px 8px; border:1px solid rgba(148,163,184,.1); border-radius:8px; background:rgba(255,255,255,.025); }
+    .step-number { width:20px; height:20px; display:grid; place-items:center; flex:0 0 auto; border-radius:6px; background:rgba(56,189,248,.12); color:#7dd3fc; font:8px "DM Mono",monospace; }
+    .step-copy { min-width:0; color:#cbd7e2; font-size:7px; line-height:1.4; }
+    .step-copy strong { display:block; color:#e8eff5; font-size:7px; font-weight:600; }
+    .preview-caption { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; color:#8597aa; font-size:8px; }
+    .preview-caption span:first-child { display:inline-flex; align-items:center; gap:6px; }
+    .preview-caption svg { width:12px; height:12px; color:#7dd3fc; }
+    .preview-caption span:last-child { color:#71859a; font:7px "DM Mono",monospace; }
+    .family-foot { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:15px; color:#8191a3; font-size:9px; opacity:0; animation:rise .75s .88s var(--ease) forwards; }
+    .family-foot span:first-child { display:inline-flex; align-items:center; gap:7px; }
+    .foot-lock { width:13px; height:13px; color:#8fa2b5; }
+    .family-foot span:last-child { color:#65788d; font:8px "DM Mono",monospace; }
+
+    .form-panel { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:44px clamp(28px,6vw,90px); background:radial-gradient(ellipse at 72% 14%,rgba(186,230,253,.23),transparent 44%),#f8fafc; opacity:0; animation:enter-right .95s .12s var(--ease) forwards; }
+    .form-panel::before { position:absolute; inset:0; content:""; opacity:.28; pointer-events:none; background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px); background-size:42px 42px; mask-image:linear-gradient(to bottom,rgba(0,0,0,.4),transparent 58%); }
+    .form-wrap { position:relative; z-index:1; width:min(100%,480px); padding:35px 0 48px; }
+    .form-back { display:inline-flex; align-items:center; gap:8px; margin-bottom:35px; color:#657487; font-size:10px; font-weight:600; transition:color .2s ease; opacity:0; animation:rise .7s .24s var(--ease) forwards; }
+    .form-back:hover { color:#087eae; }
+    .form-back svg { width:14px; height:14px; transition:transform .2s var(--ease); }
+    .form-back:hover svg { transform:translateX(-3px); }
+    .form-eyebrow { color:#5b7183; font:500 10px "DM Mono",monospace; letter-spacing:.18em; text-transform:uppercase; opacity:0; animation:rise .7s .32s var(--ease) forwards; }
+    .form-title { margin:13px 0 11px; color:#0f172a; font-size:clamp(32px,3.5vw,44px); font-weight:700; line-height:1.1; letter-spacing:-2px; opacity:0; animation:rise .74s .42s var(--ease) forwards; }
+    .form-intro { max-width:440px; margin:0; color:rgba(15,23,42,.74); font-size:13px; line-height:1.8; opacity:0; animation:rise .74s .52s var(--ease) forwards; }
+    .verify-card { margin-top:25px; padding:25px; border:1px solid #e0e9ef; border-radius:16px; background:rgba(255,255,255,.93); box-shadow:0 16px 42px rgba(15,23,42,.065),0 2px 8px rgba(15,23,42,.025); opacity:0; animation:rise .8s .62s var(--ease) forwards; }
+    .verify-field + .verify-field { margin-top:16px; }
+    .field-label { display:block; margin:0 0 7px 2px; color:#405064; font-size:11px; font-weight:600; transition:color .2s ease,transform .2s ease; transform-origin:left center; }
+    .verify-field:focus-within .field-label { color:#0284c7; transform:translateY(-2px); }
+    .input-wrap { position:relative; }
+    .input-icon { position:absolute; top:50%; left:13px; width:17px; height:17px; color:#8291a0; transform:translateY(-50%); pointer-events:none; transition:color .2s ease; }
+    .verify-field:focus-within .input-icon { color:#0284c7; }
+    .field-input { width:100%; height:49px; padding:0 14px 0 41px; border:1px solid #d5e0e8; border-radius:12px; background:#fff; color:#0f172a; font:500 12px "Inter",sans-serif; transition:border-color .2s ease,box-shadow .2s ease; }
+    .field-input::placeholder { color:#99a7b5; opacity:1; }
+    .field-input:hover { border-color:#b7c7d4; }
+    .field-input:focus { outline:0; border-color:var(--ice); box-shadow:0 0 0 2px var(--ice),0 0 0 4px white; }
+    .field-hint { margin:6px 0 0 2px; color:#8291a0; font-size:9px; line-height:1.5; }
+    .continue-button { position:relative; width:100%; min-height:49px; display:flex; align-items:center; justify-content:center; gap:9px; margin-top:21px; padding:0 18px; overflow:hidden; border:0; border-radius:12px; background:#38bdf8; box-shadow:0 8px 24px rgba(56,189,248,.37); color:#0f172a; font:700 12px "Inter",sans-serif; cursor:pointer; transition:transform .2s var(--ease),background .2s ease,box-shadow .2s ease; }
+    .continue-button::before { position:absolute; inset:-60% auto -60% -35%; width:24%; content:""; background:linear-gradient(90deg,transparent,rgba(255,255,255,.27),transparent); transform:skewX(-22deg); transition:left .55s var(--ease); }
+    .continue-button:hover { transform:scale(1.02); background:#0ea5e9; box-shadow:0 10px 30px rgba(56,189,248,.52); animation:button-pulse 1.45s ease-in-out infinite; }
+    .continue-button:hover::before { left:115%; }
+    .continue-button:active { transform:scale(.95); animation:none; }
+    .continue-button svg { width:15px; height:15px; transition:transform .2s ease; }
+    .continue-button:hover svg { transform:translateX(3px); }
+    .form-status { min-height:0; margin:0; color:#9f3f34; font-size:10px; line-height:1.55; }
+    .form-status[data-state="success"] { color:#087eae; }
+    .form-status:not(:empty) { margin-top:11px; }
+    .form-footnote { display:flex; align-items:flex-start; gap:8px; margin:17px 2px 0; color:#657487; font-size:9px; line-height:1.7; opacity:0; animation:rise .7s .72s var(--ease) forwards; }
+    .form-footnote svg { width:13px; height:13px; flex:0 0 auto; margin-top:1px; color:#0e9f78; }
+    .form-foot { position:absolute; right:24px; bottom:21px; left:24px; display:flex; align-items:center; justify-content:center; color:#99a6b2; font:8px "DM Mono",monospace; opacity:0; animation:rise .7s .82s var(--ease) forwards; }
+
+    @keyframes enter-left { from { opacity:0; transform:translateX(-24px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes enter-right { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes reveal { from { opacity:0; transform:translateX(18px); filter:blur(4px); } to { opacity:1; transform:translateX(0); filter:blur(0); } }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes float-top { from { transform:translate3d(0,0,0) scale(.95); } to { transform:translate3d(72px,54px,0) scale(1.08); } }
+    @keyframes float-bottom { from { transform:translate3d(10px,0,0) scale(1); } to { transform:translate3d(-72px,-46px,0) scale(1.1); } }
+    @keyframes beacon { 0%,100% { opacity:.48; box-shadow:0 0 12px 3px rgba(56,189,248,.16); } 50% { opacity:1; box-shadow:0 0 20px 7px rgba(56,189,248,.28); } }
+    @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(110,231,183,.45); } 70%,100% { box-shadow:0 0 0 7px rgba(110,231,183,0); } }
+    @keyframes button-pulse { 0%,100% { box-shadow:0 10px 30px rgba(56,189,248,.48); } 50% { box-shadow:0 10px 35px rgba(56,189,248,.68); } }
+
+    @media (max-width:900px) {
+      .family-panel { padding-inline:clamp(25px,4.5vw,48px); }
+      .form-panel { padding-inline:clamp(25px,4.5vw,48px); }
+      .family-title { font-size:clamp(36px,4vw,44px); }
+      .safety-steps { gap:5px; }
+      .safety-step { gap:5px; padding-inline:6px; }
+      .step-copy { font-size:6px; }
+    }
+    @media (max-width:900px) {
+      .portal-screen { display:flex; flex-direction:column; overflow:visible; }
+      .family-panel { min-height:720px; padding:25px 25px 24px; }
+      .family-content { width:min(100%,520px); padding:74px 0 52px; }
+      .family-title { max-width:480px; font-size:clamp(43px,11vw,60px); }
+      .family-copy { font-size:12px; }
+      .form-panel { min-height:100svh; padding:38px 25px 58px; }
+      .form-wrap { width:min(100%,480px); padding:20px 0; }
+      .form-back { margin-bottom:27px; }
+      .form-title { font-size:clamp(34px,9vw,43px); }
+      .form-intro { font-size:12px; }
+      .verify-card { margin-top:22px; padding:22px; }
+    }
+    @media (max-width:430px) {
+      .family-panel { min-height:690px; padding-inline:20px; }
+      .family-top { align-items:flex-start; }
+      .brand { font-size:11px; }
+      .back-link { font-size:9px; }
+      .family-title { font-size:clamp(30px,8.8vw,40px); letter-spacing:-1.8px; }
+      .family-copy { font-size:11px; }
+      .safety-card { gap:10px; padding:12px; }
+      .safety-text { font-size:9px; }
+      .safety-steps { grid-template-columns:1fr; gap:6px; }
+      .safety-step { padding:7px 8px; }
+      .step-copy,.step-copy strong { font-size:7px; }
+      .preview-caption { font-size:7px; }
+      .preview-caption span:last-child { font-size:6px; }
+      .family-foot { font-size:8px; }
+      .family-foot span:last-child { font-size:7px; }
+      .form-panel { padding-inline:20px; }
+      .form-title { font-size:clamp(32px,9vw,38px); }
+      .verify-card { padding:19px; }
+    }
+    @media (max-height:780px) and (min-width:701px) {
+      .family-panel { padding-block:24px 20px; }
+      .family-content { padding-block:28px 34px; }
+      .family-title { font-size:clamp(34px,3.8vw,42px); }
+      .safety-card { margin-top:16px; padding-block:11px; }
+      .verification-preview { margin-top:16px; padding-block:11px 9px; }
+      .form-panel { padding-block:25px 22px; }
+      .form-wrap { padding-block:26px 38px; }
+      .form-back { margin-bottom:22px; }
+      .form-title { font-size:38px; }
+      .verify-card { margin-top:19px; padding:21px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-delay:0ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+      .family-panel,.form-panel,.family-top,.family-kicker,.family-title,.family-copy,.safety-card,.verification-preview,.family-foot,.form-back,.form-eyebrow,.form-title,.form-intro,.verify-card,.form-footnote,.form-foot { opacity:1; transform:none; filter:none; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="portal-screen">
+    <section class="family-panel" aria-labelledby="family-title">
+      <div class="glow glow-top" aria-hidden="true"></div><div class="glow glow-bottom" aria-hidden="true"></div><div class="orbit" aria-hidden="true"></div>
+      <header class="family-top">
+        <a class="brand" href="index.html" aria-label="CampusKavach home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 36 24 10l19 26" stroke="#E2E8F0"/><path d="M12 36 24 20l12 16" stroke="#E2E8F0"/><path d="M19 36l5-6 5 6" stroke="#38BDF8"/></svg></span>CampusKavach <span style="color:#7dd3fc">Family</span></a>
+        <a class="back-link" href="portal.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>All portals</a>
+      </header>
+
+      <div class="family-content">
+        <div class="family-kicker"><span class="kicker-dot"></span>FAMILY ACCESS</div>
+        <h1 class="family-title" id="family-title">Your child&apos;s updates,<br><em>in a private space.</em></h1>
+        <p class="family-copy">CampusKavach helps families stay informed while keeping student information behind a careful verification step.</p>
+        <div class="safety-card"><span class="safety-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.2 3.8 5v4c0 3.8 2.6 6.4 6.2 8.1 3.6-1.7 6.2-4.3 6.2-8.1V5L10 2.2Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><span><span class="safety-label">VERIFICATION BEFORE VISIBILITY</span><span class="safety-text">Student details are matched to the institution&apos;s record before family updates are shown. Only use a mobile number registered with the institution.</span></span><i class="safety-pulse" aria-hidden="true"></i></div>
+
+        <div class="verification-preview" aria-label="How parent verification protects student information">
+          <div class="preview-head"><span class="preview-title">A safer way to stay connected</span><span class="preview-tag"><svg class="preview-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>PRIVATE BY DEFAULT</span></div>
+          <div class="safety-steps"><div class="safety-step"><span class="step-number">01</span><span class="step-copy"><strong>Match</strong>Student record</span></div><div class="safety-step"><span class="step-number">02</span><span class="step-copy"><strong>Verify</strong>Registered contact</span></div><div class="safety-step"><span class="step-number">03</span><span class="step-copy"><strong>View</strong>Authorized updates</span></div></div>
+          <div class="preview-caption"><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 2.5 4v3.5c0 3.4 2.3 5.7 5.5 7 3.2-1.3 5.5-3.6 5.5-7V4L8 1.5Z"/><path d="m5.5 8 1.7 1.7L10.8 6"/></svg>Student privacy comes first</span><span>GUARDIAN VERIFICATION</span></div>
+        </div>
+      </div>
+      <footer class="family-foot"><span><svg class="foot-lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 4v1.5"/></svg>Student safety and family trust, by design</span><span>CAMPUSKAVACH FAMILY</span></footer>
+    </section>
+
+    <section class="form-panel" aria-labelledby="verify-title">
+      <div class="form-wrap">
+        <a class="form-back" href="portal.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>Back to portal selection</a>
+        <div class="form-eyebrow">Parent portal</div>
+        <h2 class="form-title" id="verify-title">Verify your student</h2>
+        <p class="form-intro">Enter the student details and a mobile number registered with the institution.</p>
+        <form class="verify-card" id="parent-verification">
+          <div class="verify-field"><label class="field-label" for="student-name">Student name</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="6.5" r="3.2"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0"/></svg><input class="field-input" id="student-name" name="studentName" type="text" autocomplete="name" placeholder="Enter the student's full name" required minlength="2"></div></div>
+          <div class="verify-field"><label class="field-label" for="student-id">Student ID (eSSL)</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2"/><circle cx="7.3" cy="8" r="1.7"/><path d="M5 13a2.5 2.5 0 0 1 4.6-1.3M11 7h3m-3 3h3m-3 3h2"/></svg><input class="field-input" id="student-id" name="studentId" type="text" autocomplete="off" placeholder="Enter the institution-issued ID" required></div><p class="field-hint">Use the student ID assigned by your institution.</p></div>
+          <div class="verify-field"><label class="field-label" for="parent-mobile">Registered parent mobile</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="10" height="16" rx="2"/><path d="M8 5h4m-3 10h2"/></svg><input class="field-input" id="parent-mobile" name="parentMobile" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter registered mobile number" required minlength="7" maxlength="20" aria-describedby="mobile-hint"></div><p class="field-hint" id="mobile-hint">Use the number registered with the institution.</p></div>
+          <button class="continue-button" type="submit">Continue to Parent Portal <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></button>
+          <p class="form-status" id="verification-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="form-footnote"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 4v1.5"/></svg>Details are matched with a keyed verification check. Raw student details are not stored.</p>
+      </div>
+      <div class="form-foot">A PRIVATE LINK BETWEEN CAMPUS AND FAMILY</div>
+    </section>
+  </main>
+
+  <script>
+    const verificationForm = document.querySelector("#parent-verification");
+    const verificationStatus = document.querySelector("#verification-status");
+    const parentMobile = document.querySelector("#parent-mobile");
+
+    parentMobile.addEventListener("input", () => {
+      const digitCount = parentMobile.value.replace(/\D/g, "").length;
+      parentMobile.setCustomValidity(digitCount >= 7 && digitCount <= 15 ? "" : "Enter a valid mobile number with 7 to 15 digits.");
+    });
+
+    verificationForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = verificationForm.querySelector("button[type=submit]");
+      submitButton.disabled = true;
+      verificationStatus.textContent = "";
+      try {
+        const response = await fetch("/api/parent/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            studentName: verificationForm.elements.studentName.value,
+            studentId: verificationForm.elements.studentId.value,
+            parentMobile: verificationForm.elements.parentMobile.value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "We could not verify those details.");
+        verificationStatus.dataset.state = "success";
+        verificationStatus.textContent = `Verified with ${result.institutionName}. Opening your family dashboard...`;
+        window.location.assign("/parent-dashboard.html");
+      } catch (error) {
+        verificationStatus.dataset.state = "error";
+        verificationStatus.textContent = error instanceof TypeError
+          ? "Unable to reach the verification service. Start the CampusKavach server and try again."
+          : error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Track monthly hostel rent and payment reminders.">
+  <title>Payments | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f3; --line:#dbe5dd; --green:#0d5a48; --red:#a33c31; --amber:#94551c; }
+    * { box-sizing:border-box; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.34),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button:focus-visible,a:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .page { width:min(1320px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(16px,3vw,40px) 40px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .eyebrow { margin:0 0 6px; color:#567269; font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:0; font-size:32px; line-height:1.15; }
+    .top-actions { display:flex; gap:9px; }
+    .button { min-height:40px; padding:0 14px; border:1px solid #ccd8d1; border-radius:8px; background:#fff; color:#263b4c; font:600 12px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+    .month-label { margin:20px 0 14px; color:#52677a; font-size:14px; text-align:right; }
+    .provider-status { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:17px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .provider-status h2 { margin:0; font-size:17px; }
+    .provider-status p { margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .provider-badge { flex:0 0 auto; color:var(--amber); font-size:13px; font-weight:700; text-align:right; }
+    .provider-badge.ready { color:var(--green); }
+    .summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:20px 0 28px; }
+    .summary-item { min-height:90px; padding:16px 18px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .summary-item.paid { border-color:#8ce5bf; background:#eafbf3; color:#07513d; }
+    .summary-item.pending { border-color:#f8d45e; background:#fffbed; color:#75330d; }
+    .summary-label { display:block; font-size:13px; }
+    .summary-value { display:block; margin-top:7px; font-size:26px; font-weight:800; }
+    .payment-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+    .payment-group { min-width:0; }
+    .group-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; border:1px solid var(--line); border-bottom:0; border-radius:8px 8px 0 0; background:#fff; }
+    .payment-group.paid .group-heading { background:#eafbf3; }
+    .payment-group.pending .group-heading { background:#fffbed; }
+    .group-heading h2 { margin:0; font-size:16px; }
+    .group-count { color:var(--muted); font-size:12px; }
+    .payment-list { border:1px solid var(--line); border-radius:0 0 8px 8px; background:#fff; }
+    .payment-row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px; border-bottom:1px solid var(--line); }
+    .payment-row:last-child { border-bottom:0; }
+    .student-name { margin:0; font-size:15px; font-weight:750; overflow-wrap:anywhere; }
+    .student-meta,.payment-meta { margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.45; }
+    .payment-side { flex:0 0 auto; text-align:right; }
+    .amount { font-size:15px; font-weight:750; white-space:nowrap; }
+    .due.overdue { color:var(--red); }
+    .due.upcoming { color:var(--amber); }
+    .mark-paid { min-height:34px; margin-top:8px; padding:0 11px; border:1px solid #b9d5c4; border-radius:7px; background:#f2fbf5; color:#145a3d; font:650 11px Inter,sans-serif; cursor:pointer; }
+    .mark-paid:disabled { opacity:.55; cursor:wait; }
+    .empty { padding:22px 16px; color:var(--muted); font-size:13px; line-height:1.6; text-align:center; }
+    .page-status { min-height:20px; margin:16px 0 0; color:var(--green); font-size:12px; }
+    .page-status.error { color:var(--red); }
+    .foot { margin-top:28px; color:#83929c; font-size:10px; text-align:center; }
+    @media(max-width:760px) { .summary { grid-template-columns:1fr; gap:8px; } .summary-item { min-height:74px; } .payment-columns { grid-template-columns:1fr; gap:20px; } }
+    @media(max-width:520px) { .page { padding:16px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } .provider-status { flex-direction:column; } .provider-badge { text-align:left; } .payment-row { align-items:flex-start; flex-direction:column; gap:9px; } .payment-side { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; } .mark-paid { margin-top:0; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div><p class="eyebrow" id="institution-name">Institution payments</p><h1>Payment status</h1></div>
+      <div class="top-actions"><a class="button" href="/institution-dashboard.html">Dashboard</a><button class="button" id="signout" type="button">Sign out</button></div>
+    </header>
+
+    <p class="month-label" id="current-month">Loading billing cycle...</p>
+
+    <section class="provider-status" aria-labelledby="reminder-title">
+      <div><h2 id="reminder-title">WhatsApp fee reminders</h2><p id="reminder-copy">Checking provider configuration...</p></div>
+      <span class="provider-badge" id="provider-badge">Checking</span>
+    </section>
+
+    <section class="summary" aria-label="Payment summary">
+      <div class="summary-item paid"><span class="summary-label">Paid dues</span><span class="summary-value" id="paid-count">0</span></div>
+      <div class="summary-item pending"><span class="summary-label">Unpaid dues</span><span class="summary-value" id="pending-count">0</span></div>
+      <div class="summary-item"><span class="summary-label">Outstanding balance</span><span class="summary-value" id="outstanding-total">₹0.00</span></div>
+    </section>
+
+    <div class="payment-columns">
+      <section class="payment-group paid" aria-labelledby="paid-heading">
+        <div class="group-heading"><h2 id="paid-heading">Paid</h2><span class="group-count" id="paid-total">0 dues</span></div>
+        <div class="payment-list" id="paid-list"><p class="empty">Loading payment records...</p></div>
+      </section>
+      <section class="payment-group pending" aria-labelledby="pending-heading">
+        <div class="group-heading"><h2 id="pending-heading">Pending</h2><span class="group-count" id="pending-total">0 dues</span></div>
+        <div class="payment-list" id="pending-list"><p class="empty">Loading payment records...</p></div>
+      </section>
+    </div>
+    <p class="page-status" id="page-status" role="status" aria-live="polite"></p>
+    <footer class="foot">Monthly rent is due on the joining-date anniversary. WhatsApp reminders repeat every 48 hours after the due date until marked paid.</footer>
+  </main>
+  <script>
+    const paidList = document.querySelector("#paid-list");
+    const pendingList = document.querySelector("#pending-list");
+    const pageStatus = document.querySelector("#page-status");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    }
+
+    function formatDate(value) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString();
+    }
+
+    function formatCurrency(amountPaise) {
+      return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(amountPaise / 100);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function renderPayment(payment, today) {
+      const overdue = payment.status === "pending" && payment.dueDate <= today;
+      const dueText = payment.status === "paid"
+        ? `Paid ${payment.paidAt ? new Date(payment.paidAt).toLocaleDateString() : ""}`
+        : overdue ? `Overdue since ${formatDate(payment.dueDate)}` : `Due on ${formatDate(payment.dueDate)}`;
+      const reminderText = payment.status === "pending"
+        ? `<p class="payment-meta">Reminders sent: ${payment.remindersSent}${payment.reminderError ? ` · Last send failed: ${escapeHTML(payment.reminderError)}` : ""}</p>`
+        : "";
+      const markPaid = payment.status === "pending"
+        ? `<button class="mark-paid" type="button" data-mark-paid="${escapeHTML(payment.id)}">Mark paid</button>`
+        : "";
+      return `<article class="payment-row"><div><p class="student-name">${escapeHTML(payment.studentName)}</p><p class="student-meta">${escapeHTML(payment.studentId)} · Guardian: ${escapeHTML(payment.parentName || "Not recorded")}</p><p class="payment-meta due ${overdue ? "overdue" : payment.status === "pending" ? "upcoming" : ""}">${escapeHTML(dueText)}</p>${reminderText}</div><div class="payment-side"><div class="amount">${escapeHTML(payment.amount)}</div>${markPaid}</div></article>`;
+    }
+
+    function renderPayments(result) {
+      const paid = result.payments.filter((payment) => payment.status === "paid");
+      const pending = result.payments.filter((payment) => payment.status === "pending");
+      const balance = pending.reduce((total, payment) => total + payment.amountPaise, 0);
+      const [year, month] = result.currentMonth.split("-").map(Number);
+      document.querySelector("#current-month").textContent = `Current month · ${new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" })}`;
+      document.querySelector("#paid-count").textContent = String(paid.length);
+      document.querySelector("#pending-count").textContent = String(pending.length);
+      document.querySelector("#outstanding-total").textContent = formatCurrency(balance);
+      document.querySelector("#paid-total").textContent = `${paid.length} ${paid.length === 1 ? "due" : "dues"}`;
+      document.querySelector("#pending-total").textContent = `${pending.length} ${pending.length === 1 ? "due" : "dues"}`;
+      paidList.innerHTML = paid.length ? paid.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No paid rent cycles yet.</p>';
+      pendingList.innerHTML = pending.length ? pending.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No unpaid rent cycles.</p>';
+
+      const providerBadge = document.querySelector("#provider-badge");
+      providerBadge.textContent = result.whatsappConfigured ? "Credentials configured" : "Credentials not configured";
+      providerBadge.classList.toggle("ready", result.whatsappConfigured);
+      document.querySelector("#reminder-copy").textContent = result.whatsappConfigured
+        ? "Opted-in guardians with an approved template are reminded every 48 hours while rent remains unpaid."
+        : "Configure the WhatsApp Cloud API access token, Phone Number ID, and approved fee-reminder template on the server to enable messages.";
+    }
+
+    async function loadPayments() {
+      try {
+        const result = await requestJson("/api/institution/payments");
+        renderPayments(result);
+        pageStatus.classList.remove("error");
+        pageStatus.textContent = "";
+      } catch (error) {
+        if (error.message === "Sign in to continue.") {
+          window.location.replace("/institution-login.html");
+          return;
+        }
+        pageStatus.textContent = error.message;
+        pageStatus.classList.add("error");
+      }
+    }
+
+    document.querySelector("#pending-list").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-mark-paid]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        await requestJson(`/api/institution/payments/${encodeURIComponent(button.dataset.markPaid)}/mark-paid`, {
+          method: "POST",
+          body: "{}"
+        });
+        pageStatus.classList.remove("error");
+        pageStatus.textContent = "Payment recorded.";
+        await loadPayments();
+      } catch (error) {
+        pageStatus.textContent = error.message;
+        pageStatus.classList.add("error");
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#signout").addEventListener("click", async (event) => {
+      event.currentTarget.disabled = true;
+      try {
+        await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: "{}" });
+      } finally {
+        window.location.assign("/institution-login.html");
+      }
+    });
+
+    window.setInterval(loadPayments, 30 * 1000);
+    loadPayments();
+  </script>
+</body>
+</html>

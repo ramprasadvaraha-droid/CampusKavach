@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="CampusKavach institution workspace for rooms, students, and payments.">
+  <title>Institution Dashboard | CampusKavach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --green:#174f3d; --ice:#38bdf8; --paper:#f4f7f3; --line:#dbe5dd; }
+    * { box-sizing:border-box; }
+    html { min-height:100%; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.34),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .page { width:min(1440px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(20px,3.1vw,48px) 42px; }
+    .topbar { min-height:116px; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:21px 25px; border:1px solid rgba(213,225,216,.95); border-radius:12px; background:rgba(255,255,255,.91); box-shadow:0 8px 26px rgba(24,57,39,.045); animation:enter .65s cubic-bezier(.2,.75,.25,1) both; }
+    .eyebrow { margin:0 0 7px; color:#5b7183; font-size:10px; font-weight:700; letter-spacing:.17em; text-transform:uppercase; }
+    h1 { margin:0; color:#101827; font-size:clamp(27px,3vw,40px); font-weight:750; line-height:1.12; letter-spacing:-1.4px; overflow-wrap:anywhere; }
+    .signout { min-height:46px; flex:0 0 auto; padding:0 18px; border:1px solid #d0dce6; border-radius:10px; background:#fff; color:#35475b; font:600 12px Inter,sans-serif; cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+    .signout:hover { transform:translateY(-1px); border-color:#a9c1d0; background:#f8fbfc; }
+    .module-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:30px; }
+    .module { min-height:178px; padding:25px 24px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); opacity:0; animation:enter .7s var(--delay,.15s) cubic-bezier(.2,.75,.25,1) forwards; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+    a.module { display:block; color:inherit; text-decoration:none; }
+    a.module:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .module:hover { transform:translateY(-3px); border-color:#bdd3c3; box-shadow:0 15px 32px rgba(24,57,39,.075); }
+    .module:nth-child(1) { --delay:.15s; }
+    .module:nth-child(2) { --delay:.25s; }
+    .module:nth-child(3) { --delay:.35s; }
+    .module-label { margin:0 0 17px; color:#65786e; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .module h2 { margin:0; color:#101827; font-size:20px; font-weight:700; letter-spacing:-.5px; }
+    .module p:last-child { margin:10px 0 0; color:#64748b; font-size:13px; line-height:1.6; }
+    .workspace-hero {
+      margin-top:18px;
+      padding:12px 0 0;
+      opacity:0;
+      animation:enter .8s .2s cubic-bezier(.2,.75,.25,1) forwards;
+    }
+    .workspace-label {
+      margin:0;
+      color:#4f6d63;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+    .workspace-hero h2 {
+      margin:10px 0 0;
+      color:#0f172a;
+      font-size:clamp(34px,4vw,68px);
+      font-weight:800;
+      letter-spacing:-2.6px;
+      line-height:0.9;
+    }
+    .workspace-subtitle {
+      margin:12px 0 0;
+      color:#58717e;
+      font-size:15px;
+      line-height:1.6;
+    }
+    .student-panel {
+      margin-top:28px;
+      padding:0;
+      border:1px solid rgba(24,57,39,.14);
+      border-radius:18px;
+      background:rgba(255,255,255,.92);
+      box-shadow:0 8px 24px rgba(24,57,39,.03);
+      opacity:0;
+      animation:enter .8s .32s cubic-bezier(.2,.75,.25,1) forwards;
+    }
+    .student-header {
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:16px;
+      min-height:120px;
+      padding:26px 24px 20px;
+    }
+    .institution-code { color:#5d7a94; font-size:18px; font-weight:700; }
+    .student-header h2 {
+      margin:12px 0 0;
+      color:#0f172a;
+      font-size:clamp(42px,4vw,72px);
+      font-weight:800;
+      letter-spacing:-2.5px;
+      line-height:0.9;
+    }
+    .student-header-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .primary-button, .secondary-button {
+      min-height:58px;
+      padding:0 26px;
+      border-radius:12px;
+      font:700 20px/1 Inter,sans-serif;
+      cursor:pointer;
+      transition:transform .2s ease, filter .2s ease;
+    }
+    .primary-button:hover, .secondary-button:hover {
+      transform:translateY(-1px);
+      filter:brightness(.99);
+    }
+    .primary-button {
+      border:1px solid rgba(21,101,81,0.2);
+      background:#0d5a48;
+      color:#fff;
+      box-shadow:0 8px 18px rgba(13,90,72,.12);
+    }
+    .secondary-button {
+      border:1px solid rgba(16,24,39,.18);
+      background:#f9fbfb;
+      color:#101827;
+    }
+    .student-stats {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      border-top:1px solid rgba(24,57,39,.12);
+      border-bottom:1px solid rgba(24,57,39,.12);
+      background:rgba(243,246,244,.7);
+    }
+    .stat-card {
+      min-height:170px;
+      padding:22px 20px 18px;
+      border-right:1px solid rgba(24,57,39,.12);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .stat-card:last-child { border-right:none; }
+    .stat-label {
+      color:#526778;
+      font-size:20px;
+      font-weight:500;
+      letter-spacing:-0.4px;
+    }
+    .stat-card.green .stat-label { color:#0f766e; }
+    .stat-card.orange .stat-label { color:#9b5b2b; }
+    .stat-value {
+      color:#0f172a;
+      font-size:clamp(48px,4.5vw,96px);
+      font-weight:800;
+      letter-spacing:-3px;
+      line-height:1;
+    }
+    .student-form-panel {
+      margin-top:30px;
+      padding:0 0 10px;
+    }
+    .student-form-panel .eyebrow {
+      margin:0 0 12px;
+      color:#5d7a94;
+      font-size:14px;
+      font-weight:700;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+    }
+    .student-form-panel h3 {
+      margin:0 0 18px;
+      color:#0f172a;
+      font-size:clamp(30px,3vw,52px);
+      font-weight:800;
+      letter-spacing:-2.2px;
+    }
+    .student-form {
+      display:grid;
+      gap:16px;
+      margin:0;
+    }
+    .student-field { display:flex; flex-direction:column; gap:10px; }
+    .student-field label {
+      color:#0f172a;
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:-.35px;
+    }
+    .student-field input,
+    .student-field select {
+      min-height:52px;
+      padding:0 16px;
+      border:1px solid rgba(82,106,127,.38);
+      border-radius:10px;
+      background:#fff;
+      color:#101827;
+      font:500 18px Inter,sans-serif;
+    }
+    .checkbox-row {
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      margin-top:8px;
+      color:#4b5d71;
+      font-size:18px;
+      line-height:1.45;
+    }
+    .checkbox-row input {
+      width:20px;
+      height:20px;
+      margin:3px 0 0;
+      accent-color:#0d5a48;
+    }
+    .student-actions { display:flex; justify-content:flex-start; margin-top:8px; }
+    .save-student {
+      min-height:56px;
+      padding:0 28px;
+      border:1px solid rgba(17,85,64,.1);
+      border-radius:12px;
+      background:#0d5a48;
+      color:#f4fbf8;
+      font:700 18px Inter,sans-serif;
+      cursor:pointer;
+    }
+    .student-list-panel {
+      margin-top:28px;
+      padding-top:8px;
+      border-top:1px solid #dfe7ee;
+    }
+    .registry-header {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .registry-header h3 {
+      margin:0;
+      color:#0f172a;
+      font-size:clamp(30px,3vw,52px);
+      font-weight:800;
+      letter-spacing:-1.5px;
+    }
+    .registry-header .count {
+      color:#0d5a48;
+      font-size:20px;
+      font-weight:700;
+    }
+    .student-list {
+      display:grid;
+      gap:18px;
+      padding-bottom:10px;
+    }
+    .student-card {
+      display:grid;
+      grid-template-columns: minmax(200px, 1.3fr) minmax(200px, 1.2fr) auto auto;
+      align-items:center;
+      gap:18px;
+      padding:18px 14px 16px;
+      border:1px solid #dfe7ee;
+      border-radius:14px;
+      background:rgba(255,255,255,.78);
+    }
+    .student-name-block {
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .student-name {
+      color:#111827;
+      font-size:clamp(25px,2vw,36px);
+      font-weight:700;
+      letter-spacing:-1.2px;
+    }
+    .student-id {
+      color:#536778;
+      font-size:16px;
+      font-weight:500;
+      letter-spacing:-.3px;
+    }
+    .student-room, .student-joined {
+      color:#536778;
+      font-size:15px;
+      line-height:1.5;
+    }
+    .student-parent-block {
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:0;
+    }
+    .student-parent-name {
+      color:#111827;
+      font-size:29px;
+      font-weight:700;
+      letter-spacing:-1px;
+    }
+    .student-phone {
+      color:#536778;
+      font-size:18px;
+      font-weight:500;
+      letter-spacing:-.3px;
+    }
+    .checklist {
+      display:grid;
+      gap:8px;
+      min-width:220px;
+    }
+    .check-option {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#4b5d71;
+      font-size:16px;
+    }
+    .check-option input {
+      width:18px;
+      height:18px;
+      margin:0;
+      accent-color:#0e5d49;
+    }
+    .student-summary {
+      display:flex;
+      align-items:center;
+      gap:14px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    .fee-value {
+      color:#0f172a;
+      font-size:20px;
+      font-weight:700;
+      letter-spacing:-.5px;
+    }
+    .status-pill {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:120px;
+      min-height:42px;
+      padding:8px 18px;
+      border-radius:10px;
+      background:#d7f4e9;
+      color:#0f766e;
+      font-size:18px;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+    }
+    .status-pill.outside {
+      background:#f2ead9;
+      color:#8f4d1c;
+    }
+    .outside-button {
+      min-height:42px;
+      padding:0 18px;
+      border:1px solid rgba(16,24,39,.18);
+      border-radius:10px;
+      background:transparent;
+      color:#0f172a;
+      font:600 18px Inter,sans-serif;
+      cursor:pointer;
+    }
+    .mini-button { min-height:30px; padding:0 10px; border:1px solid #dfeaf3; border-radius:8px; background:#fff; color:#0f172a; font:600 10px Inter,sans-serif; cursor:pointer; }
+    .mini-button.danger { color:#9f1239; border-color:#fbcfe8; background:#fff1f2; }
+    .layout-panel { margin-top:28px; padding:24px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); opacity:0; animation:enter .8s .46s cubic-bezier(.2,.75,.25,1) forwards; }
+    .layout-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .layout-title { margin:0; color:#0f172a; font-size:20px; font-weight:700; letter-spacing:-.5px; }
+    .layout-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .layout-select, .layout-input { height:42px; padding:0 12px; border:1px solid #d8e1e9; border-radius:10px; background:#fff; color:#101827; font:500 12px Inter,sans-serif; }
+    .layout-select { min-width:150px; }
+    .layout-button { min-height:42px; padding:0 16px; border:1px solid transparent; border-radius:10px; background:#0ea5e9; color:#f8fbff; font:700 11px Inter,sans-serif; cursor:pointer; }
+    .layout-button.secondary { background:#ecfeff; color:#0b7286; border-color:#bae6fd; }
+    .layout-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 18px; color:#64748b; font-size:11px; }
+    .layout-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .floor-card { padding:14px; border:1px solid #e5edf2; border-radius:12px; background:linear-gradient(180deg,#f8fbff,#eef8ff); }
+    .floor-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .floor-name { margin:0; color:#0f172a; font-size:15px; font-weight:700; }
+    .floor-delete { border:0; background:transparent; color:#a84138; font:700 10px Inter,sans-serif; cursor:pointer; }
+    .room-list { display:grid; gap:10px; }
+    .room-item { padding:10px; border:1px solid #dfeaf3; border-radius:9px; background:#fff; }
+    .room-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .room-name { margin:0; color:#0f172a; font-size:12px; font-weight:650; }
+    .room-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:#64748b; font-size:10px; }
+    .room-meta .pill { padding:4px 8px; border-radius:999px; background:#ecfeff; color:#0f766e; font-weight:700; }
+    .room-field-grid { display:grid; grid-template-columns:1.4fr .7fr .9fr; gap:8px; margin-top:8px; }
+    .room-field { display:flex; flex-direction:column; gap:4px; }
+    .room-field label { color:#64748b; font-size:8px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .room-field input, .room-field select, .floor-name-input { width:100%; height:34px; padding:0 8px; border:1px solid #d8e1e9; border-radius:7px; background:#fff; color:#101827; font:500 10px Inter,sans-serif; }
+    .floor-name-input { height:36px; }
+    .room-controls { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px; }
+    .layout-input.small { width:100%; }
+    .layout-button.link { min-height:34px; padding:0 10px; background:#f1f5f9; color:#0f172a; border-color:#dfeaf3; }
+    .add-room { margin-top:12px; }
+    .layout-status { min-height:18px; margin-top:12px; color:#0f766e; font-size:10px; }
+    .layout-status.error { color:#a84138; }
+    .welcome-note { position:relative; overflow:hidden; min-height:230px; display:flex; align-items:center; margin-top:28px; padding:clamp(24px,4vw,48px); border:1px solid rgba(212,226,216,.95); border-radius:12px; background:linear-gradient(115deg,rgba(255,255,255,.9),rgba(240,248,242,.88)); box-shadow:0 16px 45px rgba(24,57,39,.035); opacity:0; animation:enter .8s .48s cubic-bezier(.2,.75,.25,1) forwards; }
+    .welcome-note::after { position:absolute; top:-110px; right:-40px; width:320px; height:320px; content:""; border:1px solid rgba(23,79,61,.08); border-radius:50%; box-shadow:0 0 0 34px rgba(23,79,61,.025),0 0 0 68px rgba(23,79,61,.018); pointer-events:none; }
+    .note-content { position:relative; z-index:1; max-width:760px; }
+    .note-kicker { margin:0 0 13px; color:#26714e; font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+    .note-quote { margin:0; color:#183629; font-size:clamp(23px,3vw,37px); font-weight:650; line-height:1.24; letter-spacing:-1.2px; }
+    .note-copy { max-width:620px; margin:14px 0 0; color:#607168; font-size:13px; line-height:1.75; }
+    .welcome-mark { width:36px; height:2px; margin-top:22px; border-radius:2px; background:var(--ice); animation:mark-in .75s .9s both; transform-origin:left; }
+    .page-foot { display:flex; justify-content:space-between; gap:15px; margin:17px 2px 0; color:#829087; font-size:9px; }
+    .page-foot span:last-child { letter-spacing:.09em; text-transform:uppercase; }
+    .loading { color:#64748b; font-size:11px; }
+    @keyframes enter { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes mark-in { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+    @media (max-width:760px) {
+      .page { padding:16px 16px 30px; }
+      .topbar { min-height:98px; padding:18px; }
+      .module-grid { grid-template-columns:1fr; gap:11px; margin-top:17px; }
+      .module { min-height:133px; padding:19px; }
+      .module-label { margin-bottom:11px; }
+      .module h2 { font-size:18px; }
+      .module p:last-child { margin-top:7px; font-size:12px; }
+      .welcome-note { min-height:210px; margin-top:17px; }
+      .welcome-note::after { right:-180px; }
+      .page-foot { flex-direction:column; }
+    }
+    @media (max-width:380px) {
+      .page { padding-inline:12px; }
+      .topbar { padding:15px; }
+      .signout { min-height:40px; padding-inline:12px; font-size:11px; }
+      .note-quote { font-size:23px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms!important; animation-delay:0ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+      .module,.welcome-note,.topbar { opacity:1; transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Institution Dashboard</p>
+        <h1 id="institution-name"><span class="loading">Loading institution...</span></h1>
+      </div>
+      <button class="signout" id="signout" type="button">Sign out</button>
+    </header>
+
+    <section class="module-grid" aria-label="Institution workspace">
+      <a class="module" href="/institution-students.html"><p class="module-label">Workspace</p><h2>Students</h2><p>Manage this institution&apos;s student records.</p></a>
+      <a class="module" href="/institution-rooms.html"><p class="module-label">Workspace</p><h2>Rooms</h2><p>View room capacity and allocation.</p></a>
+      <a class="module" href="/institution-payments.html"><p class="module-label">Workspace</p><h2>Payments</h2><p>Review rent due dates, payments, and reminders.</p></a>
+      <a class="module" href="/institution-permissions.html"><p class="module-label">Family requests</p><h2>Permissions</h2><p>Review parent outing requests.</p></a>
+    </section>
+
+    <section class="layout-panel" aria-label="Institution layout overview">
+      <div class="layout-head">
+        <h2 class="layout-title">Campus layout overview</h2>
+        <div class="layout-actions">
+          <select id="institution-type" class="layout-select" aria-label="Institution type" disabled>
+            <option value="hostel">Hostel</option>
+            <option value="college">College</option>
+            <option value="school">School</option>
+          </select>
+        </div>
+      </div>
+      <p class="note-copy" style="margin:0 0 14px; color:#64748b;">This dashboard is read-only for oversight. Floor and room updates are managed by the owner workspace.</p>
+      <div class="layout-summary">
+        <span id="layout-summary-text">No floors created yet.</span>
+      </div>
+      <div id="layout-grid" class="layout-grid"></div>
+      <p id="layout-status" class="layout-status" aria-live="polite">Layout is currently view-only.</p>
+    </section>
+
+    <section class="welcome-note" aria-label="CampusKavach message">
+      <div class="note-content">
+        <p class="note-kicker">A note from CampusKavach</p>
+        <blockquote class="note-quote">“A safer, calmer campus begins with the right information in the right hands.”</blockquote>
+        <p class="note-copy">Your workspace brings the essential parts of hostel life into one place, so your team can stay focused on the students and community in its care.</p>
+        <div class="welcome-mark" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <footer class="page-foot"><span>CampusKavach · Built for calmer campuses</span><span>Authorized institution staff</span></footer>
+  </main>
+  <script>
+    const institutionName = document.querySelector("#institution-name");
+    const signOutButton = document.querySelector("#signout");
+    const layoutGrid = document.querySelector("#layout-grid");
+    const layoutSummaryText = document.querySelector("#layout-summary-text");
+    const institutionType = document.querySelector("#institution-type");
+    const layoutStatus = document.querySelector("#layout-status");
+    let layoutState = { type: "hostel", floors: [] };
+
+    function setStatus(message, isError = false) {
+      layoutStatus.textContent = message;
+      layoutStatus.classList.toggle("error", isError);
+    }
+
+    function renderLayout() {
+      if (!layoutState.floors.length) {
+        layoutGrid.innerHTML = "";
+        layoutSummaryText.textContent = "No floors created yet.";
+        return;
+      }
+      const totalRooms = layoutState.floors.reduce((sum, floor) => sum + floor.rooms.length, 0);
+      layoutSummaryText.textContent = `${layoutState.floors.length} floor(s) • ${totalRooms} room(s) configured`;
+      layoutGrid.innerHTML = "";
+      layoutState.floors.forEach((floor) => {
+        const card = document.createElement("article");
+        card.className = "floor-card";
+        const roomsHtml = floor.rooms.length
+          ? floor.rooms.map((room) => `
+              <div class="room-item">
+                <div class="room-row">
+                  <p class="room-name">${room.name}</p>
+                  <span class="pill">${String(room.sharing || "single").toUpperCase()}</span>
+                </div>
+                <div class="room-meta">
+                  <span>Capacity: ${room.capacity || 1}</span>
+                  <span>•</span>
+                  <span>Sharing: ${String(room.sharing || "single").replace(/^(.)/, (character) => character.toUpperCase())}</span>
+                </div>
+              </div>
+            `).join("")
+          : "<div class=\"room-item\"><div class=\"room-meta\">No rooms in this floor yet.</div></div>";
+        card.innerHTML = `
+          <div class="floor-header">
+            <h3 class="floor-name">${floor.name}</h3>
+          </div>
+          <div class="room-list">${roomsHtml}</div>
+        `;
+        layoutGrid.appendChild(card);
+      });
+    }
+
+    async function loadLayout() {
+      try {
+        const response = await fetch("/api/institution/layout", { credentials: "same-origin" });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to load layout.");
+        institutionType.value = result.type || "hostel";
+        layoutState = { type: result.type || "hostel", floors: Array.isArray(result.floors) ? result.floors : [] };
+        renderLayout();
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    }
+
+    async function loadInstitutionWorkspace() {
+      try {
+        const response = await fetch("/api/auth/me", { credentials: "same-origin" });
+        const session = await response.json();
+        if (!response.ok || session.role !== "institution") {
+          window.location.replace("/institution-login.html");
+          return;
+        }
+        institutionName.textContent = session.institutionName || "Your Institution";
+        await loadLayout();
+      } catch {
+        window.location.replace("/institution-login.html");
+      }
+    }
+
+    signOutButton.addEventListener("click", async () => {
+      signOutButton.disabled = true;
+      try {
+        await fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: "{}"
+        });
+      } finally {
+        window.location.assign("/institution-login.html");
+      }
+    });
+
+    loadInstitutionWorkspace();
+  </script>
+</body>
+</html>

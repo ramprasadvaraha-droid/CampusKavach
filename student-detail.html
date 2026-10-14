@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <title>Student detail | CampusKavach</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101827;
+      --muted: #64748b;
+      --paper: #f4f7f3;
+      --panel: rgba(255,255,255,.96);
+      --line: #dbe5dd;
+      --blue: #0ea5e9;
+      --danger: #b91c1c;
+      --shadow: 0 12px 32px rgba(24,57,39,.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, rgba(203,230,216,.4), transparent 42%), var(--paper);
+      color: var(--ink);
+      font-family: Inter, Arial, sans-serif;
+    }
+    .page {
+      width: min(900px, calc(100% - 32px));
+      margin: 40px auto;
+      padding: 20px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .back-button, .save-button, .delete-button {
+      border-radius: 10px;
+      font: 600 12px Inter, sans-serif;
+      cursor: pointer;
+      transition: transform .2s ease, filter .2s ease;
+    }
+    .back-button:hover, .save-button:hover, .delete-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.98);
+    }
+    .back-button {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .card {
+      padding: 28px 24px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 3vw, 40px);
+      letter-spacing: -1px;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .detail-form {
+      display: grid;
+      gap: 16px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      color: #475569;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    input, select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #dfe7ee;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: 500 12px Inter, sans-serif;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .save-button {
+      padding: 11px 18px;
+      border: 0;
+      background: var(--blue);
+      color: white;
+    }
+    .delete-button {
+      padding: 11px 18px;
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      background: #fff1f2;
+      color: var(--danger);
+    }
+    .status {
+      min-height: 20px;
+      margin-top: 8px;
+      color: #0f766e;
+      font-size: 11px;
+    }
+    .status.error {
+      color: var(--danger);
+    }
+    @media (max-width: 640px) {
+      .page { width: min(100% - 20px, 900px); margin: 20px auto; }
+      .card { padding: 20px 16px; }
+      .form-row { grid-template-columns: 1fr; }
+      .actions { flex-direction: column-reverse; }
+      .save-button, .delete-button, .back-button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <button type="button" class="back-button" id="back-button">← Back to students</button>
+    </div>
+
+    <section class="card" aria-live="polite">
+      <h1 id="student-title">Student detail</h1>
+      <p class="subtitle">Review student details. Attendance status is updated by the ESSL integration.</p>
+
+      <form id="student-detail-form" class="detail-form">
+        <div class="form-row">
+          <div class="field">
+            <label for="detail-name">Student name</label>
+            <input id="detail-name" name="studentName" type="text" required>
+          </div>
+          <div class="field">
+            <label for="detail-id">Student ID</label>
+            <input id="detail-id" name="studentId" type="text" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="detail-room">Room number</label>
+            <select id="detail-room" name="studentRoom" disabled>
+              <option value="">Loading rooms...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="detail-bed-number">Bed number</label>
+            <select id="detail-bed-number" name="studentBedNumber" disabled>
+              <option value="">Choose a room first</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="detail-student-status">Status</label>
+            <select id="detail-student-status" name="studentStatus" disabled>
+              <option value="Inside">Inside</option>
+              <option value="Outside">Outside</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="delete-button" id="delete-student">Delete student</button>
+          <button type="submit" class="save-button">Save changes</button>
+        </div>
+        <p id="detail-status-message" class="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const detailForm = document.querySelector("#student-detail-form");
+    const statusLabel = document.querySelector("#detail-status-message");
+    const backButton = document.querySelector("#back-button");
+    const deleteButton = document.querySelector("#delete-student");
+    const nameInput = document.querySelector("#detail-name");
+    const idInput = document.querySelector("#detail-id");
+    const roomInput = document.querySelector("#detail-room");
+    const bedNumberInput = document.querySelector("#detail-bed-number");
+    const statusInput = document.querySelector("#detail-student-status");
+    const titleLabel = document.querySelector("#student-title");
+    let currentStudent = null;
+    let availableRooms = [];
+
+    function setStatus(message, isError = false) {
+      statusLabel.textContent = message;
+      statusLabel.classList.toggle("error", isError);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function renderBedNumbers(selectedBedNumber = "") {
+      const room = availableRooms.find((availableRoom) => availableRoom.value === roomInput.value);
+      bedNumberInput.replaceChildren(new Option(room ? "Choose a bed" : "Choose a room first", ""));
+      if (!room) {
+        bedNumberInput.disabled = true;
+        return;
+      }
+      for (const bedNumber of room.bedNumbers) {
+        bedNumberInput.add(new Option(`Bed ${bedNumber}`, String(bedNumber)));
+      }
+      if (currentStudent.room === room.value && Number.isInteger(currentStudent.bedNumber)
+        && !room.bedNumbers.includes(currentStudent.bedNumber)) {
+        bedNumberInput.add(new Option(`Bed ${currentStudent.bedNumber} · current assignment`, String(currentStudent.bedNumber)));
+      }
+      bedNumberInput.value = selectedBedNumber ? String(selectedBedNumber) : "";
+      bedNumberInput.disabled = false;
+    }
+
+    async function loadRoomChoices() {
+      const result = await requestJson(`/api/institution/rooms/available?studentId=${encodeURIComponent(currentStudent.id)}`);
+      availableRooms = result.rooms;
+      roomInput.replaceChildren(new Option("Do not assign a room yet", ""));
+      for (const room of availableRooms) {
+        const bedText = `${room.available} ${room.available === 1 ? "bed" : "beds"} available`;
+        roomInput.add(new Option(`${room.floor} · ${room.name} · ${bedText}`, room.value));
+      }
+      if (currentStudent.room && !availableRooms.some((room) => room.value === currentStudent.room)) {
+        roomInput.add(new Option(`${currentStudent.room} · current assignment`, currentStudent.room));
+      }
+      roomInput.value = currentStudent.room || "";
+      roomInput.disabled = result.type !== "hostel";
+      renderBedNumbers(currentStudent.bedNumber);
+    }
+
+    async function populateCurrentStudent() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const selectedId = params.get("id");
+        const { students } = await requestJson("/api/institution/students");
+        currentStudent = students.find((student) => student.id === selectedId) || null;
+        if (!currentStudent) {
+          titleLabel.textContent = "Student not found";
+          nameInput.value = "";
+          idInput.value = "";
+          roomInput.replaceChildren(new Option("No student selected", ""));
+          bedNumberInput.replaceChildren(new Option("Choose a room first", ""));
+          statusInput.value = "Inside";
+          setStatus("This student record could not be found.", true);
+          return;
+        }
+
+        titleLabel.textContent = currentStudent.name;
+        nameInput.value = currentStudent.name;
+        idInput.value = currentStudent.studentId;
+        statusInput.value = currentStudent.status || "Inside";
+        await loadRoomChoices();
+        setStatus("Ready to update student details.");
+      } catch (error) {
+        titleLabel.textContent = "Unable to load student";
+        setStatus(error.message, true);
+      }
+    }
+
+    backButton.addEventListener("click", () => {
+      window.location.href = "/institution-students.html";
+    });
+
+    roomInput.addEventListener("change", () => renderBedNumbers());
+
+    deleteButton.addEventListener("click", async () => {
+      if (!currentStudent) return;
+      deleteButton.disabled = true;
+      try {
+        await requestJson(`/api/institution/students/${encodeURIComponent(currentStudent.id)}`, { method: "DELETE" });
+        window.location.href = "/institution-students.html";
+      } catch (error) {
+        deleteButton.disabled = false;
+        setStatus(error.message, true);
+      }
+    });
+
+    detailForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!currentStudent) {
+        setStatus("No student is selected to save.", true);
+        return;
+      }
+
+      const formData = new FormData(detailForm);
+      const name = String(formData.get("studentName") || "").trim();
+      const studentId = String(formData.get("studentId") || "").trim();
+      const room = String(formData.get("studentRoom") || "").trim();
+      const bedNumber = String(formData.get("studentBedNumber") || "");
+      if (!name || !studentId) {
+        setStatus("Name and student ID are required.", true);
+        return;
+      }
+
+      try {
+        const result = await requestJson(`/api/institution/students/${encodeURIComponent(currentStudent.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ name, studentId, room, bedNumber: bedNumber ? Number(bedNumber) : null })
+        });
+        currentStudent = result.student;
+        titleLabel.textContent = currentStudent.name;
+        await loadRoomChoices();
+        setStatus("Student record saved successfully.");
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    });
+
+    populateCurrentStudent();
+  </script>
+</body>
+</html>
