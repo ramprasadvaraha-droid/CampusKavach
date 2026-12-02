@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7f3">
-  <meta name="description" content="Track monthly hostel rent and payment reminders.">
+  <meta name="description" content="Track monthly fees and payment reminders.">
   <title>Payments | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,6 +34,33 @@
     .summary-item.pending { border-color:#f8d45e; background:#fffbed; color:#75330d; }
     .summary-label { display:block; font-size:13px; }
     .summary-value { display:block; margin-top:7px; font-size:26px; font-weight:800; }
+    .class-breakdown { margin:0 0 26px; }
+    .class-breakdown h2 { margin:0 0 10px; font-size:18px; }
+    .class-summary-list { display:grid; gap:8px; }
+    .class-summary-item { overflow:hidden; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .class-summary-row { display:flex; width:100%; align-items:center; justify-content:space-between; gap:16px; padding:13px 15px; border:0; background:#fff; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+    .class-summary-row:hover { background:#f8fbf8; }
+    .class-summary-row[aria-expanded="true"] { border-bottom:1px solid var(--line); }
+    .class-summary-row:disabled { cursor:default; }
+    .class-summary-name { margin:0; font-size:13px; font-weight:750; }
+    .class-summary-meta { margin:4px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .class-summary-amount { flex:0 0 auto; font-size:13px; font-weight:750; text-align:right; }
+    .class-summary-chevron { display:inline-block; margin-left:8px; color:var(--muted); font-size:17px; transition:transform .18s ease; }
+    .class-summary-row[aria-expanded="true"] .class-summary-chevron { transform:rotate(180deg); }
+    .class-student-list { display:grid; }
+    .class-student-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(100px,.7fr) minmax(100px,.7fr) auto; align-items:center; gap:12px; padding:12px 15px; border-bottom:1px solid var(--line); }
+    .class-student-row:last-child { border-bottom:0; }
+    .class-student-name { margin:0; font-size:12px; font-weight:700; overflow-wrap:anywhere; }
+    .class-student-meta { margin:4px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .class-student-fee,.class-student-status { font-size:11px; font-weight:650; }
+    .class-student-status.paid { color:var(--green); }
+    .class-student-status.pending { color:var(--red); }
+    .class-student-status.not-yet-due { color:var(--amber); }
+    .class-student-status.no-fee { color:var(--muted); }
+    .class-student-row .mark-paid { margin-top:0; white-space:nowrap; }
+    .class-summary-details[hidden] { display:none; }
+    .class-detail-error { padding:14px 15px; color:var(--red); font-size:12px; }
+    .class-detail-error .item-button { min-height:28px; margin-left:6px; padding:0 9px; border:1px solid #e4c3bf; border-radius:6px; background:#fff; color:#943a31; font:600 11px Inter,sans-serif; cursor:pointer; }
     .payment-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
     .payment-group { min-width:0; }
     .group-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; border:1px solid var(--line); border-bottom:0; border-radius:8px 8px 0 0; background:#fff; }
@@ -55,7 +84,8 @@
     .page-status.error { color:var(--red); }
     .foot { margin-top:28px; color:#83929c; font-size:10px; text-align:center; }
     @media(max-width:760px) { .summary { grid-template-columns:1fr; gap:8px; } .summary-item { min-height:74px; } .payment-columns { grid-template-columns:1fr; gap:20px; } }
-    @media(max-width:520px) { .page { padding:16px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } .provider-status { flex-direction:column; } .provider-badge { text-align:left; } .payment-row { align-items:flex-start; flex-direction:column; gap:9px; } .payment-side { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; } .mark-paid { margin-top:0; } }
+    @media(max-width:700px) { .class-student-row { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .class-student-row .mark-paid { grid-column:2; grid-row:1 / span 3; } .class-student-fee,.class-student-status { font-size:10px; } }
+    @media(max-width:520px) { .page { padding:16px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } .provider-status { flex-direction:column; } .provider-badge { text-align:left; } .payment-row { align-items:flex-start; flex-direction:column; gap:9px; } .payment-side { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; } .mark-paid { margin-top:0; } .class-summary-row { gap:8px; padding:12px; } .class-student-row { padding:11px 12px; } .class-summary-amount { font-size:12px; } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
   </style>
 </head>
@@ -79,6 +109,12 @@
       <div class="summary-item"><span class="summary-label">Outstanding balance</span><span class="summary-value" id="outstanding-total">₹0.00</span></div>
     </section>
 
+    <section class="class-breakdown" aria-labelledby="class-summary-title">
+      <h2 id="class-summary-title">Class-wise collection status</h2>
+      <p class="class-summary-meta">Select a class and section to view each student's fee status, amount due, and parent update.</p>
+      <div class="class-summary-list" id="class-summary"><p class="empty">Loading class summary...</p></div>
+    </section>
+
     <div class="payment-columns">
       <section class="payment-group paid" aria-labelledby="paid-heading">
         <div class="group-heading"><h2 id="paid-heading">Paid</h2><span class="group-count" id="paid-total">0 dues</span></div>
@@ -90,12 +126,16 @@
       </section>
     </div>
     <p class="page-status" id="page-status" role="status" aria-live="polite"></p>
-    <footer class="foot">Monthly rent is due on the joining-date anniversary. WhatsApp reminders repeat every 48 hours after the due date until marked paid.</footer>
+    <footer class="foot">Monthly fees are due on the joining-date anniversary. WhatsApp reminders repeat every 48 hours after the due date until marked paid.</footer>
   </main>
   <script>
     const paidList = document.querySelector("#paid-list");
     const pendingList = document.querySelector("#pending-list");
+    const classSummaryList = document.querySelector("#class-summary");
     const pageStatus = document.querySelector("#page-status");
+    const expandedClassGroups = new Set();
+    const classStudentCache = new Map();
+    const classStudentLoads = new Map();
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -116,7 +156,21 @@
         ...options,
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
       });
-      const result = await response.json();
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const preview = body.replace(/\s+/g, " ").trim();
+          const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+          throw new Error(
+            isHtmlFallback
+              ? "This service is unavailable right now. Please try again."
+              : "The request couldn't be completed. Please try again."
+          );
+        }
+      }
       if (!response.ok) throw new Error(result.error || "The request could not be completed.");
       return result;
     }
@@ -132,7 +186,88 @@
       const markPaid = payment.status === "pending"
         ? `<button class="mark-paid" type="button" data-mark-paid="${escapeHTML(payment.id)}">Mark paid</button>`
         : "";
-      return `<article class="payment-row"><div><p class="student-name">${escapeHTML(payment.studentName)}</p><p class="student-meta">${escapeHTML(payment.studentId)} · Guardian: ${escapeHTML(payment.parentName || "Not recorded")}</p><p class="payment-meta due ${overdue ? "overdue" : payment.status === "pending" ? "upcoming" : ""}">${escapeHTML(dueText)}</p>${reminderText}</div><div class="payment-side"><div class="amount">${escapeHTML(payment.amount)}</div>${markPaid}</div></article>`;
+      const classText = payment.className ? ` · ${payment.className}${payment.sectionName ? ` / ${payment.sectionName}` : ""}` : "";
+      const archiveText = payment.archivedAt !== null && payment.archivedAt !== undefined ? " · Archived student record" : "";
+      const parentResponse = payment.parentRemark || payment.expectedPaymentDate
+        ? `<p class="payment-meta">Parent update: ${escapeHTML(payment.parentRemark || "No remark")}${payment.expectedPaymentDate ? ` · Expected ${escapeHTML(formatDate(payment.expectedPaymentDate))}` : ""}</p>`
+        : "";
+      return `<article class="payment-row"><div><p class="student-name">${escapeHTML(payment.studentName)}</p><p class="student-meta">${escapeHTML(payment.studentId)}${escapeHTML(classText)}${escapeHTML(archiveText)} · Guardian: ${escapeHTML(payment.parentName || "Not recorded")}</p><p class="payment-meta due ${overdue ? "overdue" : payment.status === "pending" ? "upcoming" : ""}">${escapeHTML(dueText)}</p>${parentResponse}${reminderText}</div><div class="payment-side"><div class="amount">${escapeHTML(payment.amount)}</div>${markPaid}</div></article>`;
+    }
+
+    function renderClassSummary(summary) {
+      classSummaryList.innerHTML = summary.length ? summary.map((group) => {
+        const notYetDue = group.notYetDueStudents ?? Math.max(0, group.studentCount - group.generatedDues - (group.noFeeStudents || 0));
+        const noFeeStudents = group.noFeeStudents || 0;
+        const key = group.classId && group.sectionId ? `${group.classId}:${group.sectionId}` : "";
+        const expanded = key && expandedClassGroups.has(key);
+        const feeCounts = `${group.studentCount} students · ${group.paidDues} paid · ${group.unpaidDues} unpaid · ${notYetDue} not yet due${noFeeStudents ? ` · ${noFeeStudents} no fee set` : ""}`;
+        const trigger = key
+          ? `<button class="class-summary-row" type="button" data-class-toggle="${escapeHTML(key)}" aria-controls="class-details-${escapeHTML(key)}" aria-expanded="${expanded ? "true" : "false"}">
+              <div><p class="class-summary-name">${escapeHTML(group.className)} · ${escapeHTML(group.sectionName)}<span class="class-summary-chevron" aria-hidden="true">⌄</span></p><p class="class-summary-meta">${escapeHTML(feeCounts)}</p></div>
+              <div class="class-summary-amount">${escapeHTML(formatCurrency(group.outstandingPaise))}<br><span class="class-summary-meta">outstanding</span></div>
+            </button>`
+          : `<div class="class-summary-row"><div><p class="class-summary-name">${escapeHTML(group.className)} · ${escapeHTML(group.sectionName)}</p><p class="class-summary-meta">${escapeHTML(feeCounts)}</p></div><div class="class-summary-amount">${escapeHTML(formatCurrency(group.outstandingPaise))}<br><span class="class-summary-meta">outstanding</span></div></div>`;
+        const details = key
+          ? `<div class="class-summary-details" id="class-details-${escapeHTML(key)}" data-class-detail="${escapeHTML(key)}" ${expanded ? "" : "hidden"}>${expanded ? classStudentCache.has(key) ? renderClassStudents(classStudentCache.get(key)) : '<p class="empty">Loading student fee details...</p>' : ""}</div>`
+          : "";
+        return `<article class="class-summary-item">${trigger}${details}</article>`;
+      }).join("") : '<p class="empty">No students are assigned to a class yet.</p>';
+      for (const key of expandedClassGroups) {
+        const detail = findClassDetail(key);
+        if (detail && !classStudentCache.has(key)) void loadClassStudents(key);
+      }
+    }
+
+    function findClassDetail(key) {
+      return [...classSummaryList.querySelectorAll("[data-class-detail]")].find((item) => item.dataset.classDetail === key) || null;
+    }
+
+    function renderClassStudents(students) {
+      if (!students.length) return '<p class="empty">No active students are assigned to this section.</p>';
+      return `<div class="class-student-list">${students.map((student) => {
+        const feeStatus = student.feeStatus;
+        const statusLabel = feeStatus === "pending" ? "Unpaid" : feeStatus === "paid" ? "Paid" : feeStatus === "not_yet_due" ? "Not yet due" : "Fee not set";
+        const statusClass = feeStatus === "pending" ? "pending" : feeStatus === "paid" ? "paid" : feeStatus === "not_yet_due" ? "not-yet-due" : "no-fee";
+        const amount = student.feeCycleId ? formatCurrency(student.dueAmountPaise) : student.monthlyFeePaise > 0 ? `${formatCurrency(student.monthlyFeePaise)} / month` : "—";
+        const feeLabel = student.feeCycleId ? "Due this month" : student.monthlyFeePaise > 0 ? "Monthly fee" : "Fee";
+        const dueLabel = student.dueDate ? `Due ${formatDate(student.dueDate)}` : feeStatus === "not_yet_due" ? "No due this month" : "No due date";
+        const response = student.parentRemark || student.expectedPaymentDate
+          ? `<p class="class-student-meta">Parent update: ${escapeHTML(student.parentRemark || "No remark")}${student.expectedPaymentDate ? ` · Expected ${escapeHTML(formatDate(student.expectedPaymentDate))}` : ""}</p>`
+          : "";
+        const markPaid = feeStatus === "pending"
+          ? `<button class="mark-paid" type="button" data-mark-paid="${escapeHTML(student.feeCycleId)}">Mark paid</button>`
+          : "";
+        return `<article class="class-student-row">
+          <div><p class="class-student-name">${escapeHTML(student.name)}</p><p class="class-student-meta">${escapeHTML(student.studentId)} · Guardian: ${escapeHTML(student.parentName || "Not recorded")}</p>${response}</div>
+          <div><span class="class-student-fee">${escapeHTML(amount)}</span><p class="class-student-meta">${feeLabel}</p></div>
+          <div><span class="class-student-status ${statusClass}">${statusLabel}</span><p class="class-student-meta">${escapeHTML(dueLabel)}</p></div>
+          ${markPaid}
+        </article>`;
+      }).join("")}</div>`;
+    }
+
+    async function loadClassStudents(key) {
+      if (classStudentCache.has(key)) {
+        const detail = findClassDetail(key);
+        if (detail) detail.innerHTML = renderClassStudents(classStudentCache.get(key));
+        return;
+      }
+      if (classStudentLoads.has(key)) return classStudentLoads.get(key);
+      const [classId, sectionId] = key.split(":");
+      const query = new URLSearchParams({ classId, sectionId });
+      const load = requestJson(`/api/institution/payments/students?${query}`)
+        .then((result) => {
+          classStudentCache.set(key, result.students);
+          const detail = findClassDetail(key);
+          if (detail) detail.innerHTML = renderClassStudents(result.students);
+        })
+        .catch((error) => {
+          const detail = findClassDetail(key);
+          if (detail) detail.innerHTML = `<div class="class-detail-error">${escapeHTML(error.message)} <button class="item-button" type="button" data-retry-class="${escapeHTML(key)}">Try again</button></div>`;
+        })
+        .finally(() => classStudentLoads.delete(key));
+      classStudentLoads.set(key, load);
+      return load;
     }
 
     function renderPayments(result) {
@@ -146,14 +281,15 @@
       document.querySelector("#outstanding-total").textContent = formatCurrency(balance);
       document.querySelector("#paid-total").textContent = `${paid.length} ${paid.length === 1 ? "due" : "dues"}`;
       document.querySelector("#pending-total").textContent = `${pending.length} ${pending.length === 1 ? "due" : "dues"}`;
-      paidList.innerHTML = paid.length ? paid.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No paid rent cycles yet.</p>';
-      pendingList.innerHTML = pending.length ? pending.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No unpaid rent cycles.</p>';
+      paidList.innerHTML = paid.length ? paid.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No paid fee cycles yet.</p>';
+      pendingList.innerHTML = pending.length ? pending.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No unpaid fee cycles.</p>';
+      renderClassSummary(result.classSummary || []);
 
       const providerBadge = document.querySelector("#provider-badge");
       providerBadge.textContent = result.whatsappConfigured ? "Credentials configured" : "Credentials not configured";
       providerBadge.classList.toggle("ready", result.whatsappConfigured);
       document.querySelector("#reminder-copy").textContent = result.whatsappConfigured
-        ? "Opted-in guardians with an approved template are reminded every 48 hours while rent remains unpaid."
+        ? "Opted-in guardians with an approved template are reminded every 48 hours while fees remain unpaid."
         : "Configure the WhatsApp Cloud API access token, Phone Number ID, and approved fee-reminder template on the server to enable messages.";
     }
 
@@ -173,15 +309,14 @@
       }
     }
 
-    document.querySelector("#pending-list").addEventListener("click", async (event) => {
-      const button = event.target.closest("[data-mark-paid]");
-      if (!button) return;
+    async function recordPayment(button, classGroupKey = null) {
       button.disabled = true;
       try {
         await requestJson(`/api/institution/payments/${encodeURIComponent(button.dataset.markPaid)}/mark-paid`, {
           method: "POST",
           body: "{}"
         });
+        if (classGroupKey) classStudentCache.delete(classGroupKey);
         pageStatus.classList.remove("error");
         pageStatus.textContent = "Payment recorded.";
         await loadPayments();
@@ -190,6 +325,40 @@
         pageStatus.classList.add("error");
         button.disabled = false;
       }
+    }
+
+    document.querySelector("#pending-list").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-mark-paid]");
+      if (button) await recordPayment(button);
+    });
+
+    classSummaryList.addEventListener("click", (event) => {
+      const retryButton = event.target.closest("[data-retry-class]");
+      if (retryButton) {
+        void loadClassStudents(retryButton.dataset.retryClass);
+        return;
+      }
+      const paymentButton = event.target.closest("[data-mark-paid]");
+      if (paymentButton) {
+        const detail = paymentButton.closest("[data-class-detail]");
+        void recordPayment(paymentButton, detail?.dataset.classDetail || null);
+        return;
+      }
+      const trigger = event.target.closest("[data-class-toggle]");
+      if (!trigger) return;
+      const key = trigger.dataset.classToggle;
+      const detail = findClassDetail(key);
+      if (!detail) return;
+      if (expandedClassGroups.has(key)) {
+        expandedClassGroups.delete(key);
+        trigger.setAttribute("aria-expanded", "false");
+        detail.hidden = true;
+        return;
+      }
+      expandedClassGroups.add(key);
+      trigger.setAttribute("aria-expanded", "true");
+      detail.hidden = false;
+      void loadClassStudents(key);
     });
 
     document.querySelector("#signout").addEventListener("click", async (event) => {

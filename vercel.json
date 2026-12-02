@@ -1,12 +1,11 @@
 {
-  "functions": {
-    "api/*.mjs": {
-      "maxDuration": 30
-    },
-    "api/cron.mjs": {
-      "maxDuration": 60
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/handler?__campuskavach_path=:path*"
     }
-  },
+  ],
   "crons": [
     {
       "path": "/api/cron",

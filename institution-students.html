@@ -6,12 +6,15 @@
   <meta name="theme-color" content="#f4f7f3">
   <meta name="description" content="Manage student records for your institution.">
   <title>Students | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root { color-scheme:light; --ink:#101827; --muted:#64748b; --green:#0d5a48; --paper:#f4f7f3; --line:#dbe5dd; }
     * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     html { min-height:100%; scroll-behavior:smooth; }
     body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.38),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
@@ -25,6 +28,14 @@
     .workspace-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:34px 0 20px; animation:enter .65s .08s both; }
     .workspace-head h2 { margin:8px 0 0; color:#0f172a; font-size:clamp(38px,5vw,68px); font-weight:800; line-height:.96; letter-spacing:-2px; }
     .workspace-head p:last-child { margin:12px 0 0; color:#58717e; font-size:15px; line-height:1.6; }
+    .roster-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; align-items:end; gap:14px; margin:20px 0; padding:18px; border:1px solid rgba(24,57,39,.14); border-radius:12px; background:rgba(255,255,255,.82); }
+    .roster-controls .field { display:flex; flex-direction:column; gap:8px; min-width:0; }
+    .roster-controls label { color:#172435; font-size:13px; font-weight:700; }
+    .roster-controls select { width:100%; min-height:46px; padding:0 12px; border:1px solid rgba(82,106,127,.38); border-radius:9px; background:#fff; color:#101827; font:500 14px Inter,sans-serif; }
+    .archive-filter { display:flex; align-items:center; gap:8px; min-height:46px; color:#4b5d71; font-size:13px; white-space:nowrap; }
+    .archive-filter input { width:17px; height:17px; margin:0; accent-color:var(--green); }
+    .roster-hint { grid-column:1/-1; margin:0; color:#64748b; font-size:12px; }
+    .manage-classes-link { grid-column:1/-1; width:max-content; color:#0d5a48; font-size:12px; font-weight:700; text-decoration:none; }
     .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:hidden; border:1px solid rgba(24,57,39,.14); border-radius:14px; background:rgba(255,255,255,.84); animation:enter .7s .14s both; }
     .stat { min-height:142px; display:flex; flex-direction:column; justify-content:space-between; padding:20px 22px; border-right:1px solid rgba(24,57,39,.12); }
     .stat:last-child { border:0; }
@@ -57,6 +68,24 @@
     .form-status { min-height:20px; margin:0; color:#0f766e; font-size:13px; }
     .form-status.error { color:#a84138; }
     .form-status:empty { display:none; }
+    .csv-import { margin-top:26px; padding:20px; border:1px solid rgba(24,57,39,.14); border-radius:12px; background:rgba(255,255,255,.82); }
+    .csv-import-heading { margin:0; color:#0f172a; font-size:20px; font-weight:800; letter-spacing:-.4px; }
+    .csv-import-copy { max-width:860px; margin:7px 0 14px; color:#64748b; font-size:12px; line-height:1.55; }
+    .csv-import-actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .csv-file-label { display:inline-flex; min-height:44px; align-items:center; padding:0 15px; border:1px solid #d0dce6; border-radius:10px; background:#fff; color:#35475b; font:600 13px Inter,sans-serif; cursor:pointer; }
+    .csv-file-label:focus-within { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .csv-file-label input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+    .csv-import-context,.csv-import-status { margin:10px 0 0; color:#526778; font-size:12px; line-height:1.5; }
+    .csv-import-status.error { color:#a84138; }
+    .csv-preview { margin-top:16px; }
+    .csv-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .csv-preview-summary { margin:0; color:#354a5a; font-size:12px; font-weight:700; }
+    .csv-table-wrap { max-height:360px; overflow:auto; border:1px solid #dfe7ee; border-radius:9px; background:#fff; }
+    .csv-preview table { width:100%; border-collapse:collapse; text-align:left; }
+    .csv-preview th,.csv-preview td { padding:9px 11px; border-bottom:1px solid #e8edf0; color:#354a5a; font-size:11px; vertical-align:top; }
+    .csv-preview th { position:sticky; top:0; background:#f4f7f3; color:#526778; font-weight:750; }
+    .csv-row-state.ready,.csv-row-state.imported { color:#0f766e; font-weight:700; }
+    .csv-row-state.blocked,.csv-row-state.failed { color:#a84138; font-weight:700; }
     .registry { margin-top:34px; padding-top:24px; border-top:1px solid #d4e0d7; animation:enter .7s .26s both; }
     .registry-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
     .registry-heading h3 { margin:0; color:#0f172a; font-size:clamp(25px,3vw,38px); font-weight:800; letter-spacing:-1px; }
@@ -73,7 +102,10 @@
     .fee { width:100%; color:#0f172a; font-size:16px; font-weight:700; text-align:right; }
     .status { display:inline-flex; min-height:34px; align-items:center; justify-content:center; padding:0 12px; border-radius:8px; background:#d7f4e9; color:#0f766e; font-size:12px; font-weight:700; text-transform:uppercase; }
     .status.outside { background:#f2ead9; color:#8f4d1c; }
-    .open-button { min-height:38px; padding:0 14px; border:1px solid rgba(16,24,39,.18); border-radius:9px; background:#fff; color:#0f172a; font:600 13px Inter,sans-serif; cursor:pointer; }
+    .status.archived { background:#e2e8f0; color:#475569; }
+    .open-button { display:inline-flex; min-height:38px; align-items:center; padding:0 14px; border:1px solid rgba(16,24,39,.18); border-radius:9px; background:#fff; color:#0f172a; font:600 13px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+    .roster-action { min-height:38px; padding:0 12px; border:1px solid #cbd8ce; border-radius:9px; background:#fff; color:#254938; font:600 12px Inter,sans-serif; cursor:pointer; }
+    .roster-action.archive { border-color:#e4c4c4; color:#a23535; }
     .empty-state { padding:28px 20px; border:1px dashed #b9c9bd; border-radius:10px; color:#64748b; text-align:center; }
     .page-foot { display:flex; justify-content:space-between; gap:15px; margin:24px 2px 0; color:#829087; font-size:10px; }
     @keyframes enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
@@ -81,10 +113,15 @@
       .page { padding:14px 14px 28px; }
       .topbar { min-height:80px; padding:15px; }
       .workspace-head { align-items:flex-start; flex-direction:column; margin-top:26px; }
+      .roster-controls { grid-template-columns:1fr; }
+      .roster-hint { grid-column:auto; }
       .stats { grid-template-columns:1fr; }
       .stat { min-height:100px; padding:16px 18px; border-right:0; border-bottom:1px solid rgba(24,57,39,.12); }
       .stat:last-child { border-bottom:0; }
       .student-form { grid-template-columns:1fr; }
+      .csv-import { padding:15px; }
+      .csv-preview-heading { align-items:flex-start; flex-direction:column; }
+      .csv-table-wrap { max-height:300px; }
       .student-card { grid-template-columns:1fr; gap:15px; }
       .student-actions { justify-content:flex-start; }
       .fee { width:auto; text-align:left; }
@@ -121,7 +158,21 @@
         <h2>Students</h2>
         <p>Manage student records for your institution.</p>
       </div>
-      <button class="button primary" id="show-add-student" type="button" aria-expanded="false" aria-controls="registration">Add student</button>
+      <button class="button primary" id="show-add-student" type="button" aria-expanded="false" aria-controls="registration" disabled>Add student</button>
+    </section>
+
+    <section class="roster-controls" id="roster-controls" aria-label="Filter student roster">
+      <div class="field" data-feature="schoolOperations">
+        <label for="roster-class">Class</label>
+        <select id="roster-class"><option value="">Select a class</option></select>
+      </div>
+      <div class="field" data-feature="schoolOperations">
+        <label for="roster-section">Section</label>
+        <select id="roster-section" disabled><option value="">Choose a class first</option></select>
+      </div>
+      <label class="archive-filter"><input type="checkbox" id="include-archived">Show archived students</label>
+      <p class="roster-hint" id="roster-hint" aria-live="polite" data-feature="schoolOperations">Select a class, then a section, to view its students.</p>
+      <a class="manage-classes-link" href="/institution-school.html" data-feature="schoolOperations">Manage classes and sections</a>
     </section>
 
     <section class="stats" aria-label="Student attendance summary">
@@ -130,37 +181,68 @@
       <article class="stat outside"><span class="stat-label">Outside</span><span class="stat-value" id="outside-count">0</span></article>
     </section>
 
-    <section class="alerts" aria-label="Attendance alerts">
+    <section class="alerts" id="attendance-alerts" aria-label="Attendance alerts">
       <div class="alerts-heading"><h3>Attendance alerts</h3><span class="count" id="alert-count">0 active</span></div>
       <div class="alert-list" id="alert-list" aria-live="polite"><p class="alert-empty">Checking attendance alerts...</p></div>
-      <p class="alert-note">A warden alert is created after 2 hours outside. A parent alert is queued after 4 hours; message delivery needs an SMS or WhatsApp provider. ESSL events can be connected when its server is ready.</p>
+      <p class="alert-note">A warden alert is created after 2 hours outside. A parent alert is queued after 4 hours; message delivery needs an SMS or WhatsApp provider. Attendance updates automatically when a connected eSSL system or BLE gateway reports a gate event.</p>
     </section>
 
     <section class="form-section" id="registration" aria-label="Student registration" hidden>
       <div class="section-heading"><div><p class="eyebrow">Student registration</p><h3>Add a student</h3></div></div>
       <form id="student-form" class="student-form">
         <div class="field"><label for="student-name">Student name</label><input id="student-name" name="studentName" type="text" placeholder="Enter student name" required></div>
-        <div class="field"><label for="student-id">Student ID / eSSL number</label><input id="student-id" name="studentId" type="text" placeholder="e.g. ESSL-1001" required></div>
+        <div class="field"><label for="student-id">Student ID</label><input id="student-id" name="studentId" type="text" placeholder="e.g. STU-1001" required></div>
+        <div class="field" data-feature="locationMonitoring"><label for="student-ble-tag">BLE tag ID (optional)</label><input id="student-ble-tag" name="bleTagId" type="text" maxlength="128" placeholder="ID printed on the student's BLE tag"></div>
+        <div class="field" data-feature="schoolOperations"><label for="student-class">Class</label><select id="student-class" name="classId" required disabled><option value="">Select a roster class</option></select></div>
+        <div class="field" data-feature="schoolOperations"><label for="student-section">Section</label><select id="student-section" name="sectionId" required disabled><option value="">Select a roster section</option></select></div>
         <div class="field"><label for="student-joining-date">Joining date</label><input id="student-joining-date" name="joiningDate" type="date" required></div>
-        <div class="field"><label for="student-monthly-fee">Monthly rent (INR)</label><input id="student-monthly-fee" name="monthlyFee" type="number" min="0.01" step="0.01" placeholder="6500.00" required></div>
+        <div class="field" data-feature="feeManagement"><label for="student-monthly-fee">Monthly fee (INR)</label><input id="student-monthly-fee" name="monthlyFee" type="number" min="0.01" step="0.01" placeholder="6500.00" required></div>
         <div class="field"><label for="student-parent-name">Parent / guardian name</label><input id="student-parent-name" name="studentParentName" type="text" placeholder="Enter parent or guardian name"></div>
         <div class="field"><label for="student-parent-phone">Parent / guardian phone</label><input id="student-parent-phone" name="studentParentPhone" type="tel" placeholder="+91 90000 00000"></div>
-        <div class="field"><label for="student-room">Room number</label><select id="student-room" name="studentRoom"><option value="">Loading available rooms...</option></select></div>
-        <div class="field"><label for="student-bed-number">Bed number</label><select id="student-bed-number" name="studentBedNumber" disabled><option value="">Choose a room first</option></select></div>
-        <label class="checkbox-row"><input type="checkbox" id="student-reminder" name="studentReminder"><span>Guardian agreed to receive WhatsApp fee reminders every other day after rent is due until paid</span></label>
+        <div class="field" data-feature="hostelManagement"><label for="student-room">Room number</label><select id="student-room" name="studentRoom"><option value="">Loading available rooms...</option></select></div>
+        <div class="field" data-feature="hostelManagement"><label for="student-bed-number">Bed number</label><select id="student-bed-number" name="studentBedNumber" disabled><option value="">Choose a room first</option></select></div>
+        <label class="checkbox-row" data-feature="feeManagement"><input type="checkbox" id="student-reminder" name="studentReminder"><span>Guardian agreed to receive WhatsApp fee reminders every other day after fees are due until paid</span></label>
         <div class="form-actions"><button class="button primary" type="submit">Add student</button></div>
       </form>
     </section>
     <p id="form-status" class="form-status" aria-live="polite"></p>
+
+    <section class="csv-import" aria-labelledby="csv-import-title">
+      <h3 class="csv-import-heading" id="csv-import-title">Import students from CSV</h3>
+      <p class="csv-import-copy">Choose the class and section above first. Every imported row will be assigned to that selection. Imports are limited to 200 rows; room assignments and reminder consent must be managed separately.</p>
+      <div class="csv-import-actions">
+        <button class="button" id="download-csv-template" type="button">Download CSV template</button>
+        <label class="csv-file-label" for="student-csv-file">Choose CSV file
+          <input id="student-csv-file" type="file" accept=".csv,text/csv">
+        </label>
+        <button class="button primary" id="preview-csv-import" type="button" disabled>Preview CSV</button>
+      </div>
+      <p class="csv-import-context" id="csv-import-context" aria-live="polite">Checking the import target...</p>
+      <p class="csv-import-status" id="csv-import-status" role="status" aria-live="polite"></p>
+      <section class="csv-preview" id="csv-import-preview" aria-label="CSV import preview" hidden>
+        <div class="csv-preview-heading">
+          <p class="csv-preview-summary" id="csv-preview-summary"></p>
+          <button class="button primary" id="run-csv-import" type="button" disabled>Import ready rows</button>
+        </div>
+        <div class="csv-table-wrap">
+          <table>
+            <thead><tr><th>CSV row</th><th>Student ID</th><th>Name</th><th>Result</th></tr></thead>
+            <tbody id="csv-preview-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
 
     <section class="registry" aria-label="Registered students">
       <div class="registry-heading"><h3>Registered students</h3><span class="count" id="registered-count">0 students</span></div>
       <div id="student-list" class="student-list"></div>
     </section>
 
-    <footer class="page-foot"><span>CampusKavach · Built for calmer campuses</span><span>Authorized institution staff</span></footer>
+    <footer class="page-foot"><span>CampusKavach</span><span>Authorized institution staff</span></footer>
   </main>
-  <script>
+  <script type="module">
+    import { prepareStudentCsvImport } from "/lib/student-csv.mjs";
+
     const STORAGE_KEY = "campuskavach.students";
     const institutionName = document.querySelector("#institution-name");
     const studentForm = document.querySelector("#student-form");
@@ -171,8 +253,34 @@
     const alertList = document.querySelector("#alert-list");
     const studentRoom = document.querySelector("#student-room");
     const studentBedNumber = document.querySelector("#student-bed-number");
+    const studentClass = document.querySelector("#student-class");
+    const studentSection = document.querySelector("#student-section");
+    const rosterClass = document.querySelector("#roster-class");
+    const rosterSection = document.querySelector("#roster-section");
+    const includeArchived = document.querySelector("#include-archived");
+    const rosterHint = document.querySelector("#roster-hint");
     const joiningDateInput = document.querySelector("#student-joining-date");
+    const csvFileInput = document.querySelector("#student-csv-file");
+    const csvPreviewButton = document.querySelector("#preview-csv-import");
+    const csvPreviewPanel = document.querySelector("#csv-import-preview");
+    const csvPreviewRows = document.querySelector("#csv-preview-rows");
+    const csvPreviewSummary = document.querySelector("#csv-preview-summary");
+    const csvImportButton = document.querySelector("#run-csv-import");
+    const csvImportStatus = document.querySelector("#csv-import-status");
+    const csvImportContext = document.querySelector("#csv-import-context");
+    const initialRosterParams = new URLSearchParams(window.location.search);
+    includeArchived.checked = initialRosterParams.get("includeArchived") === "true";
     let availableRooms = [];
+    let schoolClasses = [];
+    let institutionFeatures = {
+      hostelManagement: true,
+      schoolOperations: true,
+      feeManagement: true,
+      parentPortal: true,
+      locationMonitoring: true
+    };
+    let csvImportState = null;
+    let csvImportRunning = false;
 
     function setDefaultJoiningDate() {
       const now = new Date();
@@ -192,43 +300,113 @@
       })[character]);
     }
 
+    function updateFeatureVisibility() {
+      document.querySelectorAll("[data-feature]").forEach((element) => {
+        element.hidden = !institutionFeatures[element.dataset.feature];
+      });
+      document.querySelector("#attendance-alerts").hidden = !institutionFeatures.locationMonitoring;
+      document.querySelector("#inside-count").closest(".stat").hidden = !institutionFeatures.locationMonitoring;
+      document.querySelector("#outside-count").closest(".stat").hidden = !institutionFeatures.locationMonitoring;
+      const alertGuidance = [];
+      if (institutionFeatures.hostelManagement) alertGuidance.push("A warden alert is created after 2 hours outside.");
+      if (institutionFeatures.parentPortal) alertGuidance.push("A parent alert is queued after 4 hours.");
+      alertGuidance.push("Attendance updates automatically when a connected eSSL system or BLE gateway reports a gate event.");
+      document.querySelector("#attendance-alerts .alert-note").textContent = alertGuidance.join(" ");
+      const monthlyFeeInput = document.querySelector("#student-monthly-fee");
+      monthlyFeeInput.required = institutionFeatures.feeManagement;
+      monthlyFeeInput.disabled = !institutionFeatures.feeManagement;
+      document.querySelector("#student-reminder").disabled = !institutionFeatures.feeManagement;
+      studentRoom.disabled = !institutionFeatures.hostelManagement;
+      studentBedNumber.disabled = !institutionFeatures.hostelManagement;
+    }
+
     function renderStudents(students) {
-      const inside = students.filter((student) => student.status === "Inside").length;
-      const outside = students.filter((student) => student.status === "Outside").length;
+      const activeStudents = students.filter((student) => student.archivedAt === null || student.archivedAt === undefined);
+      const inside = activeStudents.filter((student) => student.status === "Inside").length;
+      const outside = activeStudents.filter((student) => student.status === "Outside").length;
       document.querySelector("#total-students-count").textContent = String(students.length);
       document.querySelector("#inside-count").textContent = String(inside);
       document.querySelector("#outside-count").textContent = String(outside);
       document.querySelector("#registered-count").textContent = `${students.length} ${students.length === 1 ? "student" : "students"}`;
 
-      if (!students.length) {
-        studentList.innerHTML = '<p class="empty-state">No students registered yet.</p>';
+      if (institutionFeatures.schoolOperations && !rosterSection.value) {
+        const selectedClass = rosterClass.value;
+        rosterHint.textContent = selectedClass === "__unassigned__"
+          ? "Unassigned students are shown here. Open a student record to assign a class and section."
+          : selectedClass
+            ? "Choose a section to view its students."
+            : "Select a class, then a section, to view its students.";
+        studentList.innerHTML = '<p class="empty-state">Choose a class and section to view students.</p>';
         return;
       }
 
-      studentList.innerHTML = students.map((student) => `
+      rosterHint.textContent = includeArchived.checked
+        ? "Archived students stay available here with their historical records. Restore one to return them to the active roster."
+        : "Use Archive to remove a student from active operations without deleting their history.";
+      if (!students.length) {
+        studentList.innerHTML = includeArchived.checked
+          ? '<p class="empty-state">No students found in this section.</p>'
+          : '<p class="empty-state">No active students in this section yet. Add the first student here.</p>';
+        return;
+      }
+
+      studentList.innerHTML = students.map((student) => {
+        const archived = student.archivedAt !== null && student.archivedAt !== undefined;
+        const detailParams = new URLSearchParams({
+          id: student.id,
+          classId: rosterClass.value,
+          sectionId: rosterSection.value,
+          includeArchived: String(includeArchived.checked)
+        });
+        return `
         <article class="student-card">
           <div>
             <div class="student-name">${escapeHTML(student.name)}</div>
             <div class="student-id">${escapeHTML(student.studentId)}</div>
-            <div class="student-room">${escapeHTML(student.room || "Room unassigned")}</div>
+            ${institutionFeatures.schoolOperations ? `<div class="student-room">${escapeHTML(schoolClasses.find((schoolClass) => schoolClass.id === student.classId)?.name || "Class unassigned")}${student.sectionId ? ` · ${escapeHTML(schoolClasses.flatMap((schoolClass) => schoolClass.sections).find((section) => section.id === student.sectionId)?.name || "Section unassigned")}` : ""}</div>` : ""}
+            ${institutionFeatures.hostelManagement ? `<div class="student-room">${escapeHTML(student.room || "Room unassigned")}</div>` : ""}
             <div class="student-joined">Joined ${escapeHTML(student.joiningDate || "Date not set")}</div>
           </div>
           <div>
             <div class="student-parent-name">${escapeHTML(student.parentName || "Guardian pending")}</div>
             <div class="student-phone">${escapeHTML(student.parentPhone || "Phone not provided")}</div>
-            <label class="reminder"><input type="checkbox" ${student.reminder ? "checked" : ""} disabled><span>${student.reminder ? "Fee reminder active" : "Reminder off"}</span></label>
+            ${institutionFeatures.feeManagement ? `<label class="reminder"><input type="checkbox" ${student.reminder ? "checked" : ""} disabled><span>${student.reminder ? "Fee reminder active" : "Reminder off"}</span></label>` : ""}
           </div>
           <div class="student-actions">
-            <span class="fee">${escapeHTML(student.fee || "₹0.00")} / month</span>
-            <span class="status ${student.status === "Outside" ? "outside" : ""}">${escapeHTML(student.status)}</span>
-            <button class="open-button" type="button" data-student-id="${escapeHTML(student.id)}">Open</button>
+            ${institutionFeatures.feeManagement ? `<span class="fee">${escapeHTML(student.fee || "₹0.00")} / month</span>` : ""}
+            ${archived
+              ? '<span class="status archived">Archived</span>'
+              : institutionFeatures.locationMonitoring ? `<span class="status ${student.status === "Outside" ? "outside" : ""}">${escapeHTML(student.status)}</span>` : ""}
+            <a class="open-button" href="/student-detail.html?${detailParams.toString()}">Open</a>
+            ${archived
+              ? `<button class="roster-action" type="button" data-restore-student="${escapeHTML(student.id)}">Restore</button>`
+              : `<button class="roster-action archive" type="button" data-archive-student="${escapeHTML(student.id)}">Archive</button>`}
           </div>
         </article>
-      `).join("");
+        `;
+      }).join("");
 
-      studentList.querySelectorAll("[data-student-id]").forEach((button) => {
-        button.addEventListener("click", () => {
-          window.location.href = `/student-detail.html?id=${encodeURIComponent(button.dataset.studentId)}`;
+      studentList.querySelectorAll("[data-archive-student], [data-restore-student]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const studentId = button.dataset.archiveStudent || button.dataset.restoreStudent;
+          const isArchive = Boolean(button.dataset.archiveStudent);
+          if (isArchive && !window.confirm("Archive this student from the active roster? Their attendance, fees, and leave history will be kept.")) return;
+          button.disabled = true;
+          try {
+            await requestJson(isArchive
+              ? `/api/institution/students/${encodeURIComponent(studentId)}`
+              : `/api/institution/students/${encodeURIComponent(studentId)}/restore`, {
+              method: isArchive ? "DELETE" : "POST",
+              body: isArchive ? undefined : "{}"
+            });
+            formStatus.classList.remove("error");
+            formStatus.textContent = isArchive ? "Student archived. Their records were retained." : "Student restored to the active roster.";
+            renderStudents(await loadStudents());
+          } catch (error) {
+            button.disabled = false;
+            formStatus.textContent = error.message;
+            formStatus.classList.add("error");
+          }
         });
       });
     }
@@ -239,50 +417,303 @@
         ...options,
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
       });
-      const result = await response.json();
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const preview = body.replace(/\s+/g, " ").trim();
+          const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+          throw new Error(
+            isHtmlFallback
+              ? "This service is unavailable right now. Please try again."
+              : "The request couldn't be completed. Please try again."
+          );
+        }
+      }
       if (!response.ok) throw new Error(result.error || "The request could not be completed.");
       return result;
     }
 
-    async function loadStudents() {
-      const result = await requestJson("/api/institution/students");
-      if (result.students.length) {
-        localStorage.removeItem(STORAGE_KEY);
-      } else {
-        let legacyStudents = [];
+    function csvAssignment() {
+      if (!institutionFeatures.schoolOperations) {
+        return { classId: null, sectionId: null, description: "Class assignment is disabled; imported students will be unassigned." };
+      }
+      const schoolClass = schoolClasses.find((item) => item.id === rosterClass.value);
+      const section = schoolClass?.sections.find((item) => item.id === rosterSection.value);
+      if (!schoolClass || !section) return null;
+      return {
+        classId: schoolClass.id,
+        sectionId: section.id,
+        description: `Import target: ${schoolClass.name} · ${section.name}.`
+      };
+    }
+
+    function updateCsvImportContext() {
+      const assignment = csvAssignment();
+      csvImportContext.textContent = assignment?.description
+        || "Select a class and section above to choose the import target.";
+    }
+
+    function downloadCsvTemplate() {
+      const headers = ["studentId", "name", "parentName", "parentPhone", "joiningDate"];
+      if (institutionFeatures.feeManagement) headers.push("monthlyFee");
+      if (institutionFeatures.locationMonitoring) headers.push("bleTagId");
+      const sample = headers.map((header) => {
+        if (header === "studentId") return "STU-001";
+        if (header === "name") return "Sample Student";
+        if (header === "joiningDate") return joiningDateInput.value;
+        if (header === "monthlyFee") return "0";
+        return "";
+      });
+      const csvCell = (value) => `"${String(value).replace(/"/g, '""')}"`;
+      const csv = `${headers.map(csvCell).join(",")}\r\n${sample.map(csvCell).join(",")}\r\n`;
+      const downloadUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "campuskavach-students-template.csv";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+    }
+
+    function renderCsvPreview() {
+      if (!csvImportState) return;
+      const readyCount = csvImportState.rows.filter((row) => row.status === "ready").length;
+      const blockedCount = csvImportState.rows.filter((row) => row.status === "blocked").length;
+      const importedCount = csvImportState.rows.filter((row) => row.status === "imported").length;
+      const failedCount = csvImportState.rows.filter((row) => row.status === "failed").length;
+      const assignment = csvImportState.targetDescription;
+      csvPreviewSummary.textContent = `${csvImportState.rows.length} CSV row(s): ${readyCount} ready, ${blockedCount} blocked, ${importedCount} imported, ${failedCount} failed. ${assignment}`;
+      csvPreviewRows.innerHTML = csvImportState.rows.map((row) => {
+        const detail = row.status === "ready" ? "Ready"
+          : row.status === "importing" ? "Importing..."
+            : row.status === "imported" ? "Imported"
+              : row.errors.join(" ");
+        return `<tr><td>${row.rowNumber}</td><td>${escapeHTML(row.student.studentId)}</td><td>${escapeHTML(row.student.name)}</td><td class="csv-row-state ${escapeHTML(row.status)}">${escapeHTML(detail)}</td></tr>`;
+      }).join("");
+      csvImportButton.disabled = csvImportRunning || readyCount === 0;
+      csvImportButton.textContent = readyCount ? `Import ${readyCount} ready row(s)` : "No ready rows to import";
+    }
+
+    document.querySelector("#download-csv-template").addEventListener("click", downloadCsvTemplate);
+    csvFileInput.addEventListener("change", () => {
+      csvImportState = null;
+      csvPreviewPanel.hidden = true;
+      csvPreviewRows.innerHTML = "";
+      csvPreviewSummary.textContent = "";
+      csvImportStatus.textContent = "";
+      csvImportStatus.classList.remove("error");
+      csvPreviewButton.disabled = !csvFileInput.files?.length;
+    });
+
+    csvPreviewButton.addEventListener("click", async () => {
+      const file = csvFileInput.files?.[0];
+      if (!file) return;
+      csvPreviewButton.disabled = true;
+      csvImportStatus.classList.remove("error");
+      csvImportStatus.textContent = "Reading and checking the CSV...";
+      try {
+        if (!file.name.toLowerCase().endsWith(".csv")) throw new Error("Choose a .csv file.");
+        if (file.size > 2 * 1024 * 1024) throw new Error("CSV files must be 2 MB or smaller.");
+        const assignment = csvAssignment();
+        if (!assignment) throw new Error("Select a class and section before importing students.");
+        const existing = await requestJson("/api/institution/students?includeArchived=true");
+        const prepared = prepareStudentCsvImport(await file.text(), {
+          features: institutionFeatures,
+          existingStudents: existing.students,
+          classes: schoolClasses,
+          selectedClassId: assignment.classId,
+          selectedSectionId: assignment.sectionId
+        });
+        const schoolClass = schoolClasses.find((item) => item.id === assignment.classId);
+        const section = schoolClass?.sections.find((item) => item.id === assignment.sectionId);
+        csvImportState = {
+          ...prepared,
+          targetDescription: institutionFeatures.schoolOperations
+            ? `Target: ${schoolClass.name} · ${section.name}.`
+            : assignment.description
+        };
+        csvPreviewPanel.hidden = false;
+        csvImportStatus.textContent = "";
+        renderCsvPreview();
+      } catch (error) {
+        csvImportState = null;
+        csvPreviewPanel.hidden = true;
+        csvImportStatus.textContent = error.message;
+        csvImportStatus.classList.add("error");
+      } finally {
+        csvPreviewButton.disabled = !csvFileInput.files?.length;
+      }
+    });
+
+    csvImportButton.addEventListener("click", async () => {
+      if (!csvImportState || csvImportRunning) return;
+      const readyRows = csvImportState.rows.filter((row) => row.status === "ready");
+      if (!readyRows.length) return;
+      if (!window.confirm(`Import ${readyRows.length} student(s) into ${csvImportState.targetDescription}?`)) return;
+
+      csvImportRunning = true;
+      csvFileInput.disabled = true;
+      csvPreviewButton.disabled = true;
+      csvImportStatus.classList.remove("error");
+      csvImportStatus.textContent = "Importing students. Keep this page open until the results appear.";
+      let importedCount = 0;
+      for (const row of readyRows) {
+        row.status = "importing";
+        renderCsvPreview();
         try {
-          legacyStudents = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        } catch {
-          localStorage.removeItem(STORAGE_KEY);
+          await requestJson("/api/institution/students", {
+            method: "POST",
+            body: JSON.stringify({
+              ...row.student,
+              room: "",
+              bedNumber: null,
+              reminder: false
+            })
+          });
+          row.status = "imported";
+          importedCount += 1;
+        } catch (error) {
+          row.status = "failed";
+          row.errors = [error.message];
         }
-        const migrationKey = `campuskavach.students.migrated.${institutionId}`;
-        if (!localStorage.getItem(migrationKey) && Array.isArray(legacyStudents)) {
-          for (const student of legacyStudents) {
-            try {
-              await requestJson("/api/institution/students", {
-                method: "POST",
-                body: JSON.stringify({
-                  id: student.id,
-                  studentId: student.studentId,
-                  name: student.name,
-                  room: student.room,
-                  parentName: student.parentName,
-                  parentPhone: student.parentPhone,
-                  reminder: Boolean(student.reminder),
-                  fee: student.fee,
-                  status: student.status === "Outside" || student.status === "Pending" ? "Outside" : "Inside"
-                })
-              });
-            } catch (error) {
-              if (!error.message.includes("already registered")) throw error;
-            }
+        renderCsvPreview();
+      }
+      csvImportRunning = false;
+      csvFileInput.disabled = false;
+      csvPreviewButton.disabled = !csvFileInput.files?.length;
+      const failedCount = readyRows.length - importedCount;
+      csvImportStatus.textContent = `${importedCount} student(s) imported; ${failedCount} row(s) failed. Review row results. To retry, preview the file again so duplicate checks refresh.`;
+      if (failedCount) csvImportStatus.classList.add("error");
+
+      if (institutionFeatures.schoolOperations && csvImportState.targetClassId) {
+        rosterClass.value = csvImportState.targetClassId;
+        renderRosterSections(csvImportState.targetSectionId);
+      }
+      try {
+        renderStudents(await loadStudents());
+      } catch (error) {
+        csvImportStatus.textContent += ` Roster refresh failed: ${error.message}`;
+        csvImportStatus.classList.add("error");
+      }
+    });
+
+    async function migrateLegacyStudents() {
+      const migrationKey = `campuskavach.students.migrated.${institutionId}`;
+      if (localStorage.getItem(migrationKey)) return;
+      const existing = await requestJson("/api/institution/students");
+      if (existing.students.length) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.setItem(migrationKey, "done");
+        return;
+      }
+
+      let legacyStudents = [];
+      try {
+        legacyStudents = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      if (Array.isArray(legacyStudents)) {
+        for (const student of legacyStudents) {
+          try {
+            await requestJson("/api/institution/students", {
+              method: "POST",
+              body: JSON.stringify({
+                id: student.id,
+                studentId: student.studentId,
+                name: student.name,
+                room: student.room,
+                parentName: student.parentName,
+                parentPhone: student.parentPhone,
+                reminder: institutionFeatures.feeManagement && Boolean(student.reminder),
+                fee: institutionFeatures.feeManagement ? student.fee : "0",
+                status: student.status === "Outside" || student.status === "Pending" ? "Outside" : "Inside"
+              })
+            });
+          } catch (error) {
+            if (!error.message.includes("already registered")) throw error;
           }
-          localStorage.setItem(migrationKey, "done");
-          localStorage.removeItem(STORAGE_KEY);
-          return (await requestJson("/api/institution/students")).students;
         }
       }
+      localStorage.setItem(migrationKey, "done");
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    async function loadStudents() {
+      await migrateLegacyStudents();
+      if (!institutionFeatures.schoolOperations) {
+        const params = new URLSearchParams({ includeArchived: String(includeArchived.checked) });
+        const result = await requestJson(`/api/institution/students?${params}`);
+        return result.students;
+      }
+      if (!rosterSection.value) return [];
+      const params = new URLSearchParams({ includeArchived: String(includeArchived.checked) });
+      if (rosterClass.value === "__unassigned__") {
+        params.set("unassigned", "true");
+      } else {
+        params.set("classId", rosterClass.value);
+        params.set("sectionId", rosterSection.value);
+      }
+      const result = await requestJson(`/api/institution/students?${params}`);
       return result.students;
+    }
+
+    function syncRegistrationAssignment() {
+      const selectedClass = schoolClasses.find((schoolClass) => schoolClass.id === rosterClass.value);
+      const selectedSection = selectedClass?.sections.find((section) => section.id === rosterSection.value);
+      const canAdd = !institutionFeatures.schoolOperations || Boolean(selectedClass && selectedSection);
+      registrationToggle.disabled = !canAdd;
+      studentClass.closest(".field").hidden = !institutionFeatures.schoolOperations;
+      studentSection.closest(".field").hidden = !institutionFeatures.schoolOperations;
+      studentClass.innerHTML = schoolClasses.map((schoolClass) =>
+        `<option value="${escapeHTML(schoolClass.id)}">${escapeHTML(schoolClass.name)}</option>`
+      ).join("");
+      studentSection.innerHTML = selectedClass
+        ? selectedClass.sections.map((section) => `<option value="${escapeHTML(section.id)}">${escapeHTML(section.name)}</option>`).join("")
+        : '<option value="">Select a roster section</option>';
+      studentClass.value = selectedClass?.id || "";
+      studentSection.value = selectedSection?.id || "";
+      updateCsvImportContext();
+    }
+
+    function renderRosterSections(preferredSectionId = "") {
+      const selectedClass = schoolClasses.find((schoolClass) => schoolClass.id === rosterClass.value);
+      if (rosterClass.value === "__unassigned__") {
+        rosterSection.disabled = false;
+        rosterSection.innerHTML = '<option value="__unassigned__">No class or section assigned</option>';
+        rosterSection.value = "__unassigned__";
+      } else if (!selectedClass) {
+        rosterSection.disabled = true;
+        rosterSection.innerHTML = '<option value="">Choose a class first</option>';
+      } else if (!selectedClass.sections.length) {
+        rosterSection.disabled = true;
+        rosterSection.innerHTML = '<option value="">Create a section for this class first</option>';
+      } else {
+        rosterSection.disabled = false;
+        rosterSection.innerHTML = `<option value="">Choose a section</option>${selectedClass.sections.map((section) => `<option value="${escapeHTML(section.id)}">${escapeHTML(section.name)}</option>`).join("")}`;
+        if (selectedClass.sections.some((section) => section.id === preferredSectionId)) {
+          rosterSection.value = preferredSectionId;
+        }
+      }
+      syncRegistrationAssignment();
+    }
+
+    async function loadClasses() {
+      if (!institutionFeatures.schoolOperations) {
+        schoolClasses = [];
+        syncRegistrationAssignment();
+        return;
+      }
+      const result = await requestJson("/api/institution/classes");
+      const selectedClassId = rosterClass.value || initialRosterParams.get("classId") || "";
+      const selectedSectionId = rosterSection.value || initialRosterParams.get("sectionId") || "";
+      schoolClasses = result.classes;
+      rosterClass.innerHTML = `<option value="">Select a class</option>${schoolClasses.map((schoolClass) => `<option value="${escapeHTML(schoolClass.id)}">${escapeHTML(schoolClass.name)}</option>`).join("")}<option value="__unassigned__">Unassigned students</option>`;
+      const validClass = schoolClasses.some((schoolClass) => schoolClass.id === selectedClassId);
+      rosterClass.value = validClass ? selectedClassId : selectedClassId === "__unassigned__" ? "__unassigned__" : "";
+      renderRosterSections(selectedSectionId);
     }
 
     function formatAlertTime(timestamp) {
@@ -393,30 +824,41 @@
       const data = new FormData(studentForm);
       const name = String(data.get("studentName") || "").trim();
       const studentId = String(data.get("studentId") || "").trim();
+      if (institutionFeatures.schoolOperations && (!studentClass.value || !studentSection.value)) {
+        formStatus.textContent = "Select a class and section before adding a student.";
+        formStatus.classList.add("error");
+        return;
+      }
       try {
         await requestJson("/api/institution/students", {
           method: "POST",
           body: JSON.stringify({
             name,
             studentId,
+            classId: institutionFeatures.schoolOperations ? studentClass.value : null,
+            sectionId: institutionFeatures.schoolOperations ? studentSection.value : null,
+            bleTagId: institutionFeatures.locationMonitoring ? String(data.get("bleTagId") || "").trim() : "",
             joiningDate: String(data.get("joiningDate") || ""),
-            monthlyFee: String(data.get("monthlyFee") || ""),
-            room: String(data.get("studentRoom") || "").trim(),
-            bedNumber: String(data.get("studentBedNumber") || "") ? Number(data.get("studentBedNumber")) : null,
+            monthlyFee: institutionFeatures.feeManagement ? String(data.get("monthlyFee") || "") : "0",
+            room: institutionFeatures.hostelManagement ? String(data.get("studentRoom") || "").trim() : "",
+            bedNumber: institutionFeatures.hostelManagement && String(data.get("studentBedNumber") || "")
+              ? Number(data.get("studentBedNumber"))
+              : null,
             parentName: String(data.get("studentParentName") || "").trim(),
             parentPhone: String(data.get("studentParentPhone") || "").trim(),
-            reminder: document.querySelector("#student-reminder").checked
+            reminder: institutionFeatures.feeManagement && document.querySelector("#student-reminder").checked
           })
         });
         studentForm.reset();
         setDefaultJoiningDate();
+        syncRegistrationAssignment();
         registrationSection.hidden = true;
         registrationToggle.setAttribute("aria-expanded", "false");
         registrationToggle.textContent = "Add student";
         formStatus.classList.remove("error");
         formStatus.textContent = "Student added.";
         renderStudents(await loadStudents());
-        await loadAvailableRooms();
+        if (institutionFeatures.hostelManagement) await loadAvailableRooms();
       } catch (error) {
         formStatus.textContent = error.message;
         formStatus.classList.add("error");
@@ -426,21 +868,25 @@
     async function loadInstitution() {
       try {
         const response = await fetch("/api/auth/me", { credentials: "same-origin" });
-        const session = await response.json();
+        const session = await requestJson("/api/auth/me", { credentials: "same-origin" });
         if (!response.ok || session.role !== "institution") {
           window.location.replace("/institution-login.html");
           return;
         }
         institutionName.textContent = session.institutionName || "Your Institution";
         institutionId = session.institutionId;
+        institutionFeatures = session.features || institutionFeatures;
+        updateFeatureVisibility();
+        await loadClasses();
         renderStudents(await loadStudents());
-        await loadAvailableRooms();
-        await loadAlerts();
+        if (institutionFeatures.hostelManagement) await loadAvailableRooms();
+        if (institutionFeatures.locationMonitoring) await loadAlerts();
         window.setInterval(async () => {
           try {
+            await loadClasses();
             renderStudents(await loadStudents());
-            await loadAvailableRooms();
-            await loadAlerts();
+            if (institutionFeatures.hostelManagement) await loadAvailableRooms();
+            if (institutionFeatures.locationMonitoring) await loadAlerts();
           } catch (error) {
             alertList.innerHTML = `<p class="alert-empty">${escapeHTML(error.message)}</p>`;
           }
@@ -452,6 +898,29 @@
 
     loadInstitution();
     setDefaultJoiningDate();
+    rosterClass.addEventListener("change", async () => {
+      renderRosterSections();
+      try {
+        renderStudents(await loadStudents());
+      } catch (error) {
+        rosterHint.textContent = error.message;
+      }
+    });
+    rosterSection.addEventListener("change", async () => {
+      syncRegistrationAssignment();
+      try {
+        renderStudents(await loadStudents());
+      } catch (error) {
+        rosterHint.textContent = error.message;
+      }
+    });
+    includeArchived.addEventListener("change", async () => {
+      try {
+        renderStudents(await loadStudents());
+      } catch (error) {
+        rosterHint.textContent = error.message;
+      }
+    });
   </script>
 </body>
 </html>

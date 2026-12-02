@@ -6,12 +6,19 @@
     "node": ">=22.5"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
     "bootstrap:owner": "node scripts/create-owner.mjs",
+    "migrate:neon": "node --env-file=.env.local scripts/migrate-sqlite-to-neon.mjs",
+    "test:neon": "node --env-file=.env.local scripts/smoke-test-neon.mjs",
     "test": "node --test"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.0"
+    "@neon/config": "^1.9.1",
+    "@neon/env": "^1.6.2",
+    "@vercel/functions": "^3.10.1",
+    "nodemailer": "^10.6.2",
+    "pg": "^8.23.1"
   }
 }

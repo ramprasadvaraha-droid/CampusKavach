@@ -1,0 +1,89 @@
+@view-transition {
+  navigation: auto;
+}
+
+.ck-navigation-progress {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(56, 189, 248, .16);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+
+.ck-navigation-progress[data-active="true"] {
+  opacity: 1;
+}
+
+.ck-navigation-progress__bar {
+  width: 34%;
+  height: 100%;
+  background: #38bdf8;
+  transform: translateX(-110%);
+}
+
+.ck-navigation-progress[data-active="true"] .ck-navigation-progress__bar {
+  animation: ck-progress-sweep 1.1s ease-in-out infinite;
+}
+
+.ck-loading-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  margin-inline-start: 9px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: ck-spinner .7s linear infinite;
+}
+
+@keyframes ck-progress-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(330%); }
+}
+
+@keyframes ck-spinner {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ck-view-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: ck-view-enter .2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+
+  .ck-navigation-progress__bar {
+    width: 100%;
+    transform: none;
+    animation: none !important;
+  }
+}

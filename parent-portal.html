@@ -6,20 +6,11 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="description" content="Verify your student and registered guardian details to access the CampusKavach Parent Portal.">
   <title>Parent Portal | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { ink: "#0F172A", ice: "#38BDF8", paper: "#F8FAFC" },
-          fontFamily: { sans: ["Inter", "sans-serif"], mono: ["DM Mono", "monospace"] }
-        }
-      }
-    };
-  </script>
   <style>
     :root { color-scheme: light; --ink:#0f172a; --ice:#38bdf8; --paper:#f8fafc; --ease:cubic-bezier(.2,.75,.25,1); }
     * { box-sizing:border-box; }
@@ -194,35 +185,35 @@
 
       <div class="family-content">
         <div class="family-kicker"><span class="kicker-dot"></span>FAMILY ACCESS</div>
-        <h1 class="family-title" id="family-title">Your child&apos;s updates,<br><em>in a private space.</em></h1>
-        <p class="family-copy">CampusKavach helps families stay informed while keeping student information behind a careful verification step.</p>
-        <div class="safety-card"><span class="safety-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.2 3.8 5v4c0 3.8 2.6 6.4 6.2 8.1 3.6-1.7 6.2-4.3 6.2-8.1V5L10 2.2Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><span><span class="safety-label">VERIFICATION BEFORE VISIBILITY</span><span class="safety-text">Student details are matched to the institution&apos;s record before family updates are shown. Only use a mobile number registered with the institution.</span></span><i class="safety-pulse" aria-hidden="true"></i></div>
+        <h1 class="family-title" id="family-title">Updates from your institution,<br><em>in one place.</em></h1>
+        <p class="family-copy">Verify with your student&apos;s institutional record and registered guardian mobile number to access available updates.</p>
+        <div class="safety-card"><span class="safety-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.2 3.8 5v4c0 3.8 2.6 6.4 6.2 8.1 3.6-1.7 6.2-4.3 6.2-8.1V5L10 2.2Z"/><path d="m7.2 9.8 1.8 1.8 3.8-4"/></svg></span><span><span class="safety-label">INSTITUTION RECORD CHECK</span><span class="safety-text">Access is matched against the student record and guardian mobile number held by the institution.</span></span><i class="safety-pulse" aria-hidden="true"></i></div>
 
-        <div class="verification-preview" aria-label="How parent verification protects student information">
-          <div class="preview-head"><span class="preview-title">A safer way to stay connected</span><span class="preview-tag"><svg class="preview-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>PRIVATE BY DEFAULT</span></div>
+        <div class="verification-preview" aria-label="Parent portal verification steps">
+          <div class="preview-head"><span class="preview-title">Parent portal access</span><span class="preview-tag">RECORD MATCH</span></div>
           <div class="safety-steps"><div class="safety-step"><span class="step-number">01</span><span class="step-copy"><strong>Match</strong>Student record</span></div><div class="safety-step"><span class="step-number">02</span><span class="step-copy"><strong>Verify</strong>Registered contact</span></div><div class="safety-step"><span class="step-number">03</span><span class="step-copy"><strong>View</strong>Authorized updates</span></div></div>
-          <div class="preview-caption"><span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 2.5 4v3.5c0 3.4 2.3 5.7 5.5 7 3.2-1.3 5.5-3.6 5.5-7V4L8 1.5Z"/><path d="m5.5 8 1.7 1.7L10.8 6"/></svg>Student privacy comes first</span><span>GUARDIAN VERIFICATION</span></div>
+          <div class="preview-caption"><span>Access uses the details on file</span><span>PARENT VERIFICATION</span></div>
         </div>
       </div>
-      <footer class="family-foot"><span><svg class="foot-lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 4v1.5"/></svg>Student safety and family trust, by design</span><span>CAMPUSKAVACH FAMILY</span></footer>
+      <footer class="family-foot"><span>For parents and guardians</span><span>CAMPUSKAVACH FAMILY</span></footer>
     </section>
 
     <section class="form-panel" aria-labelledby="verify-title">
       <div class="form-wrap">
         <a class="form-back" href="portal.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>Back to portal selection</a>
         <div class="form-eyebrow">Parent portal</div>
-        <h2 class="form-title" id="verify-title">Verify your student</h2>
+        <h2 class="form-title" id="verify-title">Verify parent access</h2>
         <p class="form-intro">Enter the student details and a mobile number registered with the institution.</p>
         <form class="verify-card" id="parent-verification">
           <div class="verify-field"><label class="field-label" for="student-name">Student name</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="6.5" r="3.2"/><path d="M3.5 17a6.5 6.5 0 0 1 13 0"/></svg><input class="field-input" id="student-name" name="studentName" type="text" autocomplete="name" placeholder="Enter the student's full name" required minlength="2"></div></div>
-          <div class="verify-field"><label class="field-label" for="student-id">Student ID (eSSL)</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2"/><circle cx="7.3" cy="8" r="1.7"/><path d="M5 13a2.5 2.5 0 0 1 4.6-1.3M11 7h3m-3 3h3m-3 3h2"/></svg><input class="field-input" id="student-id" name="studentId" type="text" autocomplete="off" placeholder="Enter the institution-issued ID" required></div><p class="field-hint">Use the student ID assigned by your institution.</p></div>
+          <div class="verify-field"><label class="field-label" for="student-id">Student ID</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2"/><circle cx="7.3" cy="8" r="1.7"/><path d="M5 13a2.5 2.5 0 0 1 4.6-1.3M11 7h3m-3 3h3m-3 3h2"/></svg><input class="field-input" id="student-id" name="studentId" type="text" autocomplete="off" placeholder="Enter the institution-issued ID" required></div><p class="field-hint">Use the student ID assigned by your institution.</p></div>
           <div class="verify-field"><label class="field-label" for="parent-mobile">Registered parent mobile</label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="10" height="16" rx="2"/><path d="M8 5h4m-3 10h2"/></svg><input class="field-input" id="parent-mobile" name="parentMobile" type="tel" autocomplete="tel" inputmode="tel" placeholder="Enter registered mobile number" required minlength="7" maxlength="20" aria-describedby="mobile-hint"></div><p class="field-hint" id="mobile-hint">Use the number registered with the institution.</p></div>
           <button class="continue-button" type="submit">Continue to Parent Portal <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg></button>
           <p class="form-status" id="verification-status" role="status" aria-live="polite"></p>
         </form>
-        <p class="form-footnote"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 4v1.5"/></svg>Details are matched with a keyed verification check. Raw student details are not stored.</p>
+        <p class="form-footnote"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8.5" width="12" height="9" rx="2"/><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5m-3 4v1.5"/></svg>Your details are checked against the institution&apos;s records before access is granted.</p>
       </div>
-      <div class="form-foot">A PRIVATE LINK BETWEEN CAMPUS AND FAMILY</div>
+      <div class="form-foot">PARENT AND GUARDIAN ACCESS</div>
     </section>
   </main>
 
@@ -230,6 +221,22 @@
     const verificationForm = document.querySelector("#parent-verification");
     const verificationStatus = document.querySelector("#verification-status");
     const parentMobile = document.querySelector("#parent-mobile");
+
+    async function parseJsonResponse(response) {
+      const body = await response.text();
+      if (!body) return {};
+      try {
+        return JSON.parse(body);
+      } catch {
+        const preview = body.replace(/\s+/g, " ").trim();
+        const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+        throw new Error(
+          isHtmlFallback
+            ? "This service is unavailable right now. Please try again."
+            : "The request couldn't be completed. Please try again."
+        );
+      }
+    }
 
     parentMobile.addEventListener("input", () => {
       const digitCount = parentMobile.value.replace(/\D/g, "").length;
@@ -252,7 +259,7 @@
             parentMobile: verificationForm.elements.parentMobile.value
           })
         });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "We could not verify those details.");
         verificationStatus.dataset.state = "success";
         verificationStatus.textContent = `Verified with ${result.institutionName}. Opening your family dashboard...`;
@@ -260,7 +267,7 @@
       } catch (error) {
         verificationStatus.dataset.state = "error";
         verificationStatus.textContent = error instanceof TypeError
-          ? "Unable to reach the verification service. Start the CampusKavach server and try again."
+          ? "We couldn't connect. Check your connection and try again."
           : error.message;
       } finally {
         submitButton.disabled = false;

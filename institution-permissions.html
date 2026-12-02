@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#f4f7f3">
   <meta name="description" content="Review permission requests submitted by verified guardians.">
   <title>Permission Requests | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -50,11 +52,14 @@
     <header class="topbar"><div><p class="eyebrow">Institution Workspace</p><h1 id="institution-name">Loading institution...</h1></div><div class="top-actions"><a class="button" href="/institution-dashboard.html">Dashboard</a><button class="button" id="signout" type="button">Sign out</button></div></header>
     <section class="intro"><p class="eyebrow">Family requests</p><h2>Permission requests</h2><p>Review outing details sent by verified parents and record your decision.</p></section>
     <section id="request-list" class="request-list" aria-live="polite"><p class="empty">Loading requests...</p></section>
+    <section class="intro"><p class="eyebrow">School operations</p><h2>Leave requests</h2><p>Review parent-submitted school leave, dates, reason, and pickup details.</p></section>
+    <section id="leave-list" class="request-list" aria-live="polite"><p class="empty">Loading leave requests...</p></section>
     <p id="message" class="message" role="status" aria-live="polite"></p>
     <footer class="foot">CampusKavach · Institution staff review</footer>
   </main>
   <script>
     const requestList = document.querySelector("#request-list");
+    const leaveList = document.querySelector("#leave-list");
     const message = document.querySelector("#message");
 
     function escapeHTML(value) {
@@ -63,7 +68,21 @@
 
     async function requestJson(url, options = {}) {
       const response = await fetch(url, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
-      const result = await response.json();
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const preview = body.replace(/\s+/g, " ").trim();
+          const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+          throw new Error(
+            isHtmlFallback
+              ? "This service is unavailable right now. Please try again."
+              : "The request couldn't be completed. Please try again."
+          );
+        }
+      }
       if (!response.ok) throw new Error(result.error || "The request could not be completed.");
       return result;
     }
@@ -101,19 +120,59 @@
       });
     }
 
+    function renderLeaveRequests(requests) {
+      if (!requests.length) {
+        leaveList.innerHTML = '<p class="empty">No leave requests have been submitted.</p>';
+        return;
+      }
+      leaveList.innerHTML = requests.map((request) => `<article class="request">
+        <div class="request-head"><div><h3 class="student-name">${escapeHTML(request.studentName)}</h3><p class="student-id">${escapeHTML(request.className || "Class unassigned")} · ${escapeHTML(request.sectionName || "Section unassigned")} · ${escapeHTML(request.externalStudentId)}</p></div><span class="status ${escapeHTML(request.status)}">${escapeHTML(request.status)}</span></div>
+        <div class="request-body"><div><span class="detail-label">Leave</span><span class="detail-value">${escapeHTML(request.leaveType)}<br>${escapeHTML(new Date(request.startsAt).toLocaleString())}<br>Return by ${escapeHTML(new Date(request.endsAt).toLocaleString())}</span></div><div><span class="detail-label">Reason and pickup</span><span class="detail-value">${escapeHTML(request.reason)}${request.pickupPerson ? `<br>Pickup: ${escapeHTML(request.pickupPerson)}${request.pickupPhone ? ` · ${escapeHTML(request.pickupPhone)}` : ""}` : ""}</span></div></div>
+        ${request.reviewNote ? `<p class="detail-value">Institution note: ${escapeHTML(request.reviewNote)}</p>` : ""}
+        ${request.status === "pending" ? `<div class="review"><textarea maxlength="500" placeholder="Optional note for the parent" aria-label="Leave review note for ${escapeHTML(request.studentName)}" data-leave-note="${escapeHTML(request.id)}"></textarea><button class="button approve" type="button" data-leave-review="approved" data-request-id="${escapeHTML(request.id)}">Approve</button><button class="button decline" type="button" data-leave-review="declined" data-request-id="${escapeHTML(request.id)}">Decline</button></div>` : ""}
+      </article>`).join("");
+    }
+
     async function loadDashboard() {
       try {
-        const [session, data] = await Promise.all([requestJson("/api/auth/me"), requestJson("/api/institution/permission-requests")]);
+        const [session, data, leaveData] = await Promise.all([
+          requestJson("/api/auth/me"),
+          requestJson("/api/institution/permission-requests"),
+          requestJson("/api/institution/leave-requests")
+        ]);
         if (session.role !== "institution") {
           window.location.replace("/institution-login.html");
           return;
         }
         document.querySelector("#institution-name").textContent = session.institutionName || "Institution";
         renderRequests(data.requests);
+        renderLeaveRequests(leaveData.requests);
       } catch (error) {
         requestList.innerHTML = `<p class="empty">${escapeHTML(error.message)}</p>`;
+        leaveList.innerHTML = `<p class="empty">${escapeHTML(error.message)}</p>`;
       }
     }
+
+    leaveList.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-leave-review]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        const id = button.dataset.requestId;
+        const note = leaveList.querySelector(`[data-leave-note="${CSS.escape(id)}"]`).value;
+        await requestJson(`/api/institution/leave-requests/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: button.dataset.leaveReview, reviewNote: note })
+        });
+        message.classList.remove("error");
+        message.textContent = `Leave request ${button.dataset.leaveReview}.`;
+        await loadDashboard();
+      } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("error");
+        button.disabled = false;
+      }
+    });
 
     document.querySelector("#signout").addEventListener("click", async (event) => {
       event.currentTarget.disabled = true;

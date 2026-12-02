@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7f3">
   <title>Student detail | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -18,6 +20,7 @@
       --shadow: 0 12px 32px rgba(24,57,39,.06);
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -129,6 +132,7 @@
     .status.error {
       color: var(--danger);
     }
+    #archive-note { padding:12px; border:1px solid #d5dfeb; border-radius:10px; background:#f1f5f9; color:#475569; }
     @media (max-width: 640px) {
       .page { width: min(100% - 20px, 900px); margin: 20px auto; }
       .card { padding: 20px 16px; }
@@ -146,7 +150,7 @@
 
     <section class="card" aria-live="polite">
       <h1 id="student-title">Student detail</h1>
-      <p class="subtitle">Review student details. Attendance status is updated by the ESSL integration.</p>
+      <p class="subtitle">Review student details and link a BLE tag. Attendance updates from connected eSSL events or a BLE gateway.</p>
 
       <form id="student-detail-form" class="detail-form">
         <div class="form-row">
@@ -158,9 +162,24 @@
             <label for="detail-id">Student ID</label>
             <input id="detail-id" name="studentId" type="text" required>
           </div>
+          <div class="field" data-feature="locationMonitoring">
+            <label for="detail-ble-tag">BLE tag ID (optional)</label>
+            <input id="detail-ble-tag" name="bleTagId" type="text" maxlength="128">
+          </div>
         </div>
 
-        <div class="form-row">
+        <div class="form-row" data-feature="schoolOperations">
+          <div class="field">
+            <label for="detail-class">Class</label>
+            <select id="detail-class" name="classId"><option value="">Unassigned</option></select>
+          </div>
+          <div class="field">
+            <label for="detail-section">Section</label>
+            <select id="detail-section" name="sectionId" disabled><option value="">Choose a class first</option></select>
+          </div>
+        </div>
+
+        <div class="form-row" data-feature="hostelManagement">
           <div class="field">
             <label for="detail-room">Room number</label>
             <select id="detail-room" name="studentRoom" disabled>
@@ -186,9 +205,10 @@
         </div>
 
         <div class="actions">
-          <button type="button" class="delete-button" id="delete-student">Delete student</button>
+          <button type="button" class="delete-button" id="delete-student">Archive student</button>
           <button type="submit" class="save-button">Save changes</button>
         </div>
+        <p id="archive-note" class="status" hidden></p>
         <p id="detail-status-message" class="status" aria-live="polite"></p>
       </form>
     </section>
@@ -201,12 +221,18 @@
     const deleteButton = document.querySelector("#delete-student");
     const nameInput = document.querySelector("#detail-name");
     const idInput = document.querySelector("#detail-id");
+    const bleTagInput = document.querySelector("#detail-ble-tag");
     const roomInput = document.querySelector("#detail-room");
     const bedNumberInput = document.querySelector("#detail-bed-number");
     const statusInput = document.querySelector("#detail-student-status");
+    const classInput = document.querySelector("#detail-class");
+    const sectionInput = document.querySelector("#detail-section");
+    const archiveNote = document.querySelector("#archive-note");
     const titleLabel = document.querySelector("#student-title");
     let currentStudent = null;
     let availableRooms = [];
+    let schoolClasses = [];
+    let institutionFeatures = {};
 
     function setStatus(message, isError = false) {
       statusLabel.textContent = message;
@@ -219,7 +245,21 @@
         ...options,
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
       });
-      const result = await response.json();
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const preview = body.replace(/\s+/g, " ").trim();
+          const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+          throw new Error(
+            isHtmlFallback
+              ? "This service is unavailable right now. Please try again."
+              : "The request couldn't be completed. Please try again."
+          );
+        }
+      }
       if (!response.ok) throw new Error(result.error || "The request could not be completed.");
       return result;
     }
@@ -258,11 +298,55 @@
       renderBedNumbers(currentStudent.bedNumber);
     }
 
+    function renderSectionChoices(selectedSectionId = "") {
+      const selectedClass = schoolClasses.find((schoolClass) => schoolClass.id === classInput.value);
+      sectionInput.replaceChildren(new Option(selectedClass ? "Choose a section" : "Choose a class first", ""));
+      if (!selectedClass) {
+        sectionInput.disabled = true;
+        return;
+      }
+      for (const section of selectedClass.sections) {
+        sectionInput.add(new Option(section.name, section.id));
+      }
+      sectionInput.disabled = Boolean(currentStudent?.archivedAt) || selectedClass.sections.length === 0;
+      if (selectedClass.sections.some((section) => section.id === selectedSectionId)) {
+        sectionInput.value = selectedSectionId;
+      }
+    }
+
+    async function loadClassChoices() {
+      const { classes } = await requestJson("/api/institution/classes");
+      schoolClasses = classes;
+      classInput.replaceChildren(new Option("Unassigned", ""));
+      for (const schoolClass of schoolClasses) {
+        classInput.add(new Option(schoolClass.name, schoolClass.id));
+      }
+      classInput.value = currentStudent.classId || "";
+      classInput.disabled = Boolean(currentStudent.archivedAt);
+      renderSectionChoices(currentStudent.sectionId || "");
+    }
+
+    function studentListUrl() {
+      const params = new URLSearchParams(window.location.search);
+      params.delete("id");
+      const query = params.toString();
+      return `/institution-students.html${query ? `?${query}` : ""}`;
+    }
+
     async function populateCurrentStudent() {
       try {
         const params = new URLSearchParams(window.location.search);
         const selectedId = params.get("id");
-        const { students } = await requestJson("/api/institution/students");
+        const session = await requestJson("/api/auth/me");
+        if (session.role !== "institution") {
+          window.location.replace("/institution-login.html");
+          return;
+        }
+        institutionFeatures = session.features || {};
+        for (const element of detailForm.querySelectorAll("[data-feature]")) {
+          element.hidden = !institutionFeatures[element.dataset.feature];
+        }
+        const { students } = await requestJson("/api/institution/students?includeArchived=true");
         currentStudent = students.find((student) => student.id === selectedId) || null;
         if (!currentStudent) {
           titleLabel.textContent = "Student not found";
@@ -278,9 +362,22 @@
         titleLabel.textContent = currentStudent.name;
         nameInput.value = currentStudent.name;
         idInput.value = currentStudent.studentId;
+        bleTagInput.value = currentStudent.bleTagId || "";
         statusInput.value = currentStudent.status || "Inside";
-        await loadRoomChoices();
-        setStatus("Ready to update student details.");
+        if (institutionFeatures.schoolOperations) await loadClassChoices();
+        if (institutionFeatures.hostelManagement) await loadRoomChoices();
+        const archived = currentStudent.archivedAt !== null && currentStudent.archivedAt !== undefined;
+        deleteButton.textContent = archived ? "Restore student" : "Archive student";
+        deleteButton.dataset.action = archived ? "restore" : "archive";
+        archiveNote.hidden = !archived;
+        archiveNote.textContent = archived
+          ? "This student is archived. Historical fees, attendance, and leave records are retained; restore the record before editing."
+          : "";
+        if (archived) {
+          for (const field of detailForm.querySelectorAll("input, select")) field.disabled = true;
+        }
+        detailForm.querySelector(".save-button").disabled = archived;
+        setStatus(archived ? "Student is archived." : "Ready to update student details.");
       } catch (error) {
         titleLabel.textContent = "Unable to load student";
         setStatus(error.message, true);
@@ -288,17 +385,25 @@
     }
 
     backButton.addEventListener("click", () => {
-      window.location.href = "/institution-students.html";
+      window.location.href = studentListUrl();
     });
 
     roomInput.addEventListener("change", () => renderBedNumbers());
+    classInput.addEventListener("change", () => renderSectionChoices());
 
     deleteButton.addEventListener("click", async () => {
       if (!currentStudent) return;
+      const restoring = deleteButton.dataset.action === "restore";
+      if (!restoring && !window.confirm("Archive this student from the active roster? Attendance, fees, and leave history will be kept.")) return;
       deleteButton.disabled = true;
       try {
-        await requestJson(`/api/institution/students/${encodeURIComponent(currentStudent.id)}`, { method: "DELETE" });
-        window.location.href = "/institution-students.html";
+        await requestJson(restoring
+          ? `/api/institution/students/${encodeURIComponent(currentStudent.id)}/restore`
+          : `/api/institution/students/${encodeURIComponent(currentStudent.id)}`, {
+          method: restoring ? "POST" : "DELETE",
+          body: restoring ? "{}" : undefined
+        });
+        window.location.href = studentListUrl();
       } catch (error) {
         deleteButton.disabled = false;
         setStatus(error.message, true);
@@ -325,7 +430,19 @@
       try {
         const result = await requestJson(`/api/institution/students/${encodeURIComponent(currentStudent.id)}`, {
           method: "PATCH",
-          body: JSON.stringify({ name, studentId, room, bedNumber: bedNumber ? Number(bedNumber) : null })
+          body: JSON.stringify({
+            name,
+            studentId,
+            ...(institutionFeatures.locationMonitoring ? { bleTagId: bleTagInput.value.trim() } : {}),
+            ...(institutionFeatures.schoolOperations ? {
+              classId: classInput.value || null,
+              sectionId: sectionInput.value || null
+            } : {}),
+            ...(institutionFeatures.hostelManagement ? {
+              room,
+              bedNumber: bedNumber ? Number(bedNumber) : null
+            } : {})
+          })
         });
         currentStudent = result.student;
         titleLabel.textContent = currentStudent.name;

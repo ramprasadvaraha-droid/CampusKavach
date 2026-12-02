@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="View linked children and request hostel permissions.">
+  <meta name="description" content="View linked children, school zone updates, and submit leave requests.">
   <title>Family Dashboard | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f8; --line:#d9e4e8; --blue:#087eae; --green:#0d7259; }
     * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 12% 0%,rgba(186,230,253,.32),transparent 40%),linear-gradient(160deg,#f7fafb,#f2f7f6); color:var(--ink); font-family:Inter,sans-serif; }
     button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(8,126,174,.55); outline-offset:3px; }
     .page { width:min(1180px,100%); min-height:100vh; margin:auto; padding:24px clamp(16px,3vw,40px) 38px; }
@@ -24,6 +27,7 @@
     .eyebrow { margin:0 0 8px; color:#527168; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
     .intro h2 { margin:0; font-size:clamp(32px,5vw,56px); line-height:1; letter-spacing:-2px; }
     .intro p:last-child { margin:10px 0 0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .intro-copy { margin:-5px 0 14px; color:var(--muted); font-size:13px; line-height:1.6; }
     .children { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
     .child-card { padding:19px; border:1px solid var(--line); border-radius:11px; background:rgba(255,255,255,.88); box-shadow:0 8px 22px rgba(15,44,57,.035); }
     .child-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
@@ -55,6 +59,9 @@
     .request-status { flex:0 0 auto; padding:6px 9px; border-radius:6px; background:#eef2f5; color:#435568; font-size:10px; font-weight:800; text-transform:uppercase; }
     .request-status.approved { background:#d8f3e8; color:#0a7257; }
     .request-status.declined { background:#fff0ed; color:#a33c31; }
+    .fee-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    .fee-form .field.full { grid-column:1/-1; }
+    .fee-message { grid-column:1/-1; min-height:18px; margin:0; color:var(--green); font-size:12px; }
     .empty { padding:22px; border:1px dashed #bccbd0; border-radius:9px; color:#687987; font-size:13px; line-height:1.6; text-align:center; }
     .foot { margin-top:28px; color:#83929c; font:9px "DM Mono",monospace; text-align:center; }
     @media(max-width:620px) { .page { padding:14px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; padding:15px; } .topbar .button { width:100%; } .request-form { grid-template-columns:1fr; } .field.full,.form-actions { grid-column:auto; } .form-actions { align-items:stretch; flex-direction:column; } .request-card { flex-direction:column; } }
@@ -68,12 +75,39 @@
       <button class="button" id="signout" type="button">Sign out</button>
     </header>
 
-    <section class="intro"><p class="eyebrow">Verified family access</p><h2>Your children</h2><p>View the latest hostel attendance status and send permission requests to the institution.</p></section>
+    <section class="intro"><p class="eyebrow">Verified family access</p><h2>Your children</h2><p>View the latest attendance, manage optional school-zone sharing, and send leave requests.</p></section>
     <section id="children" class="children" aria-label="Linked children"><p class="empty">Loading linked children...</p></section>
 
-    <section class="section" aria-labelledby="attendance-alerts-title">
+    <section class="section" data-feature="feeManagement" aria-labelledby="fees-title">
+      <h3 class="section-title" id="fees-title">Pending school fees</h3>
+      <p class="intro-copy">Send the school a payment note or the date you expect to pay. This records a promise; it does not process a payment.</p>
+      <div id="fee-list" class="request-list"><p class="empty">Loading fee details...</p></div>
+    </section>
+
+    <section class="section" data-feature="locationMonitoring" aria-labelledby="attendance-alerts-title">
       <h3 class="section-title" id="attendance-alerts-title">Attendance alerts</h3>
       <div id="attendance-alert-list" class="alert-list" role="log" aria-live="polite"><p class="empty">Loading attendance alerts...</p></div>
+    </section>
+
+    <section class="section" data-feature="locationMonitoring" aria-labelledby="location-title">
+      <h3 class="section-title" id="location-title">School zone updates</h3>
+      <p class="intro-copy">Location sharing is off until you enable it for each child. This shows the last BLE zone reported by the school, not GPS tracking.</p>
+      <div id="location-list" class="children"><p class="empty">Loading location sharing settings...</p></div>
+    </section>
+
+    <section class="section" data-feature="schoolOperations" aria-labelledby="leave-title">
+      <h3 class="section-title" id="leave-title">Apply for leave</h3>
+      <form id="leave-form" class="request-form">
+        <div class="field full"><label for="leave-child">Child</label><select id="leave-child" name="studentId" required><option value="">Loading...</option></select></div>
+        <div class="field"><label for="leave-type">Leave type</label><select id="leave-type" name="leaveType"><option value="personal">Personal</option><option value="medical">Medical</option><option value="family">Family</option><option value="other">Other</option></select></div>
+        <div class="field"><label for="pickup-person">Pickup person (optional)</label><input id="pickup-person" name="pickupPerson" maxlength="120"></div>
+        <div class="field"><label for="pickup-phone">Pickup mobile (optional)</label><input id="pickup-phone" name="pickupPhone" type="tel" maxlength="30"></div>
+        <div class="field"><label for="leave-from">Leave starts</label><input id="leave-from" name="startsAt" type="datetime-local" required></div>
+        <div class="field"><label for="leave-until">Return date/time</label><input id="leave-until" name="endsAt" type="datetime-local" required></div>
+        <div class="field full"><label for="leave-reason">Reason</label><textarea id="leave-reason" name="reason" minlength="5" maxlength="500" required placeholder="Tell the institution why leave is requested"></textarea></div>
+        <div class="form-actions"><button class="button primary" type="submit">Submit leave request</button><p class="message" id="leave-message" role="status" aria-live="polite"></p></div>
+      </form>
+      <div id="leave-list" class="request-list" style="margin-top:16px;"><p class="empty">Loading leave history...</p></div>
     </section>
 
     <section class="section" aria-labelledby="permission-title">
@@ -98,8 +132,15 @@
     const attendanceAlertList = document.querySelector("#attendance-alert-list");
     const requestList = document.querySelector("#request-list");
     const childSelect = document.querySelector("#request-child");
+    const leaveChildSelect = document.querySelector("#leave-child");
     const formMessage = document.querySelector("#form-message");
     const permissionForm = document.querySelector("#permission-form");
+    const leaveForm = document.querySelector("#leave-form");
+    const leaveList = document.querySelector("#leave-list");
+    const feeList = document.querySelector("#fee-list");
+    const locationList = document.querySelector("#location-list");
+    const leaveMessage = document.querySelector("#leave-message");
+    let institutionFeatures = {};
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -107,7 +148,21 @@
 
     async function requestJson(url, options = {}) {
       const response = await fetch(url, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
-      const result = await response.json();
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          const preview = body.replace(/\s+/g, " ").trim();
+          const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+          throw new Error(
+            isHtmlFallback
+              ? "This service is unavailable right now. Please try again."
+              : "The request couldn't be completed. Please try again."
+          );
+        }
+      }
       if (!response.ok) throw new Error(result.error || "The request could not be completed.");
       return result;
     }
@@ -118,15 +173,28 @@
         childSelect.innerHTML = '<option value="">No linked children</option>';
         childSelect.disabled = true;
         permissionForm.querySelector("button[type=submit]").disabled = true;
+        leaveChildSelect.innerHTML = '<option value="">No linked children</option>';
+        leaveChildSelect.disabled = true;
+        leaveForm.querySelector("button[type=submit]").disabled = true;
         return;
       }
       childSelect.disabled = false;
       permissionForm.querySelector("button[type=submit]").disabled = false;
-      childSelect.innerHTML = children.map((child) => `<option value="${escapeHTML(child.id)}">${escapeHTML(child.name)} · ${escapeHTML(child.studentId)}</option>`).join("");
+      const childOptions = children.map((child) => `<option value="${escapeHTML(child.id)}">${escapeHTML(child.name)} · ${escapeHTML(child.studentId)}</option>`).join("");
+      childSelect.innerHTML = childOptions;
+      leaveChildSelect.disabled = false;
+      leaveForm.querySelector("button[type=submit]").disabled = false;
+      leaveChildSelect.innerHTML = childOptions;
       childrenElement.innerHTML = children.map((child) => {
         const outside = child.status === "Outside";
         const since = outside && child.outsideSince ? `<p class="outside-time">Outside since ${escapeHTML(new Date(child.outsideSince).toLocaleString())}</p>` : "";
-        return `<article class="child-card"><div class="child-top"><div><h3 class="child-name">${escapeHTML(child.name)}</h3><p class="child-id">${escapeHTML(child.studentId)}</p></div><span class="attendance ${outside ? "outside" : ""}">${outside ? "Outside hostel" : "Inside hostel"}</span></div><p class="child-room">Room: ${escapeHTML(child.room || "Not assigned")}</p>${since}</article>`;
+        const attendance = institutionFeatures.locationMonitoring
+          ? `<span class="attendance ${outside ? "outside" : ""}">${outside ? "Outside" : "On campus"}</span>`
+          : "";
+        const room = institutionFeatures.hostelManagement
+          ? `<p class="child-room">Room: ${escapeHTML(child.room || "Not assigned")}</p>`
+          : "";
+        return `<article class="child-card"><div class="child-top"><div><h3 class="child-name">${escapeHTML(child.name)}</h3><p class="child-id">${escapeHTML(child.studentId)}</p></div>${attendance}</div>${room}${since}</article>`;
       }).join("");
     }
 
@@ -146,26 +214,143 @@
       requestList.innerHTML = requests.map((request) => `<article class="request-card"><div><p class="request-name">${escapeHTML(request.studentName)}</p><p class="request-detail">${escapeHTML(new Date(request.requestedFrom).toLocaleString())} to ${escapeHTML(new Date(request.requestedUntil).toLocaleString())}\n${escapeHTML(request.reason)}${request.reviewNote ? `\nInstitution note: ${escapeHTML(request.reviewNote)}` : ""}</p></div><span class="request-status ${escapeHTML(request.status)}">${escapeHTML(request.status)}</span></article>`).join("");
     }
 
+    function renderLocations(children, locations) {
+      const byStudent = new Map(locations.map((item) => [item.studentId, item]));
+      locationList.innerHTML = children.length ? children.map((child) => {
+        const sharing = byStudent.get(child.id) || { consentGranted: false, location: null };
+        const location = sharing.location;
+        const locationText = !sharing.consentGranted
+          ? "Location sharing is off."
+          : location
+            ? `${escapeHTML(location.zoneName)} · ${escapeHTML(location.eventType.toLowerCase())} · ${escapeHTML(new Date(location.occurredAt).toLocaleString())}${location.isStale ? " · update may be out of date" : ""}`
+            : "No zone event has been reported yet.";
+        return `<article class="child-card"><div class="child-top"><div><h3 class="child-name">${escapeHTML(child.name)}</h3><p class="child-id">${escapeHTML(child.studentId)}</p></div><span class="attendance ${location?.isStale ? "outside" : ""}">${sharing.consentGranted ? "Sharing enabled" : "Sharing off"}</span></div><p class="child-room">${locationText}</p><label class="reminder"><input type="checkbox" data-location-consent="${escapeHTML(child.id)}" ${sharing.consentGranted ? "checked" : ""}>Allow school-zone updates for this child</label><p class="message" data-consent-status="${escapeHTML(child.id)}" role="status"></p></article>`;
+      }).join("") : '<p class="empty">No linked children.</p>';
+    }
+
+    function renderLeaveRequests(requests) {
+      if (!requests.length) {
+        leaveList.innerHTML = '<p class="empty">No leave requests yet.</p>';
+        return;
+      }
+      leaveList.innerHTML = requests.map((request) => `<article class="request-card"><div><p class="request-name">${escapeHTML(request.studentName)} · ${escapeHTML(request.leaveType)}</p><p class="request-detail">${escapeHTML(new Date(request.startsAt).toLocaleString())} to ${escapeHTML(new Date(request.endsAt).toLocaleString())}\n${escapeHTML(request.reason)}${request.pickupPerson ? `\nPickup: ${escapeHTML(request.pickupPerson)}${request.pickupPhone ? ` · ${escapeHTML(request.pickupPhone)}` : ""}` : ""}${request.reviewNote ? `\nInstitution note: ${escapeHTML(request.reviewNote)}` : ""}</p></div><span class="request-status ${escapeHTML(request.status)}">${escapeHTML(request.status)}</span></article>`).join("");
+    }
+
+    function renderFees(fees) {
+      if (!fees.length) {
+        feeList.innerHTML = '<p class="empty">No pending fee cycles for linked children.</p>';
+        return;
+      }
+      feeList.innerHTML = fees.map((fee) => `<article class="request-card"><div style="width:100%;"><p class="request-name">${escapeHTML(fee.studentName)} · ${escapeHTML(fee.amount)}</p><p class="request-detail">${escapeHTML(fee.externalStudentId)}${fee.className ? ` · ${escapeHTML(fee.className)}${fee.sectionName ? ` / ${escapeHTML(fee.sectionName)}` : ""}` : ""} · Due ${escapeHTML(new Date(`${fee.dueDate}T00:00:00`).toLocaleDateString())}${fee.parentRemark ? `\nYour last note: ${escapeHTML(fee.parentRemark)}` : ""}${fee.expectedPaymentDate ? `\nExpected payment: ${escapeHTML(new Date(`${fee.expectedPaymentDate}T00:00:00`).toLocaleDateString())}` : ""}</p><form class="fee-form" data-fee-response="${escapeHTML(fee.feeCycleId)}" data-student-id="${escapeHTML(fee.studentId)}"><div class="field"><label>Expected payment date (optional)</label><input name="expectedPaymentDate" type="date" value="${escapeHTML(fee.expectedPaymentDate || "")}"></div><div class="field full"><label>Payment note (optional)</label><textarea name="remark" maxlength="500" placeholder="Share a payment update or reason"></textarea></div><button class="button primary" type="submit">Send update</button><p class="fee-message" data-fee-message="${escapeHTML(fee.feeCycleId)}" role="status"></p></form></div></article>`).join("");
+    }
+
     async function loadDashboard() {
       try {
-        const [session, children, alerts, requests] = await Promise.all([
-          requestJson("/api/auth/me"),
-          requestJson("/api/parent/children"),
-          requestJson("/api/parent/attendance-alerts"),
-          requestJson("/api/parent/permission-requests")
-        ]);
+        const session = await requestJson("/api/auth/me");
         if (session.role !== "parent") {
           window.location.replace("/parent-portal.html");
           return;
         }
+        const children = await requestJson("/api/parent/children");
+        institutionFeatures = children.features || session.features || {};
+        const features = institutionFeatures;
+        document.querySelectorAll("[data-feature]").forEach((section) => {
+          section.hidden = !features[section.dataset.feature];
+        });
+        const [alerts, requests, leaveRequests, locations, fees] = await Promise.all([
+          features.locationMonitoring ? requestJson("/api/parent/attendance-alerts") : Promise.resolve({ alerts: [] }),
+          requestJson("/api/parent/permission-requests"),
+          features.schoolOperations ? requestJson("/api/parent/leave-requests") : Promise.resolve({ requests: [] }),
+          features.locationMonitoring ? requestJson("/api/parent/locations") : Promise.resolve({ locations: [] }),
+          features.feeManagement ? requestJson("/api/parent/fees") : Promise.resolve({ fees: [] })
+        ]);
         document.querySelector("#institution-name").textContent = `${children.institutionName || "Institution"} · Family portal`;
         renderChildren(children.children);
         renderAttendanceAlerts(alerts.alerts);
         renderRequests(requests.requests);
+        renderLeaveRequests(leaveRequests.requests);
+        renderLocations(children.children, locations.locations);
+        renderFees(fees.fees);
       } catch (error) {
         window.location.replace("/parent-portal.html");
       }
     }
+
+    feeList.addEventListener("submit", async (event) => {
+      const form = event.target.closest("[data-fee-response]");
+      if (!form) return;
+      event.preventDefault();
+      const button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      try {
+        const data = new FormData(form);
+        await requestJson("/api/parent/fee-responses", {
+          method: "POST",
+          body: JSON.stringify({
+            studentId: form.dataset.studentId,
+            feeCycleId: form.dataset.feeResponse,
+            expectedPaymentDate: data.get("expectedPaymentDate"),
+            remark: data.get("remark")
+          })
+        });
+        await loadDashboard();
+      } catch (error) {
+        const status = feeList.querySelector(`[data-fee-message="${CSS.escape(form.dataset.feeResponse)}"]`);
+        status.textContent = error.message;
+        status.classList.add("error");
+        button.disabled = false;
+      }
+    });
+
+    locationList.addEventListener("change", async (event) => {
+      const checkbox = event.target.closest("[data-location-consent]");
+      if (!checkbox) return;
+      checkbox.disabled = true;
+      try {
+        await requestJson("/api/parent/location-consent", {
+          method: "POST",
+          body: JSON.stringify({ studentId: checkbox.dataset.locationConsent, granted: checkbox.checked })
+        });
+        await loadDashboard();
+      } catch (error) {
+        checkbox.checked = !checkbox.checked;
+        const status = locationList.querySelector(`[data-consent-status="${CSS.escape(checkbox.dataset.locationConsent)}"]`);
+        status.textContent = error.message;
+        status.classList.add("error");
+        checkbox.disabled = false;
+      }
+    });
+
+    leaveForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = leaveForm.querySelector("button[type=submit]");
+      submitButton.disabled = true;
+      leaveMessage.classList.remove("error");
+      leaveMessage.textContent = "";
+      try {
+        const data = new FormData(leaveForm);
+        await requestJson("/api/parent/leave-requests", {
+          method: "POST",
+          body: JSON.stringify({
+            studentId: data.get("studentId"),
+            leaveType: data.get("leaveType"),
+            startsAt: new Date(String(data.get("startsAt"))).toISOString(),
+            endsAt: new Date(String(data.get("endsAt"))).toISOString(),
+            reason: data.get("reason"),
+            pickupPerson: data.get("pickupPerson"),
+            pickupPhone: data.get("pickupPhone")
+          })
+        });
+        leaveForm.reset();
+        leaveMessage.textContent = "Leave request sent to the institution.";
+        await loadDashboard();
+      } catch (error) {
+        leaveMessage.textContent = error.message;
+        leaveMessage.classList.add("error");
+      } finally {
+        submitButton.disabled = leaveChildSelect.disabled;
+      }
+    });
 
     permissionForm.addEventListener("submit", async (event) => {
       event.preventDefault();

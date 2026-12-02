@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Manage school classes, timetable, zones, and attendance.">
+  <title>Classes &amp; Attendance | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f3; --line:#dbe5dd; --green:#0d5a48; --red:#a33c31; --amber:#94551c; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.34),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid rgba(56,189,248,.78); outline-offset:3px; }
+    .page { width:min(1200px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(16px,3vw,40px) 40px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    .eyebrow { margin:0 0 6px; color:#567269; font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:0; font-size:32px; line-height:1.15; }
+    .top-actions { display:flex; gap:9px; }
+    .button { min-height:40px; padding:0 14px; border:1px solid #ccd8d1; border-radius:8px; background:#fff; color:#263b4c; font:600 12px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+    .button.primary { border-color:var(--green); background:var(--green); color:#fff; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+    .panel { min-width:0; padding:18px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .panel.wide { grid-column:1/-1; }
+    h2 { margin:0; font-size:18px; }
+    .copy { margin:6px 0 16px; color:var(--muted); font-size:12px; line-height:1.55; }
+    .form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field.full { grid-column:1/-1; }
+    label { color:#354a5a; font-size:11px; font-weight:700; }
+    input,select { width:100%; min-height:40px; padding:9px 10px; border:1px solid #cad6d0; border-radius:7px; background:#fff; color:var(--ink); font:13px Inter,sans-serif; }
+    .form .button { grid-column:1/-1; justify-self:start; }
+    .class-list,.attendance-list { display:grid; gap:10px; margin-top:14px; }
+    .class-item,.period { padding:13px; border:1px solid #e1e9e3; border-radius:8px; background:#fbfdfb; }
+    .class-name,.period-title { margin:0; font-size:14px; font-weight:750; }
+    .section-line,.period-meta { margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+    .item-heading,.section-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .section-list { display:grid; gap:8px; margin-top:12px; }
+    .section-row { align-items:center; padding:8px 10px; border-radius:6px; background:#f4f7f4; color:#354a5a; font-size:12px; }
+    .item-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; gap:6px; }
+    .item-button { min-height:30px; padding:0 9px; border:1px solid #ccd8d1; border-radius:6px; background:#fff; color:#263b4c; font:600 11px Inter,sans-serif; cursor:pointer; }
+    .item-button.danger { border-color:#e4c3bf; color:#943a31; }
+    dialog { width:min(480px,calc(100% - 32px)); padding:20px; border:1px solid var(--line); border-radius:12px; color:var(--ink); box-shadow:0 24px 70px rgba(15,23,42,.24); }
+    dialog::backdrop { background:rgba(15,23,42,.46); }
+    .dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    .dialog-heading h2 { font-size:18px; }
+    .dialog-form { display:grid; gap:12px; }
+    .dialog-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .dialog-fields .field.full { grid-column:1/-1; }
+    .dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+    .dialog-status { min-height:20px; margin:0; color:var(--red); font-size:12px; }
+    .roster { display:grid; gap:6px; margin-top:12px; }
+    .student-row { display:flex; justify-content:space-between; gap:12px; padding:8px 10px; border-radius:6px; background:#f4f7f4; font-size:12px; }
+    .badge { flex:0 0 auto; font-size:10px; font-weight:800; text-transform:uppercase; }
+    .badge.present { color:var(--green); }
+    .badge.excused { color:#57697a; }
+    .badge.absent,.badge.missed_class { color:var(--red); }
+    .badge.unverified { color:var(--amber); }
+    .status { min-height:20px; margin:12px 0 0; color:var(--green); font-size:12px; }
+    .status.error { color:var(--red); }
+    .note { margin:12px 0 0; color:#687987; font-size:11px; line-height:1.6; }
+    .empty { padding:18px; border:1px dashed #bdcbc0; border-radius:8px; color:var(--muted); font-size:12px; text-align:center; }
+    @media(max-width:720px) { .grid { grid-template-columns:1fr; } .panel.wide { grid-column:auto; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } }
+    @media(max-width:440px) { .form,.dialog-fields { grid-template-columns:1fr; } .field.full,.form .button,.dialog-fields .field.full { grid-column:auto; } .student-row,.item-heading,.section-row { flex-direction:column; gap:6px; } .item-actions { width:100%; } .item-actions .item-button { flex:1; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div><p class="eyebrow" id="institution-name">School operations</p><h1>Classes &amp; attendance</h1></div>
+      <div class="top-actions"><a class="button" href="/institution-dashboard.html">Dashboard</a><a class="button" href="/institution-students.html">Students</a></div>
+    </header>
+
+    <div class="grid">
+      <section class="panel" id="classes-panel">
+        <h2>Classes and sections</h2>
+        <p class="copy">Create classes and sections, then assign students from the Students page.</p>
+        <form class="form" id="class-form">
+          <div class="field"><label for="class-name">New class name</label><input id="class-name" maxlength="80" required placeholder="Grade 8"></div>
+          <button class="button primary" type="submit">Add class</button>
+        </form>
+        <form class="form" id="section-form" style="margin-top:12px;">
+          <div class="field"><label for="section-class">Class</label><select id="section-class" required></select></div>
+          <div class="field"><label for="section-name">New section</label><input id="section-name" maxlength="80" required placeholder="A"></div>
+          <button class="button" type="submit">Add section</button>
+        </form>
+        <div class="class-list" id="class-list"><p class="empty">Loading classes...</p></div>
+        <p class="status" id="class-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="zones-panel">
+        <h2>Classrooms &amp; school zones</h2>
+        <p class="copy">Add classroom locations here by choosing Classroom. Link each classroom zone to its timetable period for location-based attendance.</p>
+        <form class="form" id="zone-form">
+          <div class="field"><label for="zone-name">Classroom / zone name</label><input id="zone-name" maxlength="100" required placeholder="Room 101 or Main gate"></div>
+          <div class="field"><label for="zone-type">Zone type</label><select id="zone-type"><option value="gate">Gate</option><option value="classroom">Classroom</option><option value="ground">Ground</option><option value="library">Library</option><option value="bus">Bus</option><option value="other">Other</option></select></div>
+          <button class="button primary" type="submit">Add zone</button>
+        </form>
+        <div class="class-list" id="zone-list"><p class="empty">Loading zones...</p></div>
+        <p class="status" id="zone-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" id="timetable-panel">
+        <h2>Timetable</h2>
+        <p class="copy">Add recurring periods. Attendance is based on zone-reader events; missing device data is shown as unverified, not guessed.</p>
+        <form class="form" id="timetable-form">
+          <div class="field"><label for="period-section">Section</label><select id="period-section" required></select></div>
+          <div class="field"><label for="period-subject">Subject</label><input id="period-subject" maxlength="100" required placeholder="Mathematics"></div>
+          <div class="field"><label for="period-teacher">Teacher (optional)</label><input id="period-teacher" maxlength="100"></div>
+          <div class="field" data-feature="locationMonitoring"><label for="period-zone">Classroom zone</label><select id="period-zone"></select></div>
+          <div class="field"><label for="period-day">Day</label><select id="period-day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></div>
+          <div class="field"><label for="period-start">Starts</label><input id="period-start" type="time" required></div>
+          <div class="field"><label for="period-end">Ends</label><input id="period-end" type="time" required></div>
+          <button class="button primary" type="submit">Add timetable period</button>
+        </form>
+        <div class="class-list" id="timetable-list"><p class="empty">Loading timetable...</p></div>
+        <p class="status" id="timetable-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel wide" id="attendance-panel">
+        <h2>Class attendance</h2>
+        <p class="copy">Students are marked present only when a configured classroom zone reports them there. Gate-only presence is shown as missed class; absent or incomplete device evidence remains unverified.</p>
+        <form class="form" id="attendance-form">
+          <div class="field"><label for="attendance-date">School date</label><input id="attendance-date" type="date" required></div>
+          <button class="button primary" type="submit">Load attendance</button>
+        </form>
+        <div class="attendance-list" id="attendance-list"><p class="empty">Choose a date to view attendance.</p></div>
+        <p class="note">Device events are not configured by creating zones alone. Connect a BLE gateway and send authenticated zone events before relying on these results.</p>
+        <p class="status" id="attendance-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <dialog id="setup-editor" aria-labelledby="setup-editor-title">
+      <form class="dialog-form" id="setup-edit-form">
+        <div class="dialog-heading"><h2 id="setup-editor-title">Edit setup item</h2></div>
+        <div class="dialog-fields" id="setup-edit-fields"></div>
+        <p class="dialog-status" id="setup-edit-status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="button" id="setup-edit-cancel" type="button">Cancel</button>
+          <button class="button primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <script>
+    const classList = document.querySelector("#class-list");
+    const zoneList = document.querySelector("#zone-list");
+    const timetableList = document.querySelector("#timetable-list");
+    const attendanceList = document.querySelector("#attendance-list");
+    let classes = [];
+    let zones = [];
+    let timetablePeriods = [];
+    let editingSetup = null;
+    let schoolTimeZone = "Asia/Kolkata";
+    let institutionFeatures = {};
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          throw new Error("The request couldn't be completed. Please try again.");
+        }
+      }
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function setStatus(id, message, isError = false) {
+      const element = document.querySelector(`#${id}`);
+      element.textContent = message;
+      element.classList.toggle("error", isError);
+    }
+
+    function renderClasses() {
+      const sections = classes.flatMap((schoolClass) => schoolClass.sections.map((section) => ({
+        ...section,
+        classId: schoolClass.id,
+        className: schoolClass.name
+      })));
+      const classOptions = classes.map((schoolClass) => `<option value="${escapeHTML(schoolClass.id)}">${escapeHTML(schoolClass.name)}</option>`).join("");
+      document.querySelector("#section-class").innerHTML = classOptions || '<option value="">Create a class first</option>';
+      document.querySelector("#section-class").disabled = classes.length === 0;
+      document.querySelector("#period-section").innerHTML = sections.map((section) => `<option value="${escapeHTML(section.id)}">${escapeHTML(section.className)} · ${escapeHTML(section.name)}</option>`).join("") || '<option value="">Create a section first</option>';
+      document.querySelector("#period-section").disabled = sections.length === 0;
+      classList.innerHTML = classes.length ? classes.map((schoolClass) => `
+        <article class="class-item">
+          <div class="item-heading">
+            <p class="class-name">${escapeHTML(schoolClass.name)}</p>
+            <div class="item-actions">
+              <button class="item-button" type="button" data-setup-action="edit" data-kind="class" data-id="${escapeHTML(schoolClass.id)}" aria-label="Edit class ${escapeHTML(schoolClass.name)}">Edit</button>
+              <button class="item-button danger" type="button" data-setup-action="delete" data-kind="class" data-id="${escapeHTML(schoolClass.id)}" aria-label="Delete class ${escapeHTML(schoolClass.name)}">Delete</button>
+            </div>
+          </div>
+          ${schoolClass.sections.length
+            ? `<div class="section-list">${schoolClass.sections.map((section) => `
+              <div class="section-row">
+                <span>Section ${escapeHTML(section.name)} · ${escapeHTML(section.studentCount)} students</span>
+                <div class="item-actions">
+                  <button class="item-button" type="button" data-setup-action="edit" data-kind="section" data-id="${escapeHTML(section.id)}" data-parent-id="${escapeHTML(schoolClass.id)}" aria-label="Edit ${escapeHTML(schoolClass.name)} section ${escapeHTML(section.name)}">Edit</button>
+                  <button class="item-button danger" type="button" data-setup-action="delete" data-kind="section" data-id="${escapeHTML(section.id)}" data-parent-id="${escapeHTML(schoolClass.id)}" aria-label="Delete ${escapeHTML(schoolClass.name)} section ${escapeHTML(section.name)}">Delete</button>
+                </div>
+              </div>`).join("")}</div>`
+            : '<p class="section-line">No sections yet</p>'}
+        </article>`).join("") : '<p class="empty">No classes added yet.</p>';
+    }
+
+    function zoneTypeLabel(type) {
+      return ({ gate: "Gate", classroom: "Classroom", ground: "Ground", library: "Library", bus: "Bus", other: "Other" })[type] || "Other";
+    }
+
+    function renderZones() {
+      document.querySelector("#period-zone").innerHTML = `<option value="">Not configured</option>${zones.map((zone) => `<option value="${escapeHTML(zone.id)}">${escapeHTML(zone.name)} · ${zoneTypeLabel(zone.type)}</option>`).join("")}`;
+      zoneList.innerHTML = zones.length ? zones.map((zone) => `
+        <article class="class-item">
+          <div class="item-heading">
+            <div><p class="class-name">${escapeHTML(zone.name)}</p><p class="section-line">${zoneTypeLabel(zone.type)}</p></div>
+            <div class="item-actions">
+              <button class="item-button" type="button" data-setup-action="edit" data-kind="zone" data-id="${escapeHTML(zone.id)}" aria-label="Edit ${zoneTypeLabel(zone.type)} zone ${escapeHTML(zone.name)}">Edit</button>
+              <button class="item-button danger" type="button" data-setup-action="delete" data-kind="zone" data-id="${escapeHTML(zone.id)}" aria-label="Delete ${zoneTypeLabel(zone.type)} zone ${escapeHTML(zone.name)}">Delete</button>
+            </div>
+          </div>
+        </article>`).join("") : '<p class="empty">No zones added yet.</p>';
+    }
+
+    async function loadMetadata() {
+      if (institutionFeatures.schoolOperations) {
+        const [classResult, timetableResult] = await Promise.all([
+          requestJson("/api/institution/classes"),
+          requestJson("/api/institution/timetable")
+        ]);
+        schoolTimeZone = classResult.timeZone || "Asia/Kolkata";
+        classes = classResult.classes;
+        timetablePeriods = timetableResult.periods;
+        renderClasses();
+        renderTimetable();
+      }
+      if (institutionFeatures.locationMonitoring) {
+        const zoneResult = await requestJson("/api/institution/zones");
+        zones = zoneResult.zones;
+      } else {
+        zones = [];
+      }
+      renderZones();
+    }
+
+    const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    function renderTimetable() {
+      timetableList.innerHTML = timetablePeriods.length ? timetablePeriods.map((period) => `
+        <article class="class-item">
+          <div class="item-heading">
+            <div><p class="class-name">${escapeHTML(period.className)} · ${escapeHTML(period.sectionName)} — ${escapeHTML(period.subject)}</p>
+              <p class="section-line">${weekdays[period.dayOfWeek]} · ${escapeHTML(period.startsAt)}–${escapeHTML(period.endsAt)}${period.teacherName ? ` · ${escapeHTML(period.teacherName)}` : ""}${period.zoneName ? ` · ${escapeHTML(period.zoneName)}` : ""}</p>
+            </div>
+            <div class="item-actions">
+              <button class="item-button" type="button" data-setup-action="edit" data-kind="period" data-id="${escapeHTML(period.id)}" aria-label="Edit ${escapeHTML(period.subject)} timetable period">Edit</button>
+              <button class="item-button danger" type="button" data-setup-action="delete" data-kind="period" data-id="${escapeHTML(period.id)}" aria-label="Delete ${escapeHTML(period.subject)} timetable period">Delete</button>
+            </div>
+          </div>
+        </article>`).join("") : '<p class="empty">No timetable periods added yet.</p>';
+    }
+
+    function openSetupEditor(kind, id, parentId) {
+      const schoolClass = classes.find((item) => item.id === id);
+      const sectionClass = classes.find((item) => item.id === parentId);
+      const item = kind === "class"
+        ? schoolClass
+        : kind === "section"
+          ? sectionClass?.sections.find((section) => section.id === id)
+          : kind === "zone"
+            ? zones.find((zone) => zone.id === id)
+            : timetablePeriods.find((period) => period.id === id);
+      if (!item) throw new Error("That setup item is no longer available. Refresh and try again.");
+      editingSetup = { kind, id, parentId };
+
+      const textField = (label, name, value, maxLength = 100, required = true) => `
+        <div class="field full"><label for="edit-${name}">${label}</label>
+          <input id="edit-${name}" name="${name}" value="${escapeHTML(value)}" maxlength="${maxLength}" ${required ? "required" : ""}>
+        </div>`;
+      const selectField = (label, name, options, required = true) => `
+        <div class="field"><label for="edit-${name}">${label}</label>
+          <select id="edit-${name}" name="${name}" ${required ? "required" : ""}>${options}</select>
+        </div>`;
+
+      let fields = "";
+      let title = "Edit setup item";
+      if (kind === "class") {
+        title = "Edit class";
+        fields = textField("Class name", "name", item.name, 80);
+      } else if (kind === "section") {
+        title = `Edit section · ${sectionClass.name}`;
+        fields = textField("Section name", "name", item.name, 80);
+      } else if (kind === "zone") {
+        title = `Edit ${zoneTypeLabel(item.type).toLowerCase()} zone`;
+        const zoneTypes = ["gate", "classroom", "ground", "library", "bus", "other"]
+          .map((type) => `<option value="${type}" ${item.type === type ? "selected" : ""}>${zoneTypeLabel(type)}</option>`).join("");
+        fields = `${textField("Zone name", "name", item.name)}${selectField("Zone type", "type", zoneTypes)}`;
+      } else {
+        title = "Edit timetable period";
+        const sectionOptions = classes.flatMap((entry) => entry.sections.map((section) => ({
+          id: section.id,
+          label: `${entry.name} · ${section.name}`
+        }))).map((section) => `<option value="${escapeHTML(section.id)}" ${item.sectionId === section.id ? "selected" : ""}>${escapeHTML(section.label)}</option>`).join("");
+        const zoneOptions = `<option value="">Not configured</option>${zones.map((zone) => `<option value="${escapeHTML(zone.id)}" ${item.zoneId === zone.id ? "selected" : ""}>${escapeHTML(zone.name)} · ${zoneTypeLabel(zone.type)}</option>`).join("")}`;
+        const dayOptions = weekdays.map((day, index) => `<option value="${index}" ${item.dayOfWeek === index ? "selected" : ""}>${day}</option>`).join("");
+        const zoneField = institutionFeatures.locationMonitoring ? selectField("Classroom zone", "zoneId", zoneOptions, false) : "";
+        fields = `
+          ${selectField("Section", "sectionId", sectionOptions)}
+          ${textField("Subject", "subject", item.subject)}
+          ${textField("Teacher (optional)", "teacherName", item.teacherName || "", 100, false)}
+          ${zoneField}
+          ${selectField("Day", "dayOfWeek", dayOptions)}
+          <div class="field"><label for="edit-startsAt">Starts</label><input id="edit-startsAt" name="startsAt" type="time" value="${escapeHTML(item.startsAt)}" required></div>
+          <div class="field"><label for="edit-endsAt">Ends</label><input id="edit-endsAt" name="endsAt" type="time" value="${escapeHTML(item.endsAt)}" required></div>`;
+      }
+
+      document.querySelector("#setup-editor-title").textContent = title;
+      document.querySelector("#setup-edit-fields").innerHTML = fields;
+      document.querySelector("#setup-edit-status").textContent = "";
+      document.querySelector("#setup-editor").showModal();
+      document.querySelector("#setup-edit-fields input, #setup-edit-fields select")?.focus();
+    }
+
+    function setupStatusId(kind) {
+      if (kind === "zone") return "zone-status";
+      if (kind === "period") return "timetable-status";
+      return "class-status";
+    }
+
+    async function deleteSetupItem(kind, id, parentId) {
+      const config = {
+        class: {
+          path: `/api/institution/classes/${encodeURIComponent(id)}`,
+          confirmation: "Delete this class? Its empty sections and timetable periods will also be deleted. Classes with student or enrollment history are protected.",
+          success: "Class deleted."
+        },
+        section: {
+          path: `/api/institution/classes/${encodeURIComponent(parentId)}/sections/${encodeURIComponent(id)}`,
+          confirmation: "Delete this section? Its timetable periods will also be deleted. Sections with student or enrollment history are protected.",
+          success: "Section deleted."
+        },
+        zone: {
+          path: `/api/institution/zones/${encodeURIComponent(id)}`,
+          confirmation: "Delete this zone? Zones with attendance history or timetable links are protected.",
+          success: "Zone deleted."
+        },
+        period: {
+          path: `/api/institution/timetable/${encodeURIComponent(id)}`,
+          confirmation: "Delete this timetable period? Attendance views for this schedule will no longer be generated.",
+          success: "Timetable period deleted."
+        }
+      }[kind];
+      if (!config || !window.confirm(config.confirmation)) return;
+      try {
+        await requestJson(config.path, { method: "DELETE" });
+        await loadMetadata();
+        setStatus(setupStatusId(kind), config.success);
+      } catch (error) {
+        setStatus(setupStatusId(kind), error.message, true);
+      }
+    }
+
+    for (const list of [classList, zoneList, timetableList]) {
+      list.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-setup-action]");
+        if (!button) return;
+        const { setupAction, kind, id, parentId } = button.dataset;
+        if (setupAction === "delete") {
+          void deleteSetupItem(kind, id, parentId);
+          return;
+        }
+        try {
+          openSetupEditor(kind, id, parentId);
+        } catch (error) {
+          setStatus(setupStatusId(kind), error.message, true);
+        }
+      });
+    }
+
+    document.querySelector("#setup-edit-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!editingSetup) return;
+      const values = Object.fromEntries(new FormData(event.currentTarget).entries());
+      const { kind, id, parentId } = editingSetup;
+      const paths = {
+        class: `/api/institution/classes/${encodeURIComponent(id)}`,
+        section: `/api/institution/classes/${encodeURIComponent(parentId)}/sections/${encodeURIComponent(id)}`,
+        zone: `/api/institution/zones/${encodeURIComponent(id)}`,
+        period: `/api/institution/timetable/${encodeURIComponent(id)}`
+      };
+      const body = kind === "period"
+        ? {
+          sectionId: values.sectionId,
+          subject: values.subject,
+          teacherName: values.teacherName,
+          zoneId: institutionFeatures.locationMonitoring
+            ? values.zoneId
+            : timetablePeriods.find((period) => period.id === id)?.zoneId || null,
+          dayOfWeek: Number(values.dayOfWeek),
+          startsAt: values.startsAt,
+          endsAt: values.endsAt
+        }
+        : kind === "zone" ? { name: values.name, type: values.type } : { name: values.name };
+      const saveButton = event.currentTarget.querySelector('button[type="submit"]');
+      saveButton.disabled = true;
+      try {
+        await requestJson(paths[kind], { method: "PATCH", body: JSON.stringify(body) });
+        document.querySelector("#setup-editor").close();
+        editingSetup = null;
+        await loadMetadata();
+        setStatus(setupStatusId(kind), `${kind === "period" ? "Timetable period" : kind === "zone" ? "Zone" : kind === "section" ? "Section" : "Class"} updated.`);
+      } catch (error) {
+        const status = document.querySelector("#setup-edit-status");
+        status.textContent = error.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    document.querySelector("#setup-edit-cancel").addEventListener("click", () => {
+      document.querySelector("#setup-editor").close();
+      editingSetup = null;
+    });
+
+    function renderAttendance(sessions) {
+      if (!sessions.length) {
+        attendanceList.innerHTML = '<p class="empty">No timetable periods are configured for this date.</p>';
+        return;
+      }
+      attendanceList.innerHTML = sessions.map((period) => {
+        const counts = period.counts;
+        const roster = period.students.length
+          ? period.students.map((student) => `<div class="student-row"><span>${escapeHTML(student.name)} · ${escapeHTML(student.studentId)}${student.lastZone ? ` · ${escapeHTML(student.lastZone)}` : ""}</span><span class="badge ${escapeHTML(student.status)}">${escapeHTML(student.status.replace("_", " "))}</span></div>`).join("")
+          : '<p class="empty">No students assigned to this section.</p>';
+        return `<article class="period"><p class="period-title">${escapeHTML(period.className)} · ${escapeHTML(period.sectionName)} — ${escapeHTML(period.subject)}</p><p class="period-meta">${escapeHTML(period.startsAt)}–${escapeHTML(period.endsAt)} · Present ${counts.present} · Missed class ${counts.missedClass} · Absent ${counts.absent} · Excused ${counts.excused} · Unverified ${counts.unverified}</p><div class="roster">${roster}</div></article>`;
+      }).join("");
+    }
+
+    document.querySelector("#class-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        await requestJson("/api/institution/classes", { method: "POST", body: JSON.stringify({ name: document.querySelector("#class-name").value }) });
+        form.reset();
+        await loadMetadata();
+        setStatus("class-status", "Class added.");
+      } catch (error) {
+        setStatus("class-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#section-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const classId = document.querySelector("#section-class").value;
+        await requestJson(`/api/institution/classes/${encodeURIComponent(classId)}/sections`, {
+          method: "POST",
+          body: JSON.stringify({ name: document.querySelector("#section-name").value })
+        });
+        form.reset();
+        await loadMetadata();
+        setStatus("class-status", "Section added.");
+      } catch (error) {
+        setStatus("class-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#zone-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        await requestJson("/api/institution/zones", {
+          method: "POST",
+          body: JSON.stringify({ name: document.querySelector("#zone-name").value, type: document.querySelector("#zone-type").value })
+        });
+        form.reset();
+        await loadMetadata();
+        setStatus("zone-status", "Zone added.");
+      } catch (error) {
+        setStatus("zone-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#timetable-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        await requestJson("/api/institution/timetable", {
+          method: "POST",
+          body: JSON.stringify({
+            sectionId: document.querySelector("#period-section").value,
+            subject: document.querySelector("#period-subject").value,
+            teacherName: document.querySelector("#period-teacher").value,
+            zoneId: document.querySelector("#period-zone").value || null,
+            dayOfWeek: Number(document.querySelector("#period-day").value),
+            startsAt: document.querySelector("#period-start").value,
+            endsAt: document.querySelector("#period-end").value
+          })
+        });
+        form.reset();
+        await loadMetadata();
+        setStatus("timetable-status", "Timetable period added.");
+      } catch (error) {
+        setStatus("timetable-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#attendance-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = event.currentTarget.querySelector("button");
+      button.disabled = true;
+      try {
+        const date = document.querySelector("#attendance-date").value;
+        const result = await requestJson(`/api/institution/class-attendance?date=${encodeURIComponent(date)}`);
+        renderAttendance(result.attendance);
+        setStatus("attendance-status", `Attendance loaded for ${result.date}.`);
+      } catch (error) {
+        attendanceList.innerHTML = "";
+        setStatus("attendance-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function initialize() {
+      let session;
+      try {
+        session = await requestJson("/api/auth/me");
+      } catch {
+        window.location.replace("/institution-login.html");
+        return;
+      }
+      if (session.role !== "institution") {
+        window.location.replace("/institution-login.html");
+        return;
+      }
+      document.querySelector("#institution-name").textContent = session.institutionName || "School operations";
+      institutionFeatures = session.features || {};
+      document.querySelector("#classes-panel").hidden = !institutionFeatures.schoolOperations;
+      document.querySelector("#timetable-panel").hidden = !institutionFeatures.schoolOperations;
+      document.querySelector("#zones-panel").hidden = !institutionFeatures.locationMonitoring;
+      document.querySelector("#attendance-panel").hidden = !(institutionFeatures.schoolOperations && institutionFeatures.locationMonitoring);
+      for (const element of document.querySelectorAll("[data-feature]")) {
+        element.hidden = !institutionFeatures[element.dataset.feature];
+      }
+      try {
+        await loadMetadata();
+      } catch (error) {
+        for (const id of ["class-status", "zone-status", "timetable-status"]) setStatus(id, error.message, true);
+      }
+      const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
+        timeZone: schoolTimeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date()).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+      const date = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+      document.querySelector("#attendance-date").value = date;
+    }
+
+    initialize();
+  </script>
+</body>
+</html>

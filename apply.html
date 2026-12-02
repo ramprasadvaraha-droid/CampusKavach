@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Submit an application to an institution using CampusKavach.">
+  <title>Admission application | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  <script src="/assets/admission-application.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --green:#0d5a48; --paper:#f4f7f3; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none!important; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.38),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button,input,select,textarea { font:inherit; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .page { width:min(780px,100%); margin:0 auto; padding:24px 18px 40px; }
+    .brand { display:flex; align-items:center; gap:10px; margin:0 0 22px; color:#0d5a48; font-size:12px; font-weight:800; letter-spacing:.04em; }
+    .brand-mark { width:28px; height:28px; display:grid; place-items:center; border-radius:8px; background:#0d5a48; color:#fff; font-size:14px; }
+    .card { padding:clamp(20px,5vw,36px); border:1px solid #dbe5dd; border-radius:15px; background:rgba(255,255,255,.94); box-shadow:0 10px 32px rgba(24,57,39,.06); animation:enter .5s both; }
+    .eyebrow { margin:0 0 8px; color:#5b7183; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(28px,6vw,42px); line-height:1.12; letter-spacing:-1.3px; }
+    .school-name { margin:10px 0 0; color:#0d5a48; font-size:16px; font-weight:700; }
+    .intro { margin:14px 0 24px; color:#526778; font-size:13px; line-height:1.65; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+    .field { display:flex; flex-direction:column; gap:7px; min-width:0; }
+    .field.wide { grid-column:1/-1; }
+    .field label { color:#172435; font-size:12px; font-weight:700; }
+    .field input,.field select,.field textarea { width:100%; min-height:46px; padding:10px 12px; border:1px solid rgba(82,106,127,.38); border-radius:8px; background:#fff; color:#101827; font-size:14px; }
+    .field textarea { min-height:86px; resize:vertical; }
+    .notice { margin:18px 0 0; padding:12px 14px; border-radius:8px; background:#f3f7f3; color:#526778; font-size:11px; line-height:1.6; }
+    .submit-row { display:flex; align-items:center; gap:12px; margin-top:18px; }
+    .button { min-height:46px; padding:0 18px; border:1px solid #0d5a48; border-radius:9px; background:#0d5a48; color:#fff; font-size:13px; font-weight:700; cursor:pointer; }
+    .message { min-height:19px; margin:12px 0 0; color:#0f766e; font-size:12px; line-height:1.5; }
+    .message.error { color:#a84138; }
+    .confirmation { margin-top:20px; padding:17px; border:1px solid #abd7c3; border-radius:10px; background:#edfaf3; }
+    .confirmation h2 { margin:0 0 7px; color:#0d5a48; font-size:18px; }
+    .confirmation p { margin:0; color:#405466; font-size:13px; line-height:1.6; }
+    .reference { display:inline-block; margin-top:10px; padding:8px 11px; border-radius:7px; background:#fff; color:#0d5a48; font-size:15px; font-weight:800; letter-spacing:.04em; }
+    .unavailable { margin-top:22px; padding:16px; border:1px solid #e6c6c3; border-radius:9px; background:#fff5f4; color:#8a3d37; font-size:13px; line-height:1.6; }
+    .foot { margin:17px 3px 0; color:#829087; font-size:10px; }
+    @keyframes enter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @media (max-width:560px) { .page { padding:15px 12px 28px; } .form-grid { grid-template-columns:1fr; } .field.wide { grid-column:auto; } .submit-row { align-items:stretch; flex-direction:column; } .button { width:100%; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <p class="brand"><span class="brand-mark" aria-hidden="true">C</span> CampusKavach</p>
+    <section class="card">
+      <p class="eyebrow">Admission application</p>
+      <h1>Apply for admission</h1>
+      <p class="school-name" id="institution-name">Loading institution...</p>
+      <p class="intro">Share the applicant and guardian details below. The institution will review your application and contact you directly about the next step.</p>
+      <form id="admission-application-form">
+        <div class="form-grid">
+          <div class="field"><label for="student-name">Student full name</label><input id="student-name" name="studentName" required maxlength="120" autocomplete="name"></div>
+          <div class="field"><label for="date-of-birth">Date of birth (optional)</label><input id="date-of-birth" name="dateOfBirth" type="date"></div>
+          <div class="field"><label for="requested-class">Applying for class or grade</label><input id="requested-class" name="requestedClass" required maxlength="80" placeholder="For example, Grade 6"></div>
+          <div class="field"><label for="academic-year">Academic year</label><input id="academic-year" name="academicYear" required pattern="20[0-9]{2}-[0-9]{2}" maxlength="7"></div>
+          <div class="field"><label for="guardian-name">Parent or guardian name</label><input id="guardian-name" name="guardianName" required maxlength="120" autocomplete="name"></div>
+          <div class="field"><label for="guardian-mobile">Parent or guardian mobile</label><input id="guardian-mobile" name="guardianMobile" required maxlength="32" autocomplete="tel"></div>
+          <div class="field"><label for="guardian-email">Email (optional)</label><input id="guardian-email" name="guardianEmail" type="email" maxlength="254" autocomplete="email"></div>
+          <div class="field"><label for="previous-school">Previous school (optional)</label><input id="previous-school" name="previousSchool" maxlength="150"></div>
+          <div class="field wide"><label for="application-note">Anything else the institution should know? (optional)</label><textarea id="application-note" name="applicationNote" maxlength="1000"></textarea></div>
+        </div>
+        <p class="notice">Submitting this form is not an admission offer or confirmation. Do not include sensitive documents or payment information; the institution will tell you if any further documents are needed.</p>
+        <div class="submit-row"><button class="button" type="submit">Submit application</button></div>
+        <p class="message" id="application-message" role="status" aria-live="polite"></p>
+      </form>
+      <section class="confirmation" id="application-confirmation" hidden aria-live="polite">
+        <h2>Application received</h2>
+        <p>Keep this reference number for follow-up. The institution will review the application and contact you about the next step.</p>
+        <span class="reference" id="application-reference"></span>
+      </section>
+      <p class="unavailable" id="application-unavailable" role="alert" hidden>This application link is unavailable. Please contact the institution for a current link.</p>
+    </section>
+    <footer class="foot">CampusKavach · Admission information is shared with the institution that issued this link.</footer>
+  </main>
+</body>
+</html>

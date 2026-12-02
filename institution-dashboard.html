@@ -6,12 +6,15 @@
   <meta name="theme-color" content="#f4f7f3">
   <meta name="description" content="CampusKavach institution workspace for rooms, students, and payments.">
   <title>Institution Dashboard | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root { color-scheme:light; --ink:#101827; --muted:#64748b; --green:#174f3d; --ice:#38bdf8; --paper:#f4f7f3; --line:#dbe5dd; }
     * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     html { min-height:100%; }
     body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.34),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
     button:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
@@ -32,6 +35,23 @@
     .module-label { margin:0 0 17px; color:#65786e; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
     .module h2 { margin:0; color:#101827; font-size:20px; font-weight:700; letter-spacing:-.5px; }
     .module p:last-child { margin:10px 0 0; color:#64748b; font-size:13px; line-height:1.6; }
+    .setup-panel { margin-top:26px; padding:24px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); }
+    .setup-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+    .setup-title { margin:0; color:#101827; font-size:22px; font-weight:750; letter-spacing:-.6px; }
+    .setup-copy { max-width:760px; margin:8px 0 16px; color:#64748b; font-size:12px; line-height:1.6; }
+    .setup-progress-label { color:#446455; font-size:11px; font-weight:750; white-space:nowrap; }
+    .setup-progress-track { height:8px; overflow:hidden; border-radius:999px; background:#e8eee9; }
+    .setup-progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#0d7259,#38bdf8); transition:width .25s ease; }
+    .setup-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; margin:16px 0 0; padding:0; list-style:none; }
+    .setup-step { min-height:104px; padding:13px; border:1px solid #e1e9e3; border-radius:9px; background:#fbfdfb; }
+    .setup-step.complete { border-color:#b9e2cd; background:#f3fbf6; }
+    .setup-step-title { display:flex; align-items:center; gap:8px; margin:0; color:#193b2d; font-size:12px; font-weight:750; }
+    .setup-step-state { display:inline-flex; min-width:62px; justify-content:center; padding:4px 7px; border-radius:999px; background:#fff3dc; color:#84531a; font-size:9px; font-weight:750; text-transform:uppercase; }
+    .setup-step.complete .setup-step-state { background:#dcf4e7; color:#0d7259; }
+    .setup-step-copy { margin:7px 0 0; color:#64748b; font-size:10px; line-height:1.5; }
+    .setup-step-link { display:inline-block; margin-top:7px; color:#087eae; font-size:10px; font-weight:750; text-decoration:none; }
+    .setup-step-link:hover { text-decoration:underline; }
+    .setup-error { margin:12px 0 0; color:#a84138; font-size:11px; }
     .workspace-hero {
       margin-top:18px;
       padding:12px 0 0;
@@ -352,6 +372,7 @@
     .mini-button { min-height:30px; padding:0 10px; border:1px solid #dfeaf3; border-radius:8px; background:#fff; color:#0f172a; font:600 10px Inter,sans-serif; cursor:pointer; }
     .mini-button.danger { color:#9f1239; border-color:#fbcfe8; background:#fff1f2; }
     .layout-panel { margin-top:28px; padding:24px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); opacity:0; animation:enter .8s .46s cubic-bezier(.2,.75,.25,1) forwards; }
+    .layout-panel[hidden] { display:none; }
     .layout-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
     .layout-title { margin:0; color:#0f172a; font-size:20px; font-weight:700; letter-spacing:-.5px; }
     .layout-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -382,18 +403,11 @@
     .add-room { margin-top:12px; }
     .layout-status { min-height:18px; margin-top:12px; color:#0f766e; font-size:10px; }
     .layout-status.error { color:#a84138; }
-    .welcome-note { position:relative; overflow:hidden; min-height:230px; display:flex; align-items:center; margin-top:28px; padding:clamp(24px,4vw,48px); border:1px solid rgba(212,226,216,.95); border-radius:12px; background:linear-gradient(115deg,rgba(255,255,255,.9),rgba(240,248,242,.88)); box-shadow:0 16px 45px rgba(24,57,39,.035); opacity:0; animation:enter .8s .48s cubic-bezier(.2,.75,.25,1) forwards; }
-    .welcome-note::after { position:absolute; top:-110px; right:-40px; width:320px; height:320px; content:""; border:1px solid rgba(23,79,61,.08); border-radius:50%; box-shadow:0 0 0 34px rgba(23,79,61,.025),0 0 0 68px rgba(23,79,61,.018); pointer-events:none; }
-    .note-content { position:relative; z-index:1; max-width:760px; }
-    .note-kicker { margin:0 0 13px; color:#26714e; font-size:10px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
-    .note-quote { margin:0; color:#183629; font-size:clamp(23px,3vw,37px); font-weight:650; line-height:1.24; letter-spacing:-1.2px; }
     .note-copy { max-width:620px; margin:14px 0 0; color:#607168; font-size:13px; line-height:1.75; }
-    .welcome-mark { width:36px; height:2px; margin-top:22px; border-radius:2px; background:var(--ice); animation:mark-in .75s .9s both; transform-origin:left; }
     .page-foot { display:flex; justify-content:space-between; gap:15px; margin:17px 2px 0; color:#829087; font-size:9px; }
     .page-foot span:last-child { letter-spacing:.09em; text-transform:uppercase; }
     .loading { color:#64748b; font-size:11px; }
     @keyframes enter { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes mark-in { from { transform:scaleX(0); } to { transform:scaleX(1); } }
     @media (max-width:760px) {
       .page { padding:16px 16px 30px; }
       .topbar { min-height:98px; padding:18px; }
@@ -402,19 +416,19 @@
       .module-label { margin-bottom:11px; }
       .module h2 { font-size:18px; }
       .module p:last-child { margin-top:7px; font-size:12px; }
-      .welcome-note { min-height:210px; margin-top:17px; }
-      .welcome-note::after { right:-180px; }
+      .setup-panel { margin-top:17px; padding:17px; }
+      .setup-header { flex-direction:column; gap:6px; }
+      .setup-steps { grid-template-columns:1fr; }
       .page-foot { flex-direction:column; }
     }
     @media (max-width:380px) {
       .page { padding-inline:12px; }
       .topbar { padding:15px; }
       .signout { min-height:40px; padding-inline:12px; font-size:11px; }
-      .note-quote { font-size:23px; }
     }
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { animation-duration:.01ms!important; animation-delay:0ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
-      .module,.welcome-note,.topbar { opacity:1; transform:none; }
+      .module,.topbar { opacity:1; transform:none; }
     }
   </style>
 </head>
@@ -429,13 +443,33 @@
     </header>
 
     <section class="module-grid" aria-label="Institution workspace">
-      <a class="module" href="/institution-students.html"><p class="module-label">Workspace</p><h2>Students</h2><p>Manage this institution&apos;s student records.</p></a>
-      <a class="module" href="/institution-rooms.html"><p class="module-label">Workspace</p><h2>Rooms</h2><p>View room capacity and allocation.</p></a>
-      <a class="module" href="/institution-payments.html"><p class="module-label">Workspace</p><h2>Payments</h2><p>Review rent due dates, payments, and reminders.</p></a>
-      <a class="module" href="/institution-permissions.html"><p class="module-label">Family requests</p><h2>Permissions</h2><p>Review parent outing requests.</p></a>
+      <a class="module" href="/institution-students.html"><p class="module-label">Student records</p><h2>Students</h2><p>Manage this institution&apos;s student records.</p></a>
+      <a class="module" href="/institution-admissions.html" data-requires-feature="schoolOperations"><p class="module-label">Enrollment</p><h2>Admissions</h2><p>Collect applications, review decisions, and enroll accepted students.</p></a>
+      <a class="module" href="/institution-school.html" data-requires-any-feature="schoolOperations,locationMonitoring"><p class="module-label">Institution tools</p><h2>Campus operations</h2><p>Open the institution's enabled class, timetable, zone, and attendance tools.</p></a>
+      <a class="module" href="/institution-rooms.html" data-requires-feature="hostelManagement"><p class="module-label">Accommodation</p><h2>Rooms</h2><p>View room capacity and allocation.</p></a>
+      <a class="module" href="/institution-payments.html" data-requires-feature="feeManagement"><p class="module-label">Finance</p><h2>Payments</h2><p>Review fee due dates, payments, and reminders.</p></a>
+      <a class="module" href="/institution-permissions.html" data-requires-feature="parentPortal"><p class="module-label">Family requests</p><h2>Permissions</h2><p>Review parent outing requests.</p></a>
     </section>
 
-    <section class="layout-panel" aria-label="Institution layout overview">
+    <section class="setup-panel" id="setup-panel" aria-labelledby="setup-title">
+      <header class="setup-header">
+        <div>
+          <p class="eyebrow">Getting started</p>
+          <h2 class="setup-title" id="setup-title">Institution setup checklist</h2>
+        </div>
+        <span class="setup-progress-label" id="setup-progress-label">Loading setup progress...</span>
+      </header>
+      <p class="setup-copy">Complete the steps for the modules enabled for your institution. Progress is based on your current records.</p>
+      <div class="setup-progress-track" id="setup-progress-track" role="progressbar" aria-label="Institution setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="setup-progress-fill" id="setup-progress-fill"></div>
+      </div>
+      <ol class="setup-steps" id="setup-steps" aria-live="polite">
+        <li class="setup-step"><p class="setup-step-copy">Checking your current setup...</p></li>
+      </ol>
+      <p class="setup-error" id="setup-error" role="alert" hidden></p>
+    </section>
+
+    <section class="layout-panel" id="institution-layout-panel" aria-label="Institution layout overview">
       <div class="layout-head">
         <h2 class="layout-title">Campus layout overview</h2>
         <div class="layout-actions">
@@ -446,7 +480,7 @@
           </select>
         </div>
       </div>
-      <p class="note-copy" style="margin:0 0 14px; color:#64748b;">This dashboard is read-only for oversight. Floor and room updates are managed by the owner workspace.</p>
+      <p class="note-copy" style="margin:0 0 14px; color:#64748b;">Floor and room layouts are managed by the platform owner.</p>
       <div class="layout-summary">
         <span id="layout-summary-text">No floors created yet.</span>
       </div>
@@ -454,16 +488,7 @@
       <p id="layout-status" class="layout-status" aria-live="polite">Layout is currently view-only.</p>
     </section>
 
-    <section class="welcome-note" aria-label="CampusKavach message">
-      <div class="note-content">
-        <p class="note-kicker">A note from CampusKavach</p>
-        <blockquote class="note-quote">“A safer, calmer campus begins with the right information in the right hands.”</blockquote>
-        <p class="note-copy">Your workspace brings the essential parts of hostel life into one place, so your team can stay focused on the students and community in its care.</p>
-        <div class="welcome-mark" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <footer class="page-foot"><span>CampusKavach · Built for calmer campuses</span><span>Authorized institution staff</span></footer>
+    <footer class="page-foot"><span>CampusKavach</span><span>Authorized institution staff</span></footer>
   </main>
   <script>
     const institutionName = document.querySelector("#institution-name");
@@ -472,11 +497,132 @@
     const layoutSummaryText = document.querySelector("#layout-summary-text");
     const institutionType = document.querySelector("#institution-type");
     const layoutStatus = document.querySelector("#layout-status");
+    const setupSteps = document.querySelector("#setup-steps");
+    const setupProgressLabel = document.querySelector("#setup-progress-label");
+    const setupProgressTrack = document.querySelector("#setup-progress-track");
+    const setupProgressFill = document.querySelector("#setup-progress-fill");
+    const setupError = document.querySelector("#setup-error");
     let layoutState = { type: "hostel", floors: [] };
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
 
     function setStatus(message, isError = false) {
       layoutStatus.textContent = message;
       layoutStatus.classList.toggle("error", isError);
+    }
+
+    async function requestJson(path) {
+      const response = await fetch(path, { credentials: "same-origin" });
+      const result = await parseJsonResponse(response);
+      if (!response.ok) throw new Error(result.error || "Unable to load setup progress.");
+      return result;
+    }
+
+    function renderSetupSteps(steps) {
+      const completeCount = steps.filter((step) => step.complete).length;
+      const percentage = Math.round((completeCount / steps.length) * 100);
+      setupProgressLabel.textContent = `${completeCount} of ${steps.length} steps complete`;
+      setupProgressTrack.setAttribute("aria-valuenow", String(percentage));
+      setupProgressFill.style.width = `${percentage}%`;
+      setupSteps.innerHTML = steps.map((step) => `
+        <li class="setup-step ${step.complete ? "complete" : ""}">
+          <p class="setup-step-title"><span class="setup-step-state">${step.complete ? "Done" : "Next"}</span>${escapeHTML(step.title)}</p>
+          <p class="setup-step-copy">${escapeHTML(step.copy)}</p>
+          ${step.href && !step.complete ? `<a class="setup-step-link" href="${escapeHTML(step.href)}">${escapeHTML(step.action)}</a>` : ""}
+        </li>
+      `).join("");
+    }
+
+    async function loadSetupChecklist(features) {
+      setupError.hidden = true;
+      try {
+        const [studentResult, classResult, zoneResult, layoutResult] = await Promise.all([
+          requestJson("/api/institution/students?includeArchived=true"),
+          features.schoolOperations ? requestJson("/api/institution/classes") : Promise.resolve({ classes: [] }),
+          features.locationMonitoring ? requestJson("/api/institution/zones") : Promise.resolve({ zones: [] }),
+          features.hostelManagement ? requestJson("/api/institution/layout") : Promise.resolve({ floors: [] })
+        ]);
+        const students = studentResult.students.filter((student) => !student.archivedAt);
+        const steps = [];
+
+        if (features.schoolOperations) {
+          const hasClassAndSection = classResult.classes.some((schoolClass) => schoolClass.sections.length > 0);
+          steps.push({
+            title: "Create a class and section",
+            copy: hasClassAndSection ? "At least one class has a section ready for enrollment." : "Create a class and at least one section before enrolling students.",
+            complete: hasClassAndSection,
+            href: "/institution-school.html",
+            action: "Set up classes"
+          });
+        }
+
+        steps.push({
+          title: "Add the first student",
+          copy: students.length ? `${students.length} active student record(s) found.` : "Add a student to start building the roster.",
+          complete: students.length > 0,
+          href: "/institution-students.html",
+          action: "Open students"
+        });
+
+        if (features.parentPortal) {
+          const hasGuardian = students.some((student) => student.parentPhone);
+          steps.push({
+            title: "Add a guardian contact",
+            copy: hasGuardian ? "At least one active student has a guardian mobile number." : "Include a guardian mobile number when registering or importing a student.",
+            complete: hasGuardian,
+            href: "/institution-students.html",
+            action: "Update student records"
+          });
+        }
+
+        if (features.feeManagement) {
+          const hasFee = students.some((student) => student.monthlyFeePaise > 0);
+          steps.push({
+            title: "Set the first monthly fee",
+            copy: hasFee ? "At least one active student has a monthly fee configured." : "Set a monthly fee while registering or importing a student.",
+            complete: hasFee,
+            href: "/institution-students.html",
+            action: "Update student records"
+          });
+        }
+
+        if (features.locationMonitoring) {
+          const hasZone = zoneResult.zones.length > 0;
+          steps.push({
+            title: "Create a campus zone",
+            copy: hasZone ? `${zoneResult.zones.length} active campus zone(s) configured.` : "Create a gate, classroom, or other zone before connecting a reader.",
+            complete: hasZone,
+            href: "/institution-school.html",
+            action: "Set up campus zones"
+          });
+        }
+
+        if (features.hostelManagement) {
+          const hasRooms = layoutResult.floors.some((floor) => floor.rooms.length > 0);
+          steps.push({
+            title: "Configure hostel rooms",
+            copy: hasRooms ? "Hostel floors and rooms are configured." : "The platform owner manages hostel floors and rooms; ask them to finish the layout.",
+            complete: hasRooms,
+            href: null,
+            action: ""
+          });
+        }
+
+        renderSetupSteps(steps);
+      } catch (error) {
+        setupSteps.innerHTML = "";
+        setupProgressLabel.textContent = "Setup progress unavailable";
+        setupError.textContent = error.message;
+        setupError.hidden = false;
+      }
     }
 
     function renderLayout() {
@@ -516,10 +662,26 @@
       });
     }
 
+    async function parseJsonResponse(response) {
+      const body = await response.text();
+      if (!body) return {};
+      try {
+        return JSON.parse(body);
+      } catch {
+        const preview = body.replace(/\s+/g, " ").trim();
+        const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+        throw new Error(
+          isHtmlFallback
+            ? "This service is unavailable right now. Please try again."
+            : "The request couldn't be completed. Please try again."
+        );
+      }
+    }
+
     async function loadLayout() {
       try {
         const response = await fetch("/api/institution/layout", { credentials: "same-origin" });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Unable to load layout.");
         institutionType.value = result.type || "hostel";
         layoutState = { type: result.type || "hostel", floors: Array.isArray(result.floors) ? result.floors : [] };
@@ -532,13 +694,25 @@
     async function loadInstitutionWorkspace() {
       try {
         const response = await fetch("/api/auth/me", { credentials: "same-origin" });
-        const session = await response.json();
+        const session = await parseJsonResponse(response);
         if (!response.ok || session.role !== "institution") {
           window.location.replace("/institution-login.html");
           return;
         }
         institutionName.textContent = session.institutionName || "Your Institution";
-        await loadLayout();
+        const features = session.features || {};
+        document.querySelectorAll("[data-requires-feature]").forEach((module) => {
+          module.hidden = !features[module.dataset.requiresFeature];
+        });
+        document.querySelectorAll("[data-requires-any-feature]").forEach((module) => {
+          module.hidden = !module.dataset.requiresAnyFeature.split(",").some((feature) => features[feature]);
+        });
+        const layoutPanel = document.querySelector("#institution-layout-panel");
+        layoutPanel.hidden = !features.hostelManagement;
+        await Promise.all([
+          loadSetupChecklist(features),
+          features.hostelManagement ? loadLayout() : Promise.resolve()
+        ]);
       } catch {
         window.location.replace("/institution-login.html");
       }

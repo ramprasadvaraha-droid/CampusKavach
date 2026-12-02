@@ -1,3 +1,6 @@
+
+
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,7 +8,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7f3">
   <meta name="description" content="Manage CampusKavach institutions and account access.">
-  <title>Employer Dashboard | CampusKavach</title>
+  <title>Platform administration | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -116,6 +121,13 @@
     .field-label { display:block; margin:0 0 7px 1px; color:#bfcee0; font-size:10px; font-weight:650; }
     .field input { width:100%; height:42px; padding:0 11px; border:1px solid rgba(148,163,184,.22); border-radius:8px; background:rgba(10,17,25,.82); color:#edf8ff; font-size:11px; transition:border-color .18s ease,box-shadow .18s ease; }
     .field input:focus { outline:0; border-color:#7dd3fc; box-shadow:0 0 0 2px rgba(125,211,252,.2); }
+    .feature-picker { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:13px; border:1px solid rgba(148,163,184,.18); border-radius:9px; }
+    .feature-picker legend { padding:0 6px; color:#bfcee0; font-size:10px; font-weight:700; }
+    .feature-option { display:flex; align-items:flex-start; gap:9px; padding:9px; border-radius:7px; background:rgba(125,211,252,.04); color:#dceaf5; font-size:10px; line-height:1.45; cursor:pointer; }
+    .feature-option input { width:15px; height:15px; flex:0 0 auto; margin:0; accent-color:#38bdf8; }
+    .feature-option strong { display:block; font-size:10px; }
+    .feature-option small { display:block; margin-top:3px; color:#9bb1c3; font-size:8px; }
+    .institution-features { max-width:260px; color:#a8bad0; font-size:9px; line-height:1.5; }
     .form-error { min-height:0; margin:0; color:#ffb0a3; font-size:10px; line-height:1.5; }
     .form-error:not(:empty) { margin-top:12px; }
     .invite-result { margin-top:18px; padding:15px; border:1px solid rgba(94,234,212,.2); border-radius:9px; background:rgba(9,20,29,.9); }
@@ -186,7 +198,7 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span><span class="brand-name">CampusKavach</span><span class="brand-role">Employer workspace</span></span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span><span class="brand-name">CampusKavach</span><span class="brand-role">Platform administration</span></span></div>
       <div class="top-actions"><span class="owner-email" id="owner-email">Loading account...</span><button class="signout" id="signout" type="button">Sign out</button></div>
     </header>
 
@@ -200,7 +212,7 @@
 
     <section class="workspace" aria-label="Institution management">
       <div class="workspace-head">
-        <div class="tabs" role="tablist" aria-label="Employer dashboard sections">
+        <div class="tabs" role="tablist" aria-label="Platform administration sections">
           <button class="tab" id="overview-tab" type="button" role="tab" aria-controls="overview-panel" aria-selected="true">Institutions</button>
           <button class="tab" id="register-tab" type="button" role="tab" aria-controls="register-panel" aria-selected="false">Register Institution</button>
         </div>
@@ -211,15 +223,15 @@
         <div class="list-toolbar"><h2 class="list-title">Institution accounts</h2><span class="list-count" id="list-count"></span></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Institution</th><th>Type</th><th>Administrator email</th><th>Registered</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead>
-            <tbody id="institution-rows"><tr><td class="loading" colspan="5">Loading institutions...</td></tr></tbody>
+            <thead><tr><th>Institution</th><th>Type</th><th>Features</th><th>Username</th><th>Registered</th><th>Status</th><th><span class="sr-only">Action</span></th></tr></thead>
+            <tbody id="institution-rows"><tr><td class="loading" colspan="7">Loading institutions...</td></tr></tbody>
           </table>
         </div>
       </section>
 
       <section class="panel register-panel" id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
         <h2 class="register-heading">Register an institution</h2>
-        <p class="register-copy">Add the institution and its administrator. The administrator sets their own password using a one-time setup link.</p>
+        <p class="register-copy">Create the institution login and choose the modules this institution can access. Hostel management is optional, including for schools.</p>
         <form id="register-form">
           <div class="field-grid">
             <label class="field"><span class="field-label">Institution name</span><input name="name" required minlength="2" maxlength="120" autocomplete="organization" placeholder="e.g. Northfield Campus"></label>
@@ -230,17 +242,24 @@
                 <option value="school">School</option>
               </select>
             </label>
-            <label class="field" style="grid-column:1 / -1;"><span class="field-label">Administrator email</span><input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="admin@institution.edu"></label>
+            <fieldset class="feature-picker">
+              <legend>Features for this institution</legend>
+              <label class="feature-option"><input type="checkbox" data-feature="hostelManagement" checked><span><strong>Hostel management</strong><small>Rooms, beds, and hostel allocation</small></span></label>
+              <label class="feature-option"><input type="checkbox" data-feature="schoolOperations" checked><span><strong>School operations</strong><small>Admissions, classes, sections, timetable, attendance, and leave</small></span></label>
+              <label class="feature-option"><input type="checkbox" data-feature="feeManagement" checked><span><strong>Fee management</strong><small>Payments, due cycles, and reminders</small></span></label>
+              <label class="feature-option"><input type="checkbox" data-feature="parentPortal" checked><span><strong>Parent portal</strong><small>Parent access and family requests</small></span></label>
+              <label class="feature-option"><input type="checkbox" data-feature="locationMonitoring" checked><span><strong>Location and zone monitoring</strong><small>BLE zones, location sharing, and zone alerts</small></span></label>
+            </fieldset>
+            <label class="field" style="grid-column:1 / -1;"><span class="field-label">Institution username (email)</span><input name="email" type="email" required maxlength="254" autocomplete="username" placeholder="admin@institution.edu"></label>
+            <label class="field" style="grid-column:1 / -1;"><span class="field-label">Initial password</span><input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters, including uppercase, number, and symbol"></label>
           </div>
-          <div class="notice">Email sending is not configured yet. After registration, copy the one-time setup link and share it with the administrator through your approved channel. It expires in 24 hours and can only be used once.</div>
+          <div class="notice">The password is stored as a secure hash, not as readable text. Share the username and password with the institution through a secure channel.</div>
           <p class="form-error" id="register-error" role="alert"></p>
-          <button class="primary-button" id="register-submit" type="submit" style="margin-top:16px">Create institution and setup link</button>
+          <button class="primary-button" id="register-submit" type="submit" style="margin-top:16px">Create institution login</button>
         </form>
         <div class="invite-result" id="invite-result" hidden>
           <h3>Institution registered</h3>
           <p id="invite-description"></p>
-          <div class="invite-row"><input class="invite-link" id="invite-link" readonly aria-label="One-time institution setup link"><button class="copy-button" id="copy-invite" type="button">Copy link</button></div>
-          <p class="copy-status" id="copy-status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -306,7 +325,7 @@
     function renderInstitutions(institutions) {
       listCount.textContent = `${institutions.length} institution${institutions.length === 1 ? "" : "s"}`;
       if (!institutions.length) {
-        rows.innerHTML = '<tr><td class="empty" colspan="6">No institutions registered yet. Register the first institution to begin.</td></tr>';
+        rows.innerHTML = '<tr><td class="empty" colspan="7">No institutions registered yet. Register the first institution to begin.</td></tr>';
         return;
       }
       rows.replaceChildren(...institutions.map((institution, index) => {
@@ -319,6 +338,19 @@
         const type = document.createElement("td");
         type.className = "account-type";
         type.textContent = institution.institution_type || "hostel";
+        const features = document.createElement("td");
+        features.className = "institution-features";
+        features.textContent = Object.entries(institution.features || {})
+          .filter(([, enabled]) => enabled)
+          .map(([feature]) => ({
+            hostelManagement: "Hostel",
+            schoolOperations: "School operations",
+            feeManagement: "Fees",
+            parentPortal: "Parent portal",
+            locationMonitoring: "Location"
+          })[feature])
+          .filter(Boolean)
+          .join(" · ") || "No modules enabled";
         const email = document.createElement("td");
         email.className = "account-email";
         email.textContent = institution.admin_email || "Setup pending";
@@ -345,7 +377,7 @@
         const resend = document.createElement("button");
         resend.className = "text-button secondary";
         resend.type = "button";
-        resend.textContent = "Resend link";
+        resend.textContent = "Send reset link";
         resend.addEventListener("click", () => resendInstitutionLink(institution));
         const remove = document.createElement("button");
         remove.className = "text-button danger";
@@ -355,7 +387,7 @@
         remove.addEventListener("click", () => deleteInstitution(institution, remove));
         actionStack.append(action, layout, resend, remove);
         actionCell.append(actionStack);
-        row.append(name, type, email, created, statusCell, actionCell);
+        row.append(name, type, features, email, created, statusCell, actionCell);
         return row;
       }));
     }
@@ -498,6 +530,22 @@
       });
     }
 
+    async function parseJsonResponse(response) {
+      const body = await response.text();
+      if (!body) return {};
+      try {
+        return JSON.parse(body);
+      } catch {
+        const preview = body.replace(/\s+/g, " ").trim();
+        const isHtmlFallback = /<html|<!doctype|The page could not be found|Not Found|Error/i.test(preview);
+        throw new Error(
+          isHtmlFallback
+            ? "This service is unavailable right now. Please try again."
+            : "The request couldn't be completed. Please try again."
+        );
+      }
+    }
+
     function addOwnerFloor() {
       const count = ownerLayoutState.floors.length + 1;
       const standardNames = ["Ground Floor", "First Floor", "Second Floor", "Third Floor"];
@@ -519,7 +567,7 @@
       ownerLayoutState = { institutionId: institution.id, type: institution.institution_type || "hostel", floors: [] };
       try {
         const response = await fetch(`/api/owner/institutions/${institution.id}/layout`, { credentials: "same-origin" });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Could not load layout.");
         ownerLayoutState = {
           institutionId: institution.id,
@@ -544,7 +592,7 @@
           credentials: "same-origin",
           body: JSON.stringify({ type: ownerLayoutType.value, floors: ownerLayoutState.floors })
         });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Could not save the layout.");
         ownerLayoutState.type = result.type;
         ownerLayoutState.floors = Array.isArray(result.floors) ? result.floors : [];
@@ -563,9 +611,9 @@
           credentials: "same-origin",
           body: JSON.stringify({ institutionId: institution.id })
         });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Could not resend the reset link.");
-        showToast(`Setup link resent to ${result.email}.`);
+        showToast(`Password reset link sent to ${result.email}.`);
       } catch (error) {
         showToast(error.message);
       }
@@ -577,8 +625,8 @@
         window.location.replace("/owner-login.html");
         return;
       }
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not load the employer dashboard.");
+      const result = await parseJsonResponse(response);
+      if (!response.ok) throw new Error(result.error || "Could not load platform administration.");
       ownerEmail.textContent = result.ownerEmail;
       totalCount.textContent = result.counts.total;
       activeCount.textContent = result.counts.active;
@@ -596,7 +644,7 @@
           credentials: "same-origin",
           body: JSON.stringify({ isActive })
         });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Could not update institution status.");
         await loadDashboard();
         showToast(isActive ? "Institution activated." : "Institution deactivated. Existing sessions were signed out.");
@@ -618,7 +666,7 @@
           method: "DELETE",
           credentials: "same-origin"
         });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Could not delete institution.");
         await loadDashboard();
         showToast(`${institution.name} and its associated records were deleted.`);
@@ -659,13 +707,15 @@
           body: JSON.stringify({
             name: registerForm.elements.name.value,
             type: registerForm.elements.type.value,
-            email: registerForm.elements.email.value
+            features: Object.fromEntries([...registerForm.querySelectorAll("[data-feature]")].map((input) => [input.dataset.feature, input.checked])),
+            email: registerForm.elements.email.value,
+            password: registerForm.elements.password.value
           })
         });
-        const result = await response.json();
+        const result = await parseJsonResponse(response);
         if (!response.ok) throw new Error(result.error || "Could not register the institution.");
-        document.querySelector("#invite-description").textContent = `${result.institution.name} · ${result.institution.adminEmail}. Share this one-time link within 24 hours.`;
-        document.querySelector("#invite-link").value = result.setupUrl;
+        document.querySelector("#invite-description").textContent =
+          `Login created for ${result.institution.adminEmail}. Share the password you entered with the institution through a secure channel.`;
         document.querySelector("#invite-result").hidden = false;
         registerForm.reset();
         setTab("register");
@@ -675,17 +725,6 @@
       } finally {
         submit.disabled = false;
       }
-    });
-
-    document.querySelector("#copy-invite").addEventListener("click", async () => {
-      const link = document.querySelector("#invite-link");
-      try {
-        await navigator.clipboard.writeText(link.value);
-      } catch {
-        link.select();
-        document.execCommand("copy");
-      }
-      document.querySelector("#copy-status").textContent = "Setup link copied.";
     });
 
     loadDashboard().catch((error) => showToast(error.message));
