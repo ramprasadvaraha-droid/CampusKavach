@@ -13,11 +13,11 @@ const tables = [
   ["institutions", ["id", "name", "institution_type", "layout_config", "is_active", "created_at"]],
   ["users", ["id", "email", "password_hash", "role", "institution_id", "email_verified", "created_at"]],
   ["classes", ["id", "institution_id", "name", "created_at"]],
-  ["sections", ["id", "institution_id", "class_id", "name", "created_at"]],
+  ["sections", ["id", "institution_id", "class_id", "name", "is_class_group", "archived_at", "created_at"]],
   ["students", [
     "id", "institution_id", "student_id", "class_id", "section_id", "name", "room", "bed_number", "joining_date",
     "monthly_fee_paise", "parent_name", "parent_phone", "parent_contact_fingerprint",
-    "reminder_consent", "fee", "status", "outside_since", "created_at", "updated_at"
+    "reminder_consent", "fee", "status", "outside_since", "archived_at", "created_at", "updated_at"
   ]],
   ["campus_zones", ["id", "institution_id", "name", "zone_type", "is_active", "created_at"]],
   ["timetable_periods", [
@@ -39,6 +39,10 @@ const tables = [
   ["fee_cycles", [
     "id", "institution_id", "student_id", "due_date", "amount_paise", "status", "paid_at",
     "last_reminder_attempt_at", "reminders_sent", "last_reminder_error", "created_at"
+  ]],
+  ["fee_payment_records", [
+    "id", "institution_id", "student_id", "fee_cycle_id", "amount_paise", "payment_method",
+    "reference", "note", "received_at", "recorded_by"
   ]],
   ["fee_responses", [
     "id", "institution_id", "student_id", "parent_record_id", "fee_cycle_id",

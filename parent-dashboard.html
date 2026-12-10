@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="View linked children, school zone updates, and submit leave requests.">
+  <meta name="description" content="View linked children, school payment history, school-zone updates, and submit leave requests.">
   <title>Family Dashboard | CampusKavach</title>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
@@ -76,7 +76,19 @@
     </header>
 
     <section class="intro"><p class="eyebrow">Verified family access</p><h2>Your children</h2><p>View the latest attendance, manage optional school-zone sharing, and send leave requests.</p></section>
+    <section class="section" aria-labelledby="push-settings-title">
+      <h3 class="section-title" id="push-settings-title">School push alerts</h3>
+      <p class="intro-copy">Opt in on this device for approved attendance, class, fee, and transport updates.</p>
+      <button class="button" type="button" data-push-opt-in disabled>Loading push settings...</button>
+      <p class="intro-copy" data-push-status role="status" aria-live="polite"></p>
+    </section>
     <section id="children" class="children" aria-label="Linked children"><p class="empty">Loading linked children...</p></section>
+
+    <section class="section" data-feature="schoolOperations" aria-labelledby="announcements-title">
+      <h3 class="section-title" id="announcements-title">Class announcements</h3>
+      <p class="intro-copy">Updates from your children&apos;s assigned class teachers.</p>
+      <div id="announcement-list" class="request-list"><p class="empty">Loading class announcements...</p></div>
+    </section>
 
     <section class="section" data-feature="feeManagement" aria-labelledby="fees-title">
       <h3 class="section-title" id="fees-title">Pending school fees</h3>
@@ -84,9 +96,27 @@
       <div id="fee-list" class="request-list"><p class="empty">Loading fee details...</p></div>
     </section>
 
+    <section class="section" data-feature="feeManagement" aria-labelledby="payment-history-title">
+      <h3 class="section-title" id="payment-history-title">Payment history</h3>
+      <p class="intro-copy">View school-recorded collections for your linked children. These are manual records, not online payment receipts.</p>
+      <div id="payment-history-list" class="request-list"><p class="empty">Loading payment history...</p></div>
+    </section>
+
     <section class="section" data-feature="locationMonitoring" aria-labelledby="attendance-alerts-title">
       <h3 class="section-title" id="attendance-alerts-title">Attendance alerts</h3>
       <div id="attendance-alert-list" class="alert-list" role="log" aria-live="polite"><p class="empty">Loading attendance alerts...</p></div>
+    </section>
+
+    <section class="section" id="classroom-status-section" data-feature="locationMonitoring" aria-labelledby="classroom-status-title">
+      <h3 class="section-title" id="classroom-status-title">Classroom status</h3>
+      <p class="intro-copy">See the latest classroom-zone status during a scheduled class. Sharing must be enabled for each child; readings may be delayed.</p>
+      <div id="classroom-status-list" class="children" aria-live="polite"><p class="empty">Loading classroom status...</p></div>
+    </section>
+
+    <section class="section" id="transport-section" data-feature="schoolOperations" aria-labelledby="transport-title">
+      <h3 class="section-title" id="transport-title">School bus updates</h3>
+      <p class="intro-copy">Bus location sharing is separate from school-zone sharing and is off until you opt in for each child. Locations are hidden if the GPS feed is more than five minutes old. Scheduled arrival times are not traffic-aware ETAs.</p>
+      <div id="transport-list" class="children" aria-live="polite"><p class="empty">Loading transport updates...</p></div>
     </section>
 
     <section class="section" data-feature="locationMonitoring" aria-labelledby="location-title">
@@ -127,6 +157,7 @@
     </section>
     <footer class="foot">PRIVATE FAMILY ACCESS · CAMPUSKAVACH</footer>
   </main>
+  <script src="/assets/push-notifications.js"></script>
   <script>
     const childrenElement = document.querySelector("#children");
     const attendanceAlertList = document.querySelector("#attendance-alert-list");
@@ -138,7 +169,11 @@
     const leaveForm = document.querySelector("#leave-form");
     const leaveList = document.querySelector("#leave-list");
     const feeList = document.querySelector("#fee-list");
+    const paymentHistoryList = document.querySelector("#payment-history-list");
+    const announcementList = document.querySelector("#announcement-list");
     const locationList = document.querySelector("#location-list");
+    const classroomStatusList = document.querySelector("#classroom-status-list");
+    const transportList = document.querySelector("#transport-list");
     const leaveMessage = document.querySelector("#leave-message");
     let institutionFeatures = {};
 
@@ -206,6 +241,105 @@
       attendanceAlertList.innerHTML = alerts.map((alert) => `<article class="alert-card"><p class="alert-title">${escapeHTML(alert.studentName)} has been outside the hostel for 4 hours or more</p><p class="alert-detail">Student ID: ${escapeHTML(alert.studentId)} · Since ${escapeHTML(new Date(alert.episodeStartedAt).toLocaleString())}</p></article>`).join("");
     }
 
+    function renderClassroomPresence(presence) {
+      if (!presence.length) {
+        classroomStatusList.innerHTML = '<p class="empty">No linked children.</p>';
+        return;
+      }
+      const labels = {
+        sharing_off: "Classroom updates are off. Enable school-zone sharing below.",
+        no_class_assignment: "No active class assignment.",
+        no_scheduled_class: "No class scheduled right now.",
+        in_classroom: "Detected in the classroom",
+        outside_classroom: "Latest zone event is outside the classroom",
+        not_detected: "No classroom detection yet",
+        excused: "Approved leave",
+        zone_not_configured: "Classroom reader is not configured",
+        reader_offline: "Classroom reader is offline. Status is unavailable.",
+        reader_unknown: "Reader heartbeat not configured. Status is unverified."
+      };
+      const badgeLabels = {
+        sharing_off: "Sharing off",
+        no_class_assignment: "No class",
+        no_scheduled_class: "No class now",
+        in_classroom: "In class",
+        outside_classroom: "Outside class",
+        not_detected: "Not detected",
+        excused: "Excused",
+        zone_not_configured: "Reader not set",
+        reader_offline: "Reader offline",
+        reader_unknown: "Reader unknown"
+      };
+      classroomStatusList.innerHTML = presence.map((child) => `
+        <article class="child-card">
+          <div class="child-top"><div><h4 class="child-name">${escapeHTML(child.studentName)}</h4></div>
+            <span class="attendance ${["outside_classroom", "not_detected", "zone_not_configured", "reader_offline", "reader_unknown"].includes(child.status) ? "outside" : ""}">${escapeHTML(badgeLabels[child.status] || "Unavailable")}</span>
+          </div>
+          <p class="child-room">${escapeHTML(labels[child.status] || "Classroom status unavailable")}</p>
+          ${child.subject ? `<p class="child-room">${escapeHTML(child.subject)}${child.roomName ? ` · ${escapeHTML(child.roomName)}` : ""}</p>` : ""}
+          ${child.lastSeenAt ? `<p class="outside-time">Last detected ${escapeHTML(new Date(child.lastSeenAt).toLocaleTimeString())}</p>` : ""}
+          ${child.readerLastSeenAt ? `<p class="outside-time">Reader heartbeat ${escapeHTML(new Date(child.readerLastSeenAt).toLocaleTimeString())}</p>` : ""}
+        </article>`).join("");
+    }
+
+    async function loadClassroomPresence() {
+      try {
+        const result = await requestJson("/api/parent/classroom-presence");
+        renderClassroomPresence(result.presence);
+      } catch (error) {
+        classroomStatusList.innerHTML = `<p class="empty">${escapeHTML(error.message)}</p>`;
+      }
+    }
+
+    function renderTransport(transport, schoolPolicyApproved) {
+      if (!transport.length) {
+        transportList.innerHTML = '<p class="empty">No linked children.</p>';
+        return;
+      }
+      const statusLabels = {
+        not_assigned: "Not assigned",
+        school_policy_unconfirmed: "School policy pending",
+        sharing_off: "Sharing off",
+        waiting_for_gps: "Waiting for GPS",
+        stale: "GPS update stale",
+        current: "Location current"
+      };
+      const statusDetails = {
+        not_assigned: "The school has not assigned a bus and stop for this child.",
+        school_policy_unconfirmed: "Bus sharing is unavailable until the school confirms its transport privacy policy.",
+        sharing_off: "Bus and route details stay hidden until you enable sharing for this child.",
+        waiting_for_gps: "Sharing is enabled, but no GPS location has been received yet.",
+        stale: "The last GPS update is too old to show as a current location.",
+        current: "The bus GPS feed reported a location recently."
+      };
+      transportList.innerHTML = transport.map((child) => {
+        const locationDetail = child.status === "current" && child.location
+          ? `Last reported ${new Date(child.location.occurredAt).toLocaleTimeString()} · ${Number(child.location.latitude).toFixed(5)}, ${Number(child.location.longitude).toFixed(5)}`
+          : child.status === "stale" && child.location?.occurredAt
+            ? `Last signal ${new Date(child.location.occurredAt).toLocaleTimeString()}; coordinates are hidden`
+            : "";
+        const schedule = child.scheduledArrivalTime
+          ? `<p class="child-room">Scheduled stop: ${escapeHTML(child.stopName)} · ${escapeHTML(child.scheduledArrivalTime)} (school-day estimate)</p>`
+          : "";
+        const bus = child.vehicleNumber
+          ? `<p class="child-room">${escapeHTML(child.routeName)} · Bus ${escapeHTML(child.vehicleNumber)}</p>`
+          : "";
+        const disabled = (!child.sharingAvailable || !child.assigned) && !child.consentGranted;
+        return `<article class="child-card">
+          <div class="child-top"><div><h4 class="child-name">${escapeHTML(child.studentName)}</h4></div>
+            <span class="attendance ${child.status === "current" ? "" : "outside"}">${escapeHTML(statusLabels[child.status] || "Unavailable")}</span>
+          </div>
+          <p class="child-room">${escapeHTML(statusDetails[child.status] || "Transport status unavailable.")}</p>
+          ${bus}${schedule}${locationDetail ? `<p class="outside-time">${escapeHTML(locationDetail)}</p>` : ""}
+          <label class="reminder"><input type="checkbox" data-transport-consent="${escapeHTML(child.studentId)}" ${child.consentGranted ? "checked" : ""} ${disabled ? "disabled" : ""}>Allow bus location sharing for this child</label>
+          <p class="message" data-transport-consent-status="${escapeHTML(child.studentId)}" role="status"></p>
+        </article>`;
+      }).join("");
+      if (!schoolPolicyApproved) {
+        transportList.insertAdjacentHTML("afterbegin", '<p class="empty">The school must approve its transport privacy and retention policy before bus sharing can be enabled.</p>');
+      }
+    }
+
     function renderRequests(requests) {
       if (!requests.length) {
         requestList.innerHTML = '<p class="empty">No permission requests yet.</p>';
@@ -241,7 +375,48 @@
         feeList.innerHTML = '<p class="empty">No pending fee cycles for linked children.</p>';
         return;
       }
-      feeList.innerHTML = fees.map((fee) => `<article class="request-card"><div style="width:100%;"><p class="request-name">${escapeHTML(fee.studentName)} · ${escapeHTML(fee.amount)}</p><p class="request-detail">${escapeHTML(fee.externalStudentId)}${fee.className ? ` · ${escapeHTML(fee.className)}${fee.sectionName ? ` / ${escapeHTML(fee.sectionName)}` : ""}` : ""} · Due ${escapeHTML(new Date(`${fee.dueDate}T00:00:00`).toLocaleDateString())}${fee.parentRemark ? `\nYour last note: ${escapeHTML(fee.parentRemark)}` : ""}${fee.expectedPaymentDate ? `\nExpected payment: ${escapeHTML(new Date(`${fee.expectedPaymentDate}T00:00:00`).toLocaleDateString())}` : ""}</p><form class="fee-form" data-fee-response="${escapeHTML(fee.feeCycleId)}" data-student-id="${escapeHTML(fee.studentId)}"><div class="field"><label>Expected payment date (optional)</label><input name="expectedPaymentDate" type="date" value="${escapeHTML(fee.expectedPaymentDate || "")}"></div><div class="field full"><label>Payment note (optional)</label><textarea name="remark" maxlength="500" placeholder="Share a payment update or reason"></textarea></div><button class="button primary" type="submit">Send update</button><p class="fee-message" data-fee-message="${escapeHTML(fee.feeCycleId)}" role="status"></p></form></div></article>`).join("");
+      feeList.innerHTML = fees.map((fee) => `<article class="request-card"><div style="width:100%;"><p class="request-name">${escapeHTML(fee.studentName)} · ${escapeHTML(fee.amount)}</p><p class="request-detail">${escapeHTML(fee.externalStudentId)}${fee.className ? ` · ${escapeHTML(fee.className)}` : ""} · Due ${escapeHTML(new Date(`${fee.dueDate}T00:00:00`).toLocaleDateString())}${fee.parentRemark ? `\nYour last note: ${escapeHTML(fee.parentRemark)}` : ""}${fee.expectedPaymentDate ? `\nExpected payment: ${escapeHTML(new Date(`${fee.expectedPaymentDate}T00:00:00`).toLocaleDateString())}` : ""}</p><form class="fee-form" data-fee-response="${escapeHTML(fee.feeCycleId)}" data-student-id="${escapeHTML(fee.studentId)}"><div class="field"><label>Expected payment date (optional)</label><input name="expectedPaymentDate" type="date" value="${escapeHTML(fee.expectedPaymentDate || "")}"></div><div class="field full"><label>Payment note (optional)</label><textarea name="remark" maxlength="500" placeholder="Share a payment update or reason"></textarea></div><button class="button primary" type="submit">Send update</button><p class="fee-message" data-fee-message="${escapeHTML(fee.feeCycleId)}" role="status"></p></form></div></article>`).join("");
+    }
+
+    function renderPaymentHistory(records) {
+      if (!records.length) {
+        paymentHistoryList.innerHTML = '<p class="empty">No school-recorded payments for linked children yet.</p>';
+        return;
+      }
+      const methodLabels = {
+        cash: "Cash",
+        upi: "UPI",
+        bank_transfer: "Bank transfer",
+        cheque: "Cheque",
+        other: "Other",
+        unspecified: "Method not recorded",
+        legacy: "Legacy record · method not captured"
+      };
+      paymentHistoryList.innerHTML = records.map((record) => `
+        <article class="request-card">
+          <div>
+            <p class="request-name">${escapeHTML(record.studentName)} · ${escapeHTML(record.amount)}</p>
+            <p class="request-detail">${escapeHTML(record.externalStudentId)}${record.className ? ` · ${escapeHTML(record.className)}` : ""} · Received ${escapeHTML(record.receivedAt ? new Date(record.receivedAt).toLocaleString() : "date not recorded")} · ${escapeHTML(methodLabels[record.paymentMethod] || "Payment")}
+              ${record.dueDate ? `<br>Fee due date: ${escapeHTML(new Date(`${record.dueDate}T00:00:00`).toLocaleDateString())}` : ""}
+              ${record.reference ? `<br>Reference: ${escapeHTML(record.reference)}` : ""}
+            </p>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderAnnouncements(announcements) {
+      if (!announcements.length) {
+        announcementList.innerHTML = '<p class="empty">No class announcements yet.</p>';
+        return;
+      }
+      announcementList.innerHTML = announcements.map((announcement) => `
+        <article class="request-card">
+          <div>
+            <p class="request-name">${escapeHTML(announcement.title)}</p>
+            <p class="request-detail">${escapeHTML(announcement.className)}${announcement.teacherName ? ` · ${escapeHTML(announcement.teacherName)}` : ""} · ${escapeHTML(new Date(announcement.createdAt).toLocaleString())}</p>
+            <p class="request-detail" style="margin-top:8px;white-space:pre-wrap;">${escapeHTML(announcement.message)}</p>
+          </div>
+        </article>`).join("");
     }
 
     async function loadDashboard() {
@@ -257,12 +432,16 @@
         document.querySelectorAll("[data-feature]").forEach((section) => {
           section.hidden = !features[section.dataset.feature];
         });
-        const [alerts, requests, leaveRequests, locations, fees] = await Promise.all([
+        document.querySelector("#classroom-status-section").hidden = !features.locationMonitoring || !features.schoolOperations;
+        const [alerts, requests, leaveRequests, locations, fees, paymentHistory, announcements, transport] = await Promise.all([
           features.locationMonitoring ? requestJson("/api/parent/attendance-alerts") : Promise.resolve({ alerts: [] }),
           requestJson("/api/parent/permission-requests"),
           features.schoolOperations ? requestJson("/api/parent/leave-requests") : Promise.resolve({ requests: [] }),
           features.locationMonitoring ? requestJson("/api/parent/locations") : Promise.resolve({ locations: [] }),
-          features.feeManagement ? requestJson("/api/parent/fees") : Promise.resolve({ fees: [] })
+          features.feeManagement ? requestJson("/api/parent/fees") : Promise.resolve({ fees: [] }),
+          features.feeManagement ? requestJson("/api/parent/fees/history") : Promise.resolve({ records: [] }),
+          features.schoolOperations ? requestJson("/api/parent/announcements") : Promise.resolve({ announcements: [] }),
+          features.schoolOperations && features.parentPortal ? requestJson("/api/parent/transport") : Promise.resolve({ transport: [], schoolPolicyApproved: false })
         ]);
         document.querySelector("#institution-name").textContent = `${children.institutionName || "Institution"} · Family portal`;
         renderChildren(children.children);
@@ -271,6 +450,10 @@
         renderLeaveRequests(leaveRequests.requests);
         renderLocations(children.children, locations.locations);
         renderFees(fees.fees);
+        renderPaymentHistory(paymentHistory.records);
+        renderAnnouncements(announcements.announcements);
+        renderTransport(transport.transport, transport.schoolPolicyApproved);
+        if (features.locationMonitoring && features.schoolOperations) await loadClassroomPresence();
       } catch (error) {
         window.location.replace("/parent-portal.html");
       }
@@ -321,6 +504,25 @@
       }
     });
 
+    transportList.addEventListener("change", async (event) => {
+      const checkbox = event.target.closest("[data-transport-consent]");
+      if (!checkbox) return;
+      checkbox.disabled = true;
+      try {
+        await requestJson("/api/parent/transport-consent", {
+          method: "POST",
+          body: JSON.stringify({ studentId: checkbox.dataset.transportConsent, granted: checkbox.checked })
+        });
+        await loadDashboard();
+      } catch (error) {
+        checkbox.checked = !checkbox.checked;
+        const status = transportList.querySelector(`[data-transport-consent-status="${CSS.escape(checkbox.dataset.transportConsent)}"]`);
+        status.textContent = error.message;
+        status.classList.add("error");
+        checkbox.disabled = false;
+      }
+    });
+
     leaveForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const submitButton = leaveForm.querySelector("button[type=submit]");
@@ -343,6 +545,12 @@
         });
         leaveForm.reset();
         leaveMessage.textContent = "Leave request sent to the institution.";
+        await         window.setInterval(() => {
+          if (!document.hidden && institutionFeatures.locationMonitoring && institutionFeatures.schoolOperations) {
+            void loadClassroomPresence();
+          }
+        }, 60_000);
+
         await loadDashboard();
       } catch (error) {
         leaveMessage.textContent = error.message;

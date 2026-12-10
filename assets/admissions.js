@@ -34,6 +34,20 @@ let institution;
 let classes = [];
 let enrollingApplication;
 
+function updateEnrollmentSections(selectedSectionId = "") {
+  const classSelect = $("#enroll-class");
+  const sectionSelect = $("#enroll-section");
+  const schoolClass = classes.find((item) => item.id === classSelect.value);
+  sectionSelect.replaceChildren(new Option("Choose a section", ""));
+  for (const section of schoolClass?.sections || []) {
+    sectionSelect.append(new Option(section.name, section.id));
+  }
+  sectionSelect.value = (schoolClass?.sections || []).some((section) => section.id === selectedSectionId)
+    ? selectedSectionId
+    : schoolClass?.defaultSectionId || "";
+  sectionSelect.disabled = !(schoolClass?.sections.length);
+}
+
 function node(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -215,10 +229,11 @@ async function openEnrollment(application) {
     for (const schoolClass of classes) classSelect.append(new Option(schoolClass.name, schoolClass.id));
     const matchingClass = classes.find((schoolClass) => schoolClass.name.toLowerCase() === application.requestedClass.toLowerCase());
     if (matchingClass) classSelect.value = matchingClass.id;
-    updateSectionOptions(matchingClass?.id);
+    classSelect.value = matchingClass?.id || "";
+    updateEnrollmentSections();
     $("#class-setup-hint").textContent = classes.length
-      ? "Enrollment requires a configured class and section. Confirm the placement with the family before saving."
-      : "Set up classes and sections in Campus operations before enrolling this applicant.";
+      ? "Choose the class for this student and confirm the placement with the family before saving."
+      : "Set up classes in Campus operations before enrolling this applicant.";
     if (!classes.length) {
       const link = node("a", "", "Open Campus operations");
       link.href = "/institution-school.html";
@@ -227,14 +242,6 @@ async function openEnrollment(application) {
   } catch (error) {
     setMessage(enrollMessage, error.message, true);
   }
-}
-
-function updateSectionOptions(classId) {
-  const select = $("#enroll-section");
-  select.replaceChildren();
-  select.append(new Option("Choose a section", ""));
-  const schoolClass = classes.find((item) => item.id === classId);
-  for (const section of schoolClass?.sections || []) select.append(new Option(section.name, section.id));
 }
 
 $("#toggle-application-form").addEventListener("click", () => {
@@ -285,7 +292,6 @@ $("#copy-application-link").addEventListener("click", async () => {
 });
 
 statusFilter.addEventListener("change", renderApplications);
-$("#enroll-class").addEventListener("change", (event) => updateSectionOptions(event.target.value));
 $("#cancel-enrollment").addEventListener("click", () => {
   enrollPanel.hidden = true;
   enrollingApplication = null;
@@ -300,11 +306,19 @@ enrollForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   setMessage(enrollMessage, "");
   const enrollment = Object.fromEntries(new FormData(enrollForm));
+  const schoolClass = classes.find((item) => item.id === enrollment.classId);
+  if (!schoolClass?.sections.some((section) => section.id === enrollment.sectionId)) {
+    setMessage(enrollMessage, "Choose a class and section that are ready for student enrollment.", true);
+    submitButton.disabled = false;
+    return;
+  }
   try {
     await request(`/api/institution/admissions/${enrollingApplication.id}/enroll`, {
       method: "POST",
       body: JSON.stringify(enrollment)
     });
+
+    $("#enroll-class").addEventListener("change", () => updateEnrollmentSections());
     enrollPanel.hidden = true;
     enrollingApplication = null;
     await loadApplications();

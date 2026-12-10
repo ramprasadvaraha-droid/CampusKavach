@@ -16,10 +16,15 @@ export default async function handler(request, response) {
     const backend = await getVercelBackend();
     const result = await backend.runScheduledJobs();
     response.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-    response.end(JSON.stringify({ ran: true, remindersSent: result.remindersSent, remindersFailed: result.remindersFailed }));
+    response.end(JSON.stringify({
+      ran: true,
+      remindersSent: result.remindersSent,
+      remindersFailed: result.remindersFailed,
+      locationEventsDeleted: result.locationEventsDeleted
+    }));
   } catch (error) {
-    console.error("Scheduled billing run failed:", error.message);
+    console.error("Scheduled backend run failed:", error.message);
     response.writeHead(500, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-    response.end(JSON.stringify({ error: "Scheduled billing run failed." }));
+    response.end(JSON.stringify({ error: "Scheduled backend run failed." }));
   }
 }

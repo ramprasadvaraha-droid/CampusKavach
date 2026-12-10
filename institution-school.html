@@ -28,23 +28,62 @@
     .panel { min-width:0; padding:18px; border:1px solid var(--line); border-radius:10px; background:#fff; }
     .panel.wide { grid-column:1/-1; }
     h2 { margin:0; font-size:18px; }
+    .subheading { margin:20px 0 6px; font-size:14px; }
     .copy { margin:6px 0 16px; color:var(--muted); font-size:12px; line-height:1.55; }
     .form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .teacher-form { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; }
     .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
     .field.full { grid-column:1/-1; }
     label { color:#354a5a; font-size:11px; font-weight:700; }
     input,select { width:100%; min-height:40px; padding:9px 10px; border:1px solid #cad6d0; border-radius:7px; background:#fff; color:var(--ink); font:13px Inter,sans-serif; }
     .form .button { grid-column:1/-1; justify-self:start; }
-    .class-list,.attendance-list { display:grid; gap:10px; margin-top:14px; }
-    .class-item,.period { padding:13px; border:1px solid #e1e9e3; border-radius:8px; background:#fbfdfb; }
+    .class-list,.teacher-list,.attendance-list { display:grid; gap:10px; margin-top:14px; }
+    .class-item,.teacher-item,.period { padding:13px; border:1px solid #e1e9e3; border-radius:8px; background:#fbfdfb; }
     .class-name,.period-title { margin:0; font-size:14px; font-weight:750; }
+    .teacher-name { margin:0; font-size:13px; font-weight:700; }
     .section-line,.period-meta { margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
     .item-heading,.section-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
     .section-list { display:grid; gap:8px; margin-top:12px; }
     .section-row { align-items:center; padding:8px 10px; border-radius:6px; background:#f4f7f4; color:#354a5a; font-size:12px; }
+    .section-empty { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:12px; padding:10px; border:1px dashed #ccd8d1; border-radius:6px; background:#fff; }
+    .section-empty .section-line { margin:0; }
+    .section-empty .item-button { flex:0 0 auto; }
     .item-actions { display:flex; flex:0 0 auto; flex-wrap:wrap; gap:6px; }
     .item-button { min-height:30px; padding:0 9px; border:1px solid #ccd8d1; border-radius:6px; background:#fff; color:#263b4c; font:600 11px Inter,sans-serif; cursor:pointer; }
     .item-button.danger { border-color:#e4c3bf; color:#943a31; }
+    .section-teacher { display:flex; align-items:center; gap:6px; min-width:0; color:#526579; font-size:11px; }
+    .section-teacher select { width:min(220px,32vw); min-height:32px; padding:5px 8px; font-size:11px; }
+    .subject-teacher-list { display:flex; flex-wrap:wrap; gap:8px; padding:2px 8px 0; }
+    .subject-teacher { display:flex; align-items:center; gap:6px; color:#526579; font-size:10px; }
+    .subject-teacher select { width:min(210px,38vw); min-height:30px; padding:5px 8px; font-size:10px; }
+    .section-editor { display:grid; gap:9px; margin-top:12px; }
+    .managed-section { display:grid; gap:9px; padding:10px; border:1px solid #e1e9e3; border-radius:7px; background:#fff; }
+    .section-heading { display:flex; align-items:baseline; gap:9px; }
+    .section-edit-form { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+    .section-edit-form input { flex:1 1 160px; min-height:32px; padding:6px 8px; font-size:12px; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .review-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:10px; }
+    .workflow-path { padding:14px 18px; }
+    .workflow-path-title { margin:0 0 10px; color:#526579; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .workflow-steps { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+    .workflow-steps li { flex:1 1 150px; }
+    .workflow-steps a { display:flex; align-items:center; gap:8px; min-height:38px; padding:7px 9px; border:1px solid #e1e9e3; border-radius:7px; background:#fbfdfb; color:#354a5a; font-size:10px; font-weight:700; text-decoration:none; }
+    .workflow-steps a:hover { border-color:#a9c1d0; background:#f4f8f5; }
+    .workflow-step-number { display:grid; width:22px; height:22px; flex:0 0 auto; place-items:center; border-radius:50%; background:#e4f2e9; color:var(--green); font-size:10px; }
+    .review-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .review-results-scroll { overflow:auto; margin-top:12px; }
+    .review-results { width:100%; border-collapse:collapse; font-size:11px; }
+    .review-results th,.review-results td { padding:9px 10px; border-bottom:1px solid #e5ece7; text-align:left; white-space:nowrap; }
+    .review-results th { background:#f4f7f4; color:#526579; font-size:10px; }
+    .review-results td span { display:block; margin-top:3px; color:var(--muted); font-size:10px; }
+    .review-audit { display:grid; gap:7px; max-height:320px; overflow:auto; margin-top:10px; }
+    .review-audit article { padding:9px 10px; border-radius:6px; background:#f4f7f4; font-size:11px; line-height:1.5; }
+    .review-audit p { margin:0; }
+    .invite-panel { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:12px; padding:12px; border:1px solid #cfe0d4; border-radius:8px; background:#f6faf6; }
+    .invite-panel[hidden] { display:none; }
+    .invite-copy { grid-column:1/-1; margin:0; color:#526579; font-size:11px; line-height:1.5; }
+    .invite-panel input { min-width:0; font-size:11px; }
+    .invite-status { grid-column:1/-1; min-height:16px; margin:0; color:var(--green); font-size:11px; }
     dialog { width:min(480px,calc(100% - 32px)); padding:20px; border:1px solid var(--line); border-radius:12px; color:var(--ink); box-shadow:0 24px 70px rgba(15,23,42,.24); }
     dialog::backdrop { background:rgba(15,23,42,.46); }
     .dialog-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; }
@@ -66,7 +105,8 @@
     .note { margin:12px 0 0; color:#687987; font-size:11px; line-height:1.6; }
     .empty { padding:18px; border:1px dashed #bdcbc0; border-radius:8px; color:var(--muted); font-size:12px; text-align:center; }
     @media(max-width:720px) { .grid { grid-template-columns:1fr; } .panel.wide { grid-column:auto; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } }
-    @media(max-width:440px) { .form,.dialog-fields { grid-template-columns:1fr; } .field.full,.form .button,.dialog-fields .field.full { grid-column:auto; } .student-row,.item-heading,.section-row { flex-direction:column; gap:6px; } .item-actions { width:100%; } .item-actions .item-button { flex:1; } }
+    @media(max-width:720px) { .review-controls { grid-template-columns:1fr; } }
+    @media(max-width:440px) { .form,.dialog-fields { grid-template-columns:1fr; } .field.full,.form .button,.dialog-fields .field.full { grid-column:auto; } .student-row,.item-heading,.section-row { flex-direction:column; gap:6px; } .item-actions { width:100%; } .item-actions .item-button { flex:1; } .subject-teacher { width:100%; justify-content:space-between; } .subject-teacher select { width:60%; } }
   </style>
 </head>
 <body>
@@ -77,25 +117,47 @@
     </header>
 
     <div class="grid">
+      <nav class="panel wide workflow-path" id="workflow-path" aria-label="Recommended school workflow">
+        <p class="workflow-path-title">Recommended order</p>
+        <ol class="workflow-steps">
+          <li><a href="#classes-panel"><span class="workflow-step-number">1</span>Create classes</a></li>
+          <li><a href="#teacher-roster"><span class="workflow-step-number">2</span>Assign class teachers</a></li>
+          <li><a href="/institution-students.html"><span class="workflow-step-number">3</span>Enroll students</a></li>
+          <li data-feature="locationMonitoring"><a href="#zones-panel"><span class="workflow-step-number">4</span>Classrooms and readers</a></li>
+          <li><a href="#timetable-panel"><span class="workflow-step-number">5</span>Link the timetable</a></li>
+          <li><a href="#daily-attendance-review-panel"><span class="workflow-step-number">6</span>Review daily attendance</a></li>
+          <li><a href="#term-review-panel"><span class="workflow-step-number">7</span>Finalize term results</a></li>
+        </ol>
+      </nav>
+
       <section class="panel" id="classes-panel">
-        <h2>Classes and sections</h2>
-        <p class="copy">Create classes and sections, then assign students from the Students page.</p>
+        <h2>Classes</h2>
+        <p class="copy">Create classes, assign a class teacher, and add subject teachers for scheduled subjects. Physical rooms are managed separately under Classrooms &amp; school zones. Students are assigned from the Students page.</p>
         <form class="form" id="class-form">
           <div class="field"><label for="class-name">New class name</label><input id="class-name" maxlength="80" required placeholder="Grade 8"></div>
           <button class="button primary" type="submit">Add class</button>
         </form>
-        <form class="form" id="section-form" style="margin-top:12px;">
-          <div class="field"><label for="section-class">Class</label><select id="section-class" required></select></div>
-          <div class="field"><label for="section-name">New section</label><input id="section-name" maxlength="80" required placeholder="A"></div>
-          <button class="button" type="submit">Add section</button>
+        <h3 class="subheading" id="teacher-roster">Teacher roster</h3>
+        <p class="copy">Add teachers with their work email. Share the one-time setup link so they can create a password and sign in. A teacher can handle multiple classes.</p>
+        <form class="form teacher-form" id="teacher-form">
+          <div class="field"><label for="teacher-name">Teacher name</label><input id="teacher-name" maxlength="120" required placeholder="e.g. Ms. Rao"></div>
+          <div class="field"><label for="teacher-email">Teacher email</label><input id="teacher-email" type="email" maxlength="254" required placeholder="teacher@school.edu"></div>
+          <button class="button" type="submit">Add teacher</button>
         </form>
+        <div class="invite-panel" id="teacher-invite-panel" hidden>
+          <p class="invite-copy">Share this one-time account setup link with the teacher. It expires in 24 hours.</p>
+          <input id="teacher-invite-link" readonly aria-label="Teacher account setup link">
+          <button class="item-button" id="copy-teacher-invite" type="button">Copy link</button>
+          <p class="invite-status" id="teacher-invite-status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="teacher-list" id="teacher-list"><p class="empty">Loading teacher roster...</p></div>
         <div class="class-list" id="class-list"><p class="empty">Loading classes...</p></div>
         <p class="status" id="class-status" role="status" aria-live="polite"></p>
       </section>
 
       <section class="panel" id="zones-panel">
         <h2>Classrooms &amp; school zones</h2>
-        <p class="copy">Add classroom locations here by choosing Classroom. Link each classroom zone to its timetable period for location-based attendance.</p>
+        <p class="copy">Add physical classroom locations here by choosing Classroom, then link each zone to a timetable period.</p>
         <form class="form" id="zone-form">
           <div class="field"><label for="zone-name">Classroom / zone name</label><input id="zone-name" maxlength="100" required placeholder="Room 101 or Main gate"></div>
           <div class="field"><label for="zone-type">Zone type</label><select id="zone-type"><option value="gate">Gate</option><option value="classroom">Classroom</option><option value="ground">Ground</option><option value="library">Library</option><option value="bus">Bus</option><option value="other">Other</option></select></div>
@@ -109,7 +171,7 @@
         <h2>Timetable</h2>
         <p class="copy">Add recurring periods. Attendance is based on zone-reader events; missing device data is shown as unverified, not guessed.</p>
         <form class="form" id="timetable-form">
-          <div class="field"><label for="period-section">Section</label><select id="period-section" required></select></div>
+          <div class="field"><label for="period-section">Class</label><select id="period-section" required></select></div>
           <div class="field"><label for="period-subject">Subject</label><input id="period-subject" maxlength="100" required placeholder="Mathematics"></div>
           <div class="field"><label for="period-teacher">Teacher (optional)</label><input id="period-teacher" maxlength="100"></div>
           <div class="field" data-feature="locationMonitoring"><label for="period-zone">Classroom zone</label><select id="period-zone"></select></div>
@@ -133,6 +195,57 @@
         <p class="note">Device events are not configured by creating zones alone. Connect a BLE gateway and send authenticated zone events before relying on these results.</p>
         <p class="status" id="attendance-status" role="status" aria-live="polite"></p>
       </section>
+
+      <section class="panel wide" id="daily-attendance-review-panel">
+        <h2>Review and lock daily attendance</h2>
+        <p class="copy">The class teacher submits a complete register. A principal or institution administrator locks it as the official daily record. Reopening requires a reason and is audited.</p>
+        <form class="review-controls" id="daily-attendance-review-form">
+          <label class="field" for="daily-attendance-review-section">Class<select id="daily-attendance-review-section" required></select></label>
+          <label class="field" for="daily-attendance-review-date">School date<input id="daily-attendance-review-date" type="date" required></label>
+          <button class="button" type="submit">Load register</button>
+        </form>
+        <h3 class="subheading">Registers waiting for sign-off</h3>
+        <div class="review-audit" id="daily-attendance-queue"><p class="empty">Loading submitted registers...</p></div>
+        <p class="status" id="daily-attendance-queue-status" role="status" aria-live="polite"></p>
+        <p class="status" id="daily-attendance-review-status" role="status" aria-live="polite"></p>
+        <div id="daily-attendance-review-workspace" hidden>
+          <p class="copy" id="daily-attendance-review-state"></p>
+          <div class="review-actions">
+            <button class="button primary" id="lock-daily-attendance" type="button">Lock official attendance</button>
+            <button class="button" id="reopen-daily-attendance" type="button" hidden>Reopen for correction</button>
+          </div>
+          <label class="field" id="daily-attendance-reopen-reason-field" hidden style="margin-top:10px;">Reason for reopening
+            <input id="daily-attendance-reopen-reason" maxlength="500" placeholder="Explain why this register needs correction">
+          </label>
+          <div class="attendance-list" id="daily-attendance-review-list"></div>
+          <h3 class="subheading">Submission and approval history</h3>
+          <div class="review-audit" id="daily-attendance-review-audit"></div>
+        </div>
+      </section>
+
+      <section class="panel wide" id="term-review-panel">
+        <h2>Review and finalize term results</h2>
+        <p class="copy">Review draft totals, percentages, absent/exempt remarks, and ranks. Final ranks become official only after you lock a complete term. Reopening a finalized term requires a reason and is recorded in the audit history.</p>
+        <div class="review-controls">
+          <label class="field" for="review-section">Class<select id="review-section"></select></label>
+          <label class="field" for="review-term">Term<input id="review-term" maxlength="80" placeholder="e.g. Term 1"></label>
+          <button class="button" id="load-term-review" type="button">Load results</button>
+        </div>
+        <p class="status" id="review-status" role="status" aria-live="polite"></p>
+        <div id="review-workspace" hidden>
+          <p class="copy" id="review-state"></p>
+          <div class="review-actions">
+            <button class="button primary" id="lock-term-results" type="button">Lock and publish final ranks</button>
+            <button class="button" id="unlock-term-results" type="button" hidden>Reopen for corrections</button>
+          </div>
+          <label class="field" id="unlock-reason-field" hidden style="margin-top:10px;">Reason for reopening
+            <input id="unlock-reason" maxlength="500" placeholder="Explain why this finalized term needs correction">
+          </label>
+          <div class="review-results-scroll"><table class="review-results" id="review-results"></table></div>
+          <h3 class="subheading">Change and approval history</h3>
+          <div class="review-audit" id="review-audit"></div>
+        </div>
+      </section>
     </div>
     <dialog id="setup-editor" aria-labelledby="setup-editor-title">
       <form class="dialog-form" id="setup-edit-form">
@@ -148,15 +261,19 @@
   </main>
   <script>
     const classList = document.querySelector("#class-list");
+    const teacherList = document.querySelector("#teacher-list");
     const zoneList = document.querySelector("#zone-list");
     const timetableList = document.querySelector("#timetable-list");
     const attendanceList = document.querySelector("#attendance-list");
     let classes = [];
+    let teachers = [];
     let zones = [];
     let timetablePeriods = [];
     let editingSetup = null;
     let schoolTimeZone = "Asia/Kolkata";
     let institutionFeatures = {};
+    let currentTermReview = null;
+    let currentDailyAttendanceReview = null;
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -187,17 +304,34 @@
       element.classList.toggle("error", isError);
     }
 
+    function getClassSubjects(classGroup) {
+      const subjects = new Map();
+      for (const period of timetablePeriods) {
+        if (period.sectionId !== classGroup.id) continue;
+        const subject = String(period.subject || "").trim();
+        if (subject && !subjects.has(subject.toLowerCase())) subjects.set(subject.toLowerCase(), subject);
+      }
+      return [...subjects.values()];
+    }
+
+    function populateReviewSections() {
+      const classOptions = classes.flatMap((schoolClass) => schoolClass.sections.map((section) => `
+        <option value="${escapeHTML(section.id)}">${escapeHTML(schoolClass.name)} · ${escapeHTML(section.name)}</option>
+      `)).join("");
+      const select = document.querySelector("#review-section");
+      select.innerHTML = classOptions || '<option value="">Create a class first</option>';
+      select.disabled = classes.length === 0;
+      const attendanceSelect = document.querySelector("#daily-attendance-review-section");
+      attendanceSelect.innerHTML = select.innerHTML;
+      attendanceSelect.disabled = classes.length === 0;
+    }
+
     function renderClasses() {
-      const sections = classes.flatMap((schoolClass) => schoolClass.sections.map((section) => ({
-        ...section,
-        classId: schoolClass.id,
-        className: schoolClass.name
-      })));
-      const classOptions = classes.map((schoolClass) => `<option value="${escapeHTML(schoolClass.id)}">${escapeHTML(schoolClass.name)}</option>`).join("");
-      document.querySelector("#section-class").innerHTML = classOptions || '<option value="">Create a class first</option>';
-      document.querySelector("#section-class").disabled = classes.length === 0;
-      document.querySelector("#period-section").innerHTML = sections.map((section) => `<option value="${escapeHTML(section.id)}">${escapeHTML(section.className)} · ${escapeHTML(section.name)}</option>`).join("") || '<option value="">Create a section first</option>';
-      document.querySelector("#period-section").disabled = sections.length === 0;
+      const classOptions = classes.flatMap((schoolClass) => schoolClass.sections.map((section) =>
+        `<option value="${escapeHTML(section.id)}">${escapeHTML(schoolClass.name)} · ${escapeHTML(section.name)}</option>`
+      )).join("");
+      document.querySelector("#period-section").innerHTML = classOptions || '<option value="">Create a class first</option>';
+      document.querySelector("#period-section").disabled = classes.length === 0;
       classList.innerHTML = classes.length ? classes.map((schoolClass) => `
         <article class="class-item">
           <div class="item-heading">
@@ -207,17 +341,283 @@
               <button class="item-button danger" type="button" data-setup-action="delete" data-kind="class" data-id="${escapeHTML(schoolClass.id)}" aria-label="Delete class ${escapeHTML(schoolClass.name)}">Delete</button>
             </div>
           </div>
-          ${schoolClass.sections.length
-            ? `<div class="section-list">${schoolClass.sections.map((section) => `
-              <div class="section-row">
-                <span>Section ${escapeHTML(section.name)} · ${escapeHTML(section.studentCount)} students</span>
-                <div class="item-actions">
-                  <button class="item-button" type="button" data-setup-action="edit" data-kind="section" data-id="${escapeHTML(section.id)}" data-parent-id="${escapeHTML(schoolClass.id)}" aria-label="Edit ${escapeHTML(schoolClass.name)} section ${escapeHTML(section.name)}">Edit</button>
-                  <button class="item-button danger" type="button" data-setup-action="delete" data-kind="section" data-id="${escapeHTML(section.id)}" data-parent-id="${escapeHTML(schoolClass.id)}" aria-label="Delete ${escapeHTML(schoolClass.name)} section ${escapeHTML(section.name)}">Delete</button>
+          <label class="section-teacher">
+            General section teacher
+            <select data-class-teacher data-class-id="${escapeHTML(schoolClass.id)}" data-class-name="${escapeHTML(schoolClass.name)}" data-teacher-id="${escapeHTML(schoolClass.classTeacherId || "")}" aria-label="Class teacher for ${escapeHTML(schoolClass.name)}">
+              <option value="" ${schoolClass.classTeacherId ? "" : "selected"}>Unassigned</option>
+              ${teachers.map((teacher) => `<option value="${escapeHTML(teacher.id)}" ${schoolClass.classTeacherId === teacher.id ? "selected" : ""}>${escapeHTML(teacher.name)}</option>`).join("")}
+            </select>
+          </label>
+          <div class="section-editor">
+            ${schoolClass.sections.map((section) => {
+              const subjects = getClassSubjects(section);
+              const assignments = section.subjectTeacherAssignments || [];
+              return `<div class="managed-section">
+                <div class="section-heading">
+                  <strong>${escapeHTML(section.name)}</strong>
+                  <span class="section-line">${escapeHTML(section.studentCount)} students</span>
                 </div>
-              </div>`).join("")}</div>`
-            : '<p class="section-line">No sections yet</p>'}
+                <label class="section-teacher">Section teacher
+                  <select data-section-teacher data-section-id="${escapeHTML(section.id)}" data-previous-teacher-id="${escapeHTML(section.classTeacherId || "")}" aria-label="Section teacher for ${escapeHTML(schoolClass.name)} ${escapeHTML(section.name)}">
+                    <option value="" ${section.classTeacherId ? "" : "selected"}>Unassigned</option>
+                    ${teachers.map((teacher) => `<option value="${escapeHTML(teacher.id)}" ${section.classTeacherId === teacher.id ? "selected" : ""}>${escapeHTML(teacher.name)}</option>`).join("")}
+                  </select>
+                </label>
+                <form class="section-edit-form" data-section-rename data-class-id="${escapeHTML(schoolClass.id)}" data-section-id="${escapeHTML(section.id)}">
+                  <label class="sr-only" for="section-name-${escapeHTML(section.id)}">Section name</label>
+                  <input id="section-name-${escapeHTML(section.id)}" name="name" maxlength="80" required value="${escapeHTML(section.name)}">
+                  <button class="item-button" type="submit">Rename</button>
+                  ${section.id === schoolClass.defaultSectionId ? "" : `<button class="item-button danger" type="button" data-section-delete data-class-id="${escapeHTML(schoolClass.id)}" data-section-id="${escapeHTML(section.id)}">Delete</button>`}
+                </form>
+                <div class="subject-teacher-list">
+                  ${subjects.length ? subjects.map((subject) => {
+                    const assignment = assignments.find((item) => item.subject.toLowerCase() === subject.toLowerCase());
+                    return `<label class="subject-teacher">${escapeHTML(subject)}
+                      <select data-subject-teacher data-section-id="${escapeHTML(section.id)}" data-subject="${escapeHTML(subject)}" data-previous-teacher-id="${escapeHTML(assignment?.teacherId || "")}" aria-label="Subject teacher for ${escapeHTML(schoolClass.name)} ${escapeHTML(section.name)} ${escapeHTML(subject)}">
+                        <option value="" ${assignment ? "" : "selected"}>Unassigned</option>
+                        ${teachers.map((teacher) => `<option value="${escapeHTML(teacher.id)}" ${assignment?.teacherId === teacher.id ? "selected" : ""}>${escapeHTML(teacher.name)}</option>`).join("")}
+                      </select>
+                    </label>`;
+                  }).join("") : '<p class="section-line">Add timetable subjects to assign subject teachers.</p>'}
+                </div>
+              </div>`;
+            }).join("")}
+            <form class="section-edit-form" data-section-create data-class-id="${escapeHTML(schoolClass.id)}">
+              <label class="sr-only" for="new-section-${escapeHTML(schoolClass.id)}">New section name</label>
+              <input id="new-section-${escapeHTML(schoolClass.id)}" name="name" maxlength="80" required placeholder="New section name">
+              <button class="item-button" type="submit">Add section</button>
+            </form>
+          </div>
         </article>`).join("") : '<p class="empty">No classes added yet.</p>';
+    }
+
+    function renderTeachers() {
+      teacherList.innerHTML = teachers.length ? teachers.map((teacher) => `
+        <article class="teacher-item item-heading">
+          <div>
+            <p class="teacher-name">${escapeHTML(teacher.name)}</p>
+            <p class="section-line">${teacher.email ? `${escapeHTML(teacher.email)} · ${teacher.accountActive ? "Account active" : "Invite pending"}` : "Add a sign-in email to activate the account"}</p>
+            <p class="section-line">${escapeHTML(teacher.assignedClassCount || 0)} class${Number(teacher.assignedClassCount) === 1 ? "" : "es"} · ${escapeHTML(teacher.assignedSubjectCount || 0)} subject assignment${Number(teacher.assignedSubjectCount) === 1 ? "" : "s"}</p>
+          </div>
+          <div class="item-actions">
+            <button class="item-button" type="button" data-setup-action="edit" data-kind="teacher" data-id="${escapeHTML(teacher.id)}" aria-label="Edit teacher ${escapeHTML(teacher.name)}">Edit</button>
+            ${teacher.email ? `<button class="item-button" type="button" data-setup-action="invite" data-id="${escapeHTML(teacher.id)}" aria-label="Issue setup link for ${escapeHTML(teacher.name)}">Setup link</button>` : ""}
+            <button class="item-button danger" type="button" data-setup-action="delete" data-kind="teacher" data-id="${escapeHTML(teacher.id)}" aria-label="Remove teacher ${escapeHTML(teacher.name)}">Remove</button>
+          </div>
+        </article>`).join("") : '<p class="empty">No teachers added yet.</p>';
+    }
+
+    function formatReviewMark(value) {
+      const number = Number(value);
+      return Number.isInteger(number) ? String(number) : number.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function reviewMarkCell(mark) {
+      if (mark.status === "pending") return "<td>Pending</td>";
+      if (mark.status === "absent") return `<td>Absent<span>Failed${mark.remark ? ` · ${escapeHTML(mark.remark)}` : ""}</span></td>`;
+      if (mark.status === "exempt") return `<td>Exempt<span>${escapeHTML(mark.remark)}</span></td>`;
+      return `<td>${escapeHTML(formatReviewMark(mark.score))} / ${escapeHTML(formatReviewMark(mark.maximumScore))}${mark.remark ? `<span>${escapeHTML(mark.remark)}</span>` : ""}</td>`;
+    }
+
+    function auditResultLabel(data) {
+      if (!data) return "No previous result";
+      if (data.status === "absent") return "Absent";
+      if (data.status === "exempt") return `Exempt${data.remark ? ` · ${data.remark}` : ""}`;
+      if (data.status === "scored") return `${data.score}/${data.maximumScore}`;
+      return String(data.status || "—");
+    }
+
+    function renderTermReview(result) {
+      currentTermReview = result;
+      const gradebook = result.gradebook;
+      const locked = gradebook.termStatus.status === "locked";
+      const state = document.querySelector("#review-state");
+      state.textContent = locked
+        ? `Finalized by principal${gradebook.termStatus.lockedAt ? ` on ${new Date(gradebook.termStatus.lockedAt).toLocaleString()}` : ""}. Teacher edits are locked.${gradebook.termStatus.lockReason ? ` Note: ${gradebook.termStatus.lockReason}` : ""}`
+        : gradebook.allSubjectsComplete
+          ? "Draft results are complete and visible to staff. Review them, then lock to publish final ranks."
+          : `${gradebook.completedSubjectCount} of ${gradebook.expectedSubjects.length} subjects are complete. Finalization is unavailable until every active student has a resolved result in every subject.`;
+      const lockButton = document.querySelector("#lock-term-results");
+      lockButton.hidden = locked;
+      lockButton.disabled = locked || !gradebook.allSubjectsComplete;
+      document.querySelector("#unlock-term-results").hidden = !locked;
+      document.querySelector("#unlock-reason-field").hidden = !locked;
+      const header = `<thead><tr>
+        <th>Rank</th><th>Student</th>
+        ${gradebook.expectedSubjects.map((subject) => `<th>${escapeHTML(subject.subject)}<span>out of ${subject.maximumScore === null ? "—" : escapeHTML(formatReviewMark(subject.maximumScore))}</span></th>`).join("")}
+        <th>Total</th><th>Percent</th><th>Result</th>
+      </tr></thead>`;
+      const rows = gradebook.students.map((student) => {
+        const status = student.status === "pending" ? "Waiting"
+          : student.status === "failed" ? "Failed"
+            : student.status === "exempt" ? "Exempt · unranked" : "Passed";
+        const total = student.totalScore === null
+          ? "—"
+          : `${formatReviewMark(student.totalScore)} / ${formatReviewMark(student.maximumScore)}`;
+        const percentage = student.percentage === null ? "—" : `${Number(student.percentage).toFixed(1)}%`;
+        return `<tr>
+          <td>${student.rank === null ? "—" : escapeHTML(student.rank)}</td>
+          <td>${escapeHTML(student.studentName)}<span>${escapeHTML(student.externalStudentId)}</span></td>
+          ${student.subjectMarks.map(reviewMarkCell).join("")}
+          <td>${escapeHTML(total)}</td><td>${escapeHTML(percentage)}</td><td>${escapeHTML(status)}</td>
+        </tr>`;
+      }).join("");
+      document.querySelector("#review-results").innerHTML = `${header}<tbody>${rows || `<tr><td colspan="${gradebook.expectedSubjects.length + 5}">No active students.</td></tr>`}</tbody>`;
+      const auditList = document.querySelector("#review-audit");
+      auditList.innerHTML = result.audit.length ? result.audit.map((event) => {
+        let summary;
+        if (event.action === "mark_saved") {
+          summary = `${event.studentName || "Student"} · ${event.subject}: ${auditResultLabel(event.previousData)} → ${auditResultLabel(event.newData)}`;
+        } else if (event.action === "term_locked") {
+          summary = "Principal finalized the term and locked edits.";
+        } else {
+          summary = `Principal reopened the term. Reason: ${event.reason}`;
+        }
+        return `<article><p><strong>${escapeHTML(summary)}</strong></p><p>${escapeHTML(event.actorName)} · ${escapeHTML(new Date(event.occurredAt).toLocaleString())}</p></article>`;
+      }).join("") : '<p class="empty">No edits or approval actions recorded for this term.</p>';
+      document.querySelector("#review-workspace").hidden = false;
+    }
+
+    async function loadTermReview() {
+      const sectionId = document.querySelector("#review-section").value;
+      const term = document.querySelector("#review-term").value.trim();
+      if (!sectionId || !term) {
+        setStatus("review-status", "Choose a class and enter a term.", true);
+        return;
+      }
+      const button = document.querySelector("#load-term-review");
+      button.disabled = true;
+      document.querySelector("#review-workspace").hidden = true;
+      try {
+        const result = await requestJson(`/api/institution/sections/${encodeURIComponent(sectionId)}/term-marks?term=${encodeURIComponent(term)}`);
+        renderTermReview(result);
+        setStatus("review-status", `Loaded ${result.gradebook.term}.`);
+      } catch (error) {
+        setStatus("review-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function changeTermApproval(action, button) {
+      if (!currentTermReview) return;
+      const sectionId = document.querySelector("#review-section").value;
+      const term = document.querySelector("#review-term").value.trim();
+      const reason = document.querySelector("#unlock-reason").value.trim();
+      button.disabled = true;
+      try {
+        await requestJson(`/api/institution/sections/${encodeURIComponent(sectionId)}/term-marks/status`, {
+          method: "POST",
+          body: JSON.stringify({ term, action, reason: action === "unlock" ? reason : "" })
+        });
+        document.querySelector("#unlock-reason").value = "";
+        await loadTermReview();
+        setStatus("review-status", action === "lock" ? "Term finalized and teacher edits locked." : "Term reopened. Mark edits are recorded in the audit history.");
+      } catch (error) {
+        setStatus("review-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function renderDailyAttendanceReview(result) {
+      currentDailyAttendanceReview = result;
+      const status = result.register.status;
+      const missingCount = result.students.filter((student) => !student.status).length;
+      const state = document.querySelector("#daily-attendance-review-state");
+      state.textContent = status === "locked"
+        ? `Official register locked${result.register.lockedAt ? ` on ${new Date(result.register.lockedAt).toLocaleString()}` : ""}. Teacher edits are disabled.`
+        : status === "submitted"
+          ? `Submitted by the class teacher${result.register.submittedAt ? ` on ${new Date(result.register.submittedAt).toLocaleString()}` : ""}. ${missingCount ? `${missingCount} active student${missingCount === 1 ? " is" : "s are"} missing a recorded status.` : "Ready for principal/admin sign-off."}`
+          : "This register is still a draft. The class teacher must submit it before it can be locked.";
+      const lockButton = document.querySelector("#lock-daily-attendance");
+      lockButton.hidden = status !== "submitted";
+      lockButton.disabled = status !== "submitted" || missingCount > 0 || !result.students.length;
+      document.querySelector("#reopen-daily-attendance").hidden = status !== "locked";
+      document.querySelector("#daily-attendance-reopen-reason-field").hidden = status !== "locked";
+      document.querySelector("#daily-attendance-review-list").innerHTML = result.students.length
+        ? result.students.map((student) => `
+          <article class="record-row">
+            <div><p class="record-title">${escapeHTML(student.name)} · ${escapeHTML(student.studentId)}</p>
+              <p class="record-meta">${escapeHTML(({ present: "Present", absent: "Absent", late: "Late", excused: "Excused" })[student.status] || "Not recorded")}${student.note ? ` · ${escapeHTML(student.note)}` : ""}</p>
+            </div>
+          </article>`).join("")
+        : '<p class="empty">No active students are assigned to this class.</p>';
+      document.querySelector("#daily-attendance-review-audit").innerHTML = result.events.length
+        ? result.events.map((event) => {
+          const label = event.action === "submitted" ? "Class teacher submitted the register."
+            : event.action === "locked" ? "Principal/admin locked official attendance."
+              : `Principal/admin reopened the register. Reason: ${event.reason}`;
+          return `<article><p><strong>${escapeHTML(label)}</strong></p><p>${escapeHTML(event.actorName)} · ${escapeHTML(new Date(event.occurredAt).toLocaleString())}</p></article>`;
+        }).join("")
+        : '<p class="empty">No submission or approval actions recorded for this date.</p>';
+      document.querySelector("#daily-attendance-review-workspace").hidden = false;
+    }
+
+    async function loadDailyAttendanceReview() {
+      const sectionId = document.querySelector("#daily-attendance-review-section").value;
+      const date = document.querySelector("#daily-attendance-review-date").value;
+      if (!sectionId || !date) {
+        setStatus("daily-attendance-review-status", "Choose a class and school date.", true);
+        return;
+      }
+      const button = document.querySelector("#daily-attendance-review-form button");
+      button.disabled = true;
+      document.querySelector("#daily-attendance-review-workspace").hidden = true;
+      try {
+        const result = await requestJson(`/api/institution/sections/${encodeURIComponent(sectionId)}/attendance?date=${encodeURIComponent(date)}`);
+        renderDailyAttendanceReview(result);
+        setStatus("daily-attendance-review-status", `Loaded ${result.section.className} for ${result.attendanceDate}.`);
+      } catch (error) {
+        setStatus("daily-attendance-review-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function loadDailyAttendanceQueue() {
+      const date = document.querySelector("#daily-attendance-review-date").value;
+      if (!date) return;
+      try {
+        const result = await requestJson(`/api/institution/attendance-registers?date=${encodeURIComponent(date)}`);
+        const queue = document.querySelector("#daily-attendance-queue");
+        queue.innerHTML = result.registers.length
+          ? result.registers.map((register) => `
+            <article>
+              <p><strong>${escapeHTML(register.className)}</strong></p>
+              <p>${escapeHTML(register.teacherName)} · Submitted ${escapeHTML(new Date(register.submittedAt).toLocaleString())} · ${escapeHTML(register.recordedCount)}/${escapeHTML(register.studentCount)} students recorded</p>
+              <button class="item-button" type="button" data-review-attendance="${escapeHTML(register.sectionId)}">Review register</button>
+            </article>`).join("")
+          : '<p class="empty">No submitted registers are waiting for sign-off on this date.</p>';
+        setStatus("daily-attendance-queue-status", "");
+      } catch (error) {
+        document.querySelector("#daily-attendance-queue").innerHTML = "";
+        setStatus("daily-attendance-queue-status", error.message, true);
+      }
+    }
+
+    async function changeDailyAttendanceApproval(action, button) {
+      if (!currentDailyAttendanceReview) return;
+      const sectionId = document.querySelector("#daily-attendance-review-section").value;
+      const date = document.querySelector("#daily-attendance-review-date").value;
+      const reason = document.querySelector("#daily-attendance-reopen-reason").value.trim();
+      button.disabled = true;
+      try {
+        await requestJson(`/api/institution/sections/${encodeURIComponent(sectionId)}/attendance/status`, {
+          method: "POST",
+          body: JSON.stringify({ date, action, reason: action === "reopen" ? reason : "" })
+        });
+        document.querySelector("#daily-attendance-reopen-reason").value = "";
+        await loadDailyAttendanceReview();
+        await loadDailyAttendanceQueue();
+        setStatus("daily-attendance-review-status", action === "lock"
+          ? "Official attendance locked. Changes now require a reasoned reopening."
+          : "Register reopened. The action and reason are recorded in the approval history.");
+      } catch (error) {
+        setStatus("daily-attendance-review-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
     }
 
     function zoneTypeLabel(type) {
@@ -229,7 +629,9 @@
       zoneList.innerHTML = zones.length ? zones.map((zone) => `
         <article class="class-item">
           <div class="item-heading">
-            <div><p class="class-name">${escapeHTML(zone.name)}</p><p class="section-line">${zoneTypeLabel(zone.type)}</p></div>
+            <div><p class="class-name">${escapeHTML(zone.name)}</p><p class="section-line">${zoneTypeLabel(zone.type)}</p>
+              <p class="section-line">Reader: ${escapeHTML(({ online: "Online", offline: "Offline", unknown: "No heartbeat received" })[zone.readerStatus?.status] || "Not configured")}${zone.readerStatus?.lastSeenAt ? ` · Last heartbeat ${escapeHTML(new Date(zone.readerStatus.lastSeenAt).toLocaleString())}` : ""}</p>
+            </div>
             <div class="item-actions">
               <button class="item-button" type="button" data-setup-action="edit" data-kind="zone" data-id="${escapeHTML(zone.id)}" aria-label="Edit ${zoneTypeLabel(zone.type)} zone ${escapeHTML(zone.name)}">Edit</button>
               <button class="item-button danger" type="button" data-setup-action="delete" data-kind="zone" data-id="${escapeHTML(zone.id)}" aria-label="Delete ${zoneTypeLabel(zone.type)} zone ${escapeHTML(zone.name)}">Delete</button>
@@ -240,14 +642,18 @@
 
     async function loadMetadata() {
       if (institutionFeatures.schoolOperations) {
-        const [classResult, timetableResult] = await Promise.all([
+        const [classResult, timetableResult, teacherResult] = await Promise.all([
           requestJson("/api/institution/classes"),
-          requestJson("/api/institution/timetable")
+          requestJson("/api/institution/timetable"),
+          requestJson("/api/institution/teachers")
         ]);
         schoolTimeZone = classResult.timeZone || "Asia/Kolkata";
         classes = classResult.classes;
+        teachers = teacherResult.teachers;
         timetablePeriods = timetableResult.periods;
         renderClasses();
+        populateReviewSections();
+        renderTeachers();
         renderTimetable();
       }
       if (institutionFeatures.locationMonitoring) {
@@ -264,7 +670,7 @@
       timetableList.innerHTML = timetablePeriods.length ? timetablePeriods.map((period) => `
         <article class="class-item">
           <div class="item-heading">
-            <div><p class="class-name">${escapeHTML(period.className)} · ${escapeHTML(period.sectionName)} — ${escapeHTML(period.subject)}</p>
+            <div><p class="class-name">${escapeHTML(period.className)} — ${escapeHTML(period.subject)}</p>
               <p class="section-line">${weekdays[period.dayOfWeek]} · ${escapeHTML(period.startsAt)}–${escapeHTML(period.endsAt)}${period.teacherName ? ` · ${escapeHTML(period.teacherName)}` : ""}${period.zoneName ? ` · ${escapeHTML(period.zoneName)}` : ""}</p>
             </div>
             <div class="item-actions">
@@ -282,6 +688,8 @@
         ? schoolClass
         : kind === "section"
           ? sectionClass?.sections.find((section) => section.id === id)
+          : kind === "teacher"
+            ? teachers.find((teacher) => teacher.id === id)
           : kind === "zone"
             ? zones.find((zone) => zone.id === id)
             : timetablePeriods.find((period) => period.id === id);
@@ -305,6 +713,12 @@
       } else if (kind === "section") {
         title = `Edit section · ${sectionClass.name}`;
         fields = textField("Section name", "name", item.name, 80);
+      } else if (kind === "teacher") {
+        title = "Edit teacher";
+        fields = `${textField("Teacher name", "name", item.name, 120)}
+          <div class="field full"><label for="edit-email">Sign-in email</label>
+            <input id="edit-email" name="email" type="email" value="${escapeHTML(item.email || "")}" maxlength="254" required>
+          </div>`;
       } else if (kind === "zone") {
         title = `Edit ${zoneTypeLabel(item.type).toLowerCase()} zone`;
         const zoneTypes = ["gate", "classroom", "ground", "library", "bus", "other"]
@@ -312,15 +726,14 @@
         fields = `${textField("Zone name", "name", item.name)}${selectField("Zone type", "type", zoneTypes)}`;
       } else {
         title = "Edit timetable period";
-        const sectionOptions = classes.flatMap((entry) => entry.sections.map((section) => ({
-          id: section.id,
-          label: `${entry.name} · ${section.name}`
-        }))).map((section) => `<option value="${escapeHTML(section.id)}" ${item.sectionId === section.id ? "selected" : ""}>${escapeHTML(section.label)}</option>`).join("");
+        const classOptions = classes.flatMap((schoolClass) => schoolClass.sections.map((section) =>
+          `<option value="${escapeHTML(section.id)}" ${item.sectionId === section.id ? "selected" : ""}>${escapeHTML(schoolClass.name)} · ${escapeHTML(section.name)}</option>`
+        )).join("");
         const zoneOptions = `<option value="">Not configured</option>${zones.map((zone) => `<option value="${escapeHTML(zone.id)}" ${item.zoneId === zone.id ? "selected" : ""}>${escapeHTML(zone.name)} · ${zoneTypeLabel(zone.type)}</option>`).join("")}`;
         const dayOptions = weekdays.map((day, index) => `<option value="${index}" ${item.dayOfWeek === index ? "selected" : ""}>${day}</option>`).join("");
         const zoneField = institutionFeatures.locationMonitoring ? selectField("Classroom zone", "zoneId", zoneOptions, false) : "";
         fields = `
-          ${selectField("Section", "sectionId", sectionOptions)}
+          ${selectField("Class", "sectionId", classOptions)}
           ${textField("Subject", "subject", item.subject)}
           ${textField("Teacher (optional)", "teacherName", item.teacherName || "", 100, false)}
           ${zoneField}
@@ -344,15 +757,15 @@
 
     async function deleteSetupItem(kind, id, parentId) {
       const config = {
+        teacher: {
+          path: `/api/institution/teachers/${encodeURIComponent(id)}`,
+          confirmation: `Remove ${teachers.find((teacher) => teacher.id === id)?.name || "this teacher"}? Assigned classes will have no class teacher.`,
+          success: "Teacher removed."
+        },
         class: {
           path: `/api/institution/classes/${encodeURIComponent(id)}`,
-          confirmation: "Delete this class? Its empty sections and timetable periods will also be deleted. Classes with student or enrollment history are protected.",
+          confirmation: "Delete this class? Classes with student or enrollment history are protected.",
           success: "Class deleted."
-        },
-        section: {
-          path: `/api/institution/classes/${encodeURIComponent(parentId)}/sections/${encodeURIComponent(id)}`,
-          confirmation: "Delete this section? Its timetable periods will also be deleted. Sections with student or enrollment history are protected.",
-          success: "Section deleted."
         },
         zone: {
           path: `/api/institution/zones/${encodeURIComponent(id)}`,
@@ -367,19 +780,45 @@
       }[kind];
       if (!config || !window.confirm(config.confirmation)) return;
       try {
-        await requestJson(config.path, { method: "DELETE" });
+        const result = await requestJson(config.path, { method: "DELETE" });
         await loadMetadata();
-        setStatus(setupStatusId(kind), config.success);
+        const success = kind === "teacher" && result.unassignedClassCount
+          ? `Teacher removed and unassigned from ${result.unassignedClassCount} class${result.unassignedClassCount === 1 ? "" : "es"}.`
+          : config.success;
+        setStatus(setupStatusId(kind), success);
       } catch (error) {
         setStatus(setupStatusId(kind), error.message, true);
       }
     }
 
-    for (const list of [classList, zoneList, timetableList]) {
+    function showTeacherInvite(token) {
+      const link = new URL("/teacher-login.html", window.location.origin);
+      link.searchParams.set("setup", token);
+      document.querySelector("#teacher-invite-link").value = link.toString();
+      document.querySelector("#teacher-invite-status").textContent = "";
+      document.querySelector("#teacher-invite-panel").hidden = false;
+    }
+
+    async function issueTeacherInvite(id) {
+      try {
+        const result = await requestJson(`/api/institution/teachers/${encodeURIComponent(id)}/invite`, { method: "POST", body: "{}" });
+        showTeacherInvite(result.setupToken);
+        document.querySelector("#teacher-invite-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setStatus("class-status", "One-time teacher setup link created.");
+      } catch (error) {
+        setStatus("class-status", error.message, true);
+      }
+    }
+
+    for (const list of [classList, teacherList, zoneList, timetableList]) {
       list.addEventListener("click", (event) => {
         const button = event.target.closest("[data-setup-action]");
         if (!button) return;
         const { setupAction, kind, id, parentId } = button.dataset;
+        if (setupAction === "invite") {
+          void issueTeacherInvite(id);
+          return;
+        }
         if (setupAction === "delete") {
           void deleteSetupItem(kind, id, parentId);
           return;
@@ -399,7 +838,7 @@
       const { kind, id, parentId } = editingSetup;
       const paths = {
         class: `/api/institution/classes/${encodeURIComponent(id)}`,
-        section: `/api/institution/classes/${encodeURIComponent(parentId)}/sections/${encodeURIComponent(id)}`,
+        teacher: `/api/institution/teachers/${encodeURIComponent(id)}`,
         zone: `/api/institution/zones/${encodeURIComponent(id)}`,
         period: `/api/institution/timetable/${encodeURIComponent(id)}`
       };
@@ -415,15 +854,18 @@
           startsAt: values.startsAt,
           endsAt: values.endsAt
         }
-        : kind === "zone" ? { name: values.name, type: values.type } : { name: values.name };
+        : kind === "zone" ? { name: values.name, type: values.type }
+          : kind === "teacher" ? { name: values.name, email: values.email }
+            : { name: values.name };
       const saveButton = event.currentTarget.querySelector('button[type="submit"]');
       saveButton.disabled = true;
       try {
-        await requestJson(paths[kind], { method: "PATCH", body: JSON.stringify(body) });
+        const result = await requestJson(paths[kind], { method: "PATCH", body: JSON.stringify(body) });
+        if (result.setupToken) showTeacherInvite(result.setupToken);
         document.querySelector("#setup-editor").close();
         editingSetup = null;
         await loadMetadata();
-        setStatus(setupStatusId(kind), `${kind === "period" ? "Timetable period" : kind === "zone" ? "Zone" : kind === "section" ? "Section" : "Class"} updated.`);
+        setStatus(setupStatusId(kind), `${kind === "period" ? "Timetable period" : kind === "zone" ? "Zone" : kind === "teacher" ? "Teacher" : "Class"} updated.`);
       } catch (error) {
         const status = document.querySelector("#setup-edit-status");
         status.textContent = error.message;
@@ -444,10 +886,13 @@
       }
       attendanceList.innerHTML = sessions.map((period) => {
         const counts = period.counts;
+        const readerStatus = period.readerStatus
+          ? ` · Reader ${({ online: "online", offline: "offline", unknown: "not reporting", not_configured: "not configured" })[period.readerStatus.status] || "unavailable"}`
+          : "";
         const roster = period.students.length
           ? period.students.map((student) => `<div class="student-row"><span>${escapeHTML(student.name)} · ${escapeHTML(student.studentId)}${student.lastZone ? ` · ${escapeHTML(student.lastZone)}` : ""}</span><span class="badge ${escapeHTML(student.status)}">${escapeHTML(student.status.replace("_", " "))}</span></div>`).join("")
-          : '<p class="empty">No students assigned to this section.</p>';
-        return `<article class="period"><p class="period-title">${escapeHTML(period.className)} · ${escapeHTML(period.sectionName)} — ${escapeHTML(period.subject)}</p><p class="period-meta">${escapeHTML(period.startsAt)}–${escapeHTML(period.endsAt)} · Present ${counts.present} · Missed class ${counts.missedClass} · Absent ${counts.absent} · Excused ${counts.excused} · Unverified ${counts.unverified}</p><div class="roster">${roster}</div></article>`;
+          : '<p class="empty">No students assigned to this class.</p>';
+        return `<article class="period"><p class="period-title">${escapeHTML(period.className)} — ${escapeHTML(period.subject)}</p><p class="period-meta">${escapeHTML(period.startsAt)}–${escapeHTML(period.endsAt)} · Present ${counts.present} · Missed class ${counts.missedClass} · Absent ${counts.absent} · Excused ${counts.excused} · Unverified ${counts.unverified}${readerStatus}</p><div class="roster">${roster}</div></article>`;
       }).join("");
     }
 
@@ -468,25 +913,212 @@
       }
     });
 
-    document.querySelector("#section-form").addEventListener("submit", async (event) => {
+    document.querySelector("#teacher-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const button = form.querySelector("button");
       button.disabled = true;
       try {
-        const classId = document.querySelector("#section-class").value;
-        await requestJson(`/api/institution/classes/${encodeURIComponent(classId)}/sections`, {
+        const created = await requestJson("/api/institution/teachers", {
           method: "POST",
-          body: JSON.stringify({ name: document.querySelector("#section-name").value })
+          body: JSON.stringify({
+            name: document.querySelector("#teacher-name").value,
+            email: document.querySelector("#teacher-email").value
+          })
         });
+        showTeacherInvite(created.setupToken);
         form.reset();
         await loadMetadata();
-        setStatus("class-status", "Section added.");
+        setStatus("class-status", "Teacher added.");
       } catch (error) {
         setStatus("class-status", error.message, true);
       } finally {
         button.disabled = false;
       }
+    });
+
+    document.querySelector("#copy-teacher-invite").addEventListener("click", async () => {
+      const input = document.querySelector("#teacher-invite-link");
+      try {
+        await navigator.clipboard.writeText(input.value);
+        document.querySelector("#teacher-invite-status").textContent = "Setup link copied.";
+      } catch {
+        input.focus();
+        input.select();
+        document.querySelector("#teacher-invite-status").textContent = "Link selected. Copy it and send it to the teacher.";
+      }
+    });
+
+    classList.addEventListener("change", async (event) => {
+      const select = event.target.closest("[data-class-teacher]");
+      if (!select) return;
+      const { classId, className, teacherId: previousTeacherId } = select.dataset;
+      const teacherId = select.value || null;
+      select.disabled = true;
+      try {
+        const result = await requestJson(`/api/institution/classes/${encodeURIComponent(classId)}/class-teacher`, {
+          method: "PUT",
+          body: JSON.stringify({ teacherId })
+        });
+        if (previousTeacherId !== (teacherId || "")) {
+          const previousTeacher = teachers.find((teacher) => teacher.id === previousTeacherId);
+          const nextTeacher = teachers.find((teacher) => teacher.id === teacherId);
+          if (previousTeacher) previousTeacher.assignedClassCount -= 1;
+          if (nextTeacher) nextTeacher.assignedClassCount += 1;
+        }
+        const schoolClass = classes.find((item) => item.id === classId);
+        if (schoolClass) {
+          schoolClass.classTeacherId = result.teacher?.id || null;
+          schoolClass.classTeacherName = result.teacher?.name || null;
+        }
+        renderClasses();
+        renderTeachers();
+        setStatus("class-status", result.teacher
+          ? `${result.teacher.name} assigned to ${className}.`
+          : `Class teacher cleared for ${className}.`);
+      } catch (error) {
+        select.value = previousTeacherId || "";
+        setStatus("class-status", error.message, true);
+      } finally {
+        if (select.isConnected) select.disabled = false;
+      }
+    });
+
+    classList.addEventListener("submit", async (event) => {
+      const form = event.target.closest("[data-section-create], [data-section-rename]");
+      if (!form) return;
+      event.preventDefault();
+      const name = String(new FormData(form).get("name") || "").trim();
+      const creating = form.hasAttribute("data-section-create");
+      const url = creating
+        ? `/api/institution/classes/${encodeURIComponent(form.dataset.classId)}/sections`
+        : `/api/institution/classes/${encodeURIComponent(form.dataset.classId)}/sections/${encodeURIComponent(form.dataset.sectionId)}`;
+      const button = form.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        await requestJson(url, { method: creating ? "POST" : "PATCH", body: JSON.stringify({ name }) });
+        await loadMetadata();
+        setStatus("class-status", creating ? "Section added." : "Section renamed.");
+      } catch (error) {
+        setStatus("class-status", error.message, true);
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    });
+
+    classList.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-section-delete]");
+      if (!button) return;
+      if (!window.confirm("Delete this empty section? Sections with students or preserved history cannot be deleted.")) return;
+      button.disabled = true;
+      try {
+        await requestJson(`/api/institution/classes/${encodeURIComponent(button.dataset.classId)}/sections/${encodeURIComponent(button.dataset.sectionId)}`, {
+          method: "DELETE"
+        });
+        await loadMetadata();
+        setStatus("class-status", "Section deleted.");
+      } catch (error) {
+        setStatus("class-status", error.message, true);
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    });
+
+    classList.addEventListener("change", async (event) => {
+      const select = event.target.closest("[data-section-teacher]");
+      if (!select) return;
+      const previousTeacherId = select.dataset.previousTeacherId || "";
+      select.disabled = true;
+      try {
+        await requestJson(`/api/institution/sections/${encodeURIComponent(select.dataset.sectionId)}/class-teacher`, {
+          method: "PUT",
+          body: JSON.stringify({ teacherId: select.value || null })
+        });
+        await loadMetadata();
+        setStatus("class-status", "Section teacher assignment saved.");
+      } catch (error) {
+        select.value = previousTeacherId;
+        setStatus("class-status", error.message, true);
+      } finally {
+        if (select.isConnected) select.disabled = false;
+      }
+    });
+
+    classList.addEventListener("change", async (event) => {
+      const select = event.target.closest("[data-subject-teacher]");
+      if (!select) return;
+      const { sectionId, subject, previousTeacherId } = select.dataset;
+      const teacherId = select.value || null;
+      select.disabled = true;
+      try {
+        const result = await requestJson(`/api/institution/sections/${encodeURIComponent(sectionId)}/subject-teachers`, {
+          method: "PUT",
+          body: JSON.stringify({ subject, teacherId })
+        });
+        const section = classes.flatMap((schoolClass) => schoolClass.sections).find((item) => item.id === sectionId);
+        if (section) {
+          section.subjectTeacherAssignments = (section.subjectTeacherAssignments || [])
+            .filter((assignment) => assignment.subject.toLowerCase() !== subject.toLowerCase());
+          if (result.teacher) section.subjectTeacherAssignments.push({
+            subject: result.subject,
+            teacherId: result.teacher.id,
+            teacherName: result.teacher.name
+          });
+          if (previousTeacherId !== (teacherId || "")) {
+            const previousTeacher = teachers.find((teacher) => teacher.id === previousTeacherId);
+            const nextTeacher = teachers.find((teacher) => teacher.id === teacherId);
+            if (previousTeacher) previousTeacher.assignedSubjectCount = Math.max(0, Number(previousTeacher.assignedSubjectCount || 0) - 1);
+            if (nextTeacher) nextTeacher.assignedSubjectCount = Number(nextTeacher.assignedSubjectCount || 0) + 1;
+          }
+          renderClasses();
+          renderTeachers();
+        }
+        setStatus("class-status", result.teacher
+          ? `${result.teacher.name} assigned to ${result.subject}.`
+          : `${subject} teacher assignment cleared.`);
+      } catch (error) {
+        select.value = previousTeacherId || "";
+        setStatus("class-status", error.message, true);
+      } finally {
+        if (select.isConnected) select.disabled = false;
+      }
+    });
+
+    document.querySelector("#load-term-review").addEventListener("click", () => { void loadTermReview(); });
+    document.querySelector("#review-section").addEventListener("change", () => {
+      currentTermReview = null;
+      document.querySelector("#review-workspace").hidden = true;
+    });
+    document.querySelector("#lock-term-results").addEventListener("click", (event) => {
+      void changeTermApproval("lock", event.currentTarget);
+    });
+    document.querySelector("#unlock-term-results").addEventListener("click", (event) => {
+      void changeTermApproval("unlock", event.currentTarget);
+    });
+    document.querySelector("#daily-attendance-review-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      void loadDailyAttendanceReview();
+    });
+    document.querySelector("#daily-attendance-review-section").addEventListener("change", () => {
+      currentDailyAttendanceReview = null;
+      document.querySelector("#daily-attendance-review-workspace").hidden = true;
+    });
+    document.querySelector("#daily-attendance-review-date").addEventListener("change", () => {
+      currentDailyAttendanceReview = null;
+      document.querySelector("#daily-attendance-review-workspace").hidden = true;
+      void loadDailyAttendanceQueue();
+    });
+    document.querySelector("#daily-attendance-queue").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-review-attendance]");
+      if (!button) return;
+      document.querySelector("#daily-attendance-review-section").value = button.dataset.reviewAttendance;
+      void loadDailyAttendanceReview();
+    });
+    document.querySelector("#lock-daily-attendance").addEventListener("click", (event) => {
+      void changeDailyAttendanceApproval("lock", event.currentTarget);
+    });
+    document.querySelector("#reopen-daily-attendance").addEventListener("click", (event) => {
+      void changeDailyAttendanceApproval("reopen", event.currentTarget);
     });
 
     document.querySelector("#zone-form").addEventListener("submit", async (event) => {
@@ -569,16 +1201,23 @@
       document.querySelector("#institution-name").textContent = session.institutionName || "School operations";
       institutionFeatures = session.features || {};
       document.querySelector("#classes-panel").hidden = !institutionFeatures.schoolOperations;
+      document.querySelector("#term-review-panel").hidden = !institutionFeatures.schoolOperations;
+      document.querySelector("#daily-attendance-review-panel").hidden = !institutionFeatures.schoolOperations;
+      document.querySelector("#workflow-path").hidden = !institutionFeatures.schoolOperations;
       document.querySelector("#timetable-panel").hidden = !institutionFeatures.schoolOperations;
       document.querySelector("#zones-panel").hidden = !institutionFeatures.locationMonitoring;
       document.querySelector("#attendance-panel").hidden = !(institutionFeatures.schoolOperations && institutionFeatures.locationMonitoring);
       for (const element of document.querySelectorAll("[data-feature]")) {
         element.hidden = !institutionFeatures[element.dataset.feature];
       }
+      let workflowStepNumber = 0;
+      for (const item of document.querySelectorAll(".workflow-steps li:not([hidden])")) {
+        item.querySelector(".workflow-step-number").textContent = String(++workflowStepNumber);
+      }
       try {
         await loadMetadata();
       } catch (error) {
-        for (const id of ["class-status", "zone-status", "timetable-status"]) setStatus(id, error.message, true);
+        for (const id of ["class-status", "review-status", "daily-attendance-review-status", "zone-status", "timetable-status"]) setStatus(id, error.message, true);
       }
       const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
         timeZone: schoolTimeZone,
@@ -588,6 +1227,8 @@
       }).formatToParts(new Date()).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
       const date = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
       document.querySelector("#attendance-date").value = date;
+      document.querySelector("#daily-attendance-review-date").value = date;
+      if (institutionFeatures.schoolOperations) void loadDailyAttendanceQueue();
     }
 
     initialize();

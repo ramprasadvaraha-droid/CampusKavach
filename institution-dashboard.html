@@ -24,6 +24,57 @@
     h1 { margin:0; color:#101827; font-size:clamp(27px,3vw,40px); font-weight:750; line-height:1.12; letter-spacing:-1.4px; overflow-wrap:anywhere; }
     .signout { min-height:46px; flex:0 0 auto; padding:0 18px; border:1px solid #d0dce6; border-radius:10px; background:#fff; color:#35475b; font:600 12px Inter,sans-serif; cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
     .signout:hover { transform:translateY(-1px); border-color:#a9c1d0; background:#f8fbfc; }
+    .principal-panel { margin-top:22px; padding:22px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); }
+    .principal-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+    .principal-title { margin:0; color:#101827; font-size:22px; font-weight:750; letter-spacing:-.6px; }
+    .principal-copy { margin:7px 0 0; color:#64748b; font-size:12px; line-height:1.6; }
+    .overview-refresh { min-height:38px; flex:0 0 auto; padding:0 13px; border:1px solid #d0dce6; border-radius:9px; background:#fff; color:#35475b; font:600 11px Inter,sans-serif; cursor:pointer; }
+    .overview-refresh:hover { border-color:#a9c1d0; background:#f8fbfc; }
+    .overview-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:19px; }
+    .overview-stat { min-height:92px; padding:15px; border:1px solid #e1e9e3; border-radius:10px; background:#fbfdfb; }
+    .overview-stat-label { margin:0; color:#64786d; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+    .overview-stat-value { display:block; margin-top:9px; color:#193b2d; font-size:27px; font-weight:800; letter-spacing:-1px; }
+    .overview-lower { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; margin-top:14px; }
+    .overview-queue { padding:16px; border:1px solid #e1e9e3; border-radius:10px; background:#fff; }
+    .overview-queue h3 { margin:0; color:#193b2d; font-size:14px; font-weight:750; }
+    .overview-queue-list { display:grid; gap:8px; margin:12px 0 0; padding:0; list-style:none; }
+    .overview-queue-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:8px; background:#f6faf7; }
+    .overview-queue-item a { color:#0d5a48; font-size:12px; font-weight:700; text-decoration:none; }
+    .overview-queue-item a:hover { text-decoration:underline; text-underline-offset:3px; }
+    .overview-queue-item span { color:#64748b; font-size:10px; text-align:right; }
+    .overview-empty,.overview-error { margin:11px 0 0; color:#64748b; font-size:11px; line-height:1.5; }
+    .overview-error { color:#a84138; }
+    .teacher-referral-list { display:grid; gap:9px; }
+    .teacher-referral-card { padding:13px; border:1px solid #e1e9e3; border-radius:8px; background:#fbfdfb; }
+    .teacher-referral-title { margin:0; color:#193b2d; font-size:13px; font-weight:750; }
+    .teacher-referral-meta,.teacher-referral-details { margin:5px 0 0; color:#64748b; font-size:11px; line-height:1.5; white-space:pre-wrap; }
+    .teacher-referral-tools { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:10px; }
+    .teacher-referral-tools input { min-width:0; min-height:36px; padding:8px 10px; border:1px solid #cad6d0; border-radius:7px; font:11px Inter,sans-serif; }
+    .teacher-referral-tools button { min-height:36px; padding:0 10px; border:1px solid #0d5a48; border-radius:7px; background:#0d5a48; color:#fff; font:650 10px Inter,sans-serif; cursor:pointer; }
+    .teacher-referral-tools button:disabled { opacity:.6; cursor:wait; }
+    .class-overview-context { color:#64748b; font-size:10px; font-weight:650; }
+    .class-overview-actions { display:flex; flex-direction:column; align-items:flex-end; gap:9px; }
+    .class-overview-toggle { min-height:38px; padding:0 13px; border:1px solid #0d5a48; border-radius:9px; background:#0d5a48; color:#fff; font:600 11px Inter,sans-serif; cursor:pointer; }
+    .class-overview-toggle:hover { background:#084536; }
+    .class-overview-list { display:grid; gap:8px; margin-top:16px; }
+    .class-overview-card { min-width:0; overflow:hidden; border:1px solid #e1e9e3; border-radius:9px; background:#fbfdfb; }
+    .class-overview-row { display:grid; width:100%; grid-template-columns:minmax(150px,1.1fr) minmax(0,2fr) auto; align-items:center; gap:12px; padding:12px 14px; border:0; background:#fbfdfb; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+    .class-overview-row:hover { background:#f2f7f3; }
+    .class-overview-row[aria-expanded="true"] { border-bottom:1px solid #e1e9e3; }
+    .class-overview-row-title { display:block; color:#193b2d; font-size:13px; font-weight:750; }
+    .class-overview-teacher { display:block; margin-top:4px; color:#64748b; font-size:10px; line-height:1.5; }
+    .class-overview-summary { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+    .class-overview-chip { padding:5px 7px; border-radius:6px; background:#f2f7f3; color:#52675b; font-size:9px; font-weight:650; line-height:1.35; }
+    .class-overview-chevron { display:inline-block; color:#64748b; font-size:17px; transition:transform .18s ease; }
+    .class-overview-row[aria-expanded="true"] .class-overview-chevron { transform:rotate(180deg); }
+    .class-overview-card-details { padding:12px 14px 14px; }
+    .class-overview-card-details .class-overview-metrics { margin-top:0; }
+    .class-overview-metrics { display:grid; gap:8px; margin-top:11px; }
+    .class-overview-metric { padding:9px 10px; border-radius:7px; background:#f2f7f3; }
+    .class-overview-metric-label { margin:0; color:#64786d; font-size:9px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; }
+    .class-overview-metric-value { margin:5px 0 0; color:#193b2d; font-size:11px; font-weight:750; line-height:1.5; overflow-wrap:anywhere; }
+    .class-overview-metric-detail { margin:3px 0 0; color:#64748b; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+    .class-overview-note { margin:12px 0 0; color:#64748b; font-size:10px; line-height:1.55; }
     .module-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:30px; }
     .module { min-height:178px; padding:25px 24px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); opacity:0; animation:enter .7s var(--delay,.15s) cubic-bezier(.2,.75,.25,1) forwards; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
     a.module { display:block; color:inherit; text-decoration:none; }
@@ -47,11 +98,30 @@
     .setup-step.complete { border-color:#b9e2cd; background:#f3fbf6; }
     .setup-step-title { display:flex; align-items:center; gap:8px; margin:0; color:#193b2d; font-size:12px; font-weight:750; }
     .setup-step-state { display:inline-flex; min-width:62px; justify-content:center; padding:4px 7px; border-radius:999px; background:#fff3dc; color:#84531a; font-size:9px; font-weight:750; text-transform:uppercase; }
+    .setup-step-state.later { background:#edf2ee; color:#71817a; }
     .setup-step.complete .setup-step-state { background:#dcf4e7; color:#0d7259; }
     .setup-step-copy { margin:7px 0 0; color:#64748b; font-size:10px; line-height:1.5; }
     .setup-step-link { display:inline-block; margin-top:7px; color:#087eae; font-size:10px; font-weight:750; text-decoration:none; }
     .setup-step-link:hover { text-decoration:underline; }
     .setup-error { margin:12px 0 0; color:#a84138; font-size:11px; }
+    .pilot-readiness-summary { margin:0; color:#446455; font-size:11px; font-weight:750; }
+    .pilot-gates { display:grid; gap:11px; margin:15px 0 0; padding:0; list-style:none; }
+    .pilot-gate { padding:15px; border:1px solid #e1e9e3; border-radius:10px; background:#fbfdfb; }
+    .pilot-gate.verified { border-color:#b9e2cd; background:#f5fbf7; }
+    .pilot-gate-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .pilot-gate-title { margin:0; color:#193b2d; font-size:13px; font-weight:750; }
+    .pilot-gate-state { flex:0 0 auto; padding:5px 8px; border-radius:999px; background:#fff3dc; color:#84531a; font-size:9px; font-weight:750; text-transform:uppercase; }
+    .pilot-gate-state.verified { background:#dcf4e7; color:#0d7259; }
+    .pilot-gate-copy,.pilot-gate-meta,.pilot-gate-event { margin:7px 0 0; color:#64748b; font-size:10px; line-height:1.55; }
+    .pilot-gate-note { display:grid; gap:5px; margin-top:12px; color:#52675b; font-size:10px; font-weight:700; }
+    .pilot-gate-note textarea { width:100%; min-height:70px; padding:9px 10px; border:1px solid #cad6d0; border-radius:7px; color:#193b2d; font:11px/1.5 Inter,sans-serif; resize:vertical; }
+    .pilot-gate-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+    .pilot-gate-actions button { min-height:35px; padding:0 11px; border:1px solid #0d5a48; border-radius:7px; background:#0d5a48; color:#fff; font:650 10px Inter,sans-serif; cursor:pointer; }
+    .pilot-gate-actions button[data-pilot-status="pending"] { border-color:#cad6d0; background:#fff; color:#35475b; }
+    .pilot-gate-actions button:disabled { opacity:.6; cursor:wait; }
+    .pilot-gate-history { margin-top:12px; color:#52675b; font-size:10px; }
+    .pilot-gate-history summary { cursor:pointer; font-weight:700; }
+    .pilot-gate-history-list { display:grid; gap:5px; margin:7px 0 0; padding-left:18px; }
     .workspace-hero {
       margin-top:18px;
       padding:12px 0 0;
@@ -371,46 +441,85 @@
     }
     .mini-button { min-height:30px; padding:0 10px; border:1px solid #dfeaf3; border-radius:8px; background:#fff; color:#0f172a; font:600 10px Inter,sans-serif; cursor:pointer; }
     .mini-button.danger { color:#9f1239; border-color:#fbcfe8; background:#fff1f2; }
-    .layout-panel { margin-top:28px; padding:24px; border:1px solid #dbe5dd; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(24,57,39,.035); opacity:0; animation:enter .8s .46s cubic-bezier(.2,.75,.25,1) forwards; }
-    .layout-panel[hidden] { display:none; }
-    .layout-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
-    .layout-title { margin:0; color:#0f172a; font-size:20px; font-weight:700; letter-spacing:-.5px; }
-    .layout-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-    .layout-select, .layout-input { height:42px; padding:0 12px; border:1px solid #d8e1e9; border-radius:10px; background:#fff; color:#101827; font:500 12px Inter,sans-serif; }
-    .layout-select { min-width:150px; }
-    .layout-button { min-height:42px; padding:0 16px; border:1px solid transparent; border-radius:10px; background:#0ea5e9; color:#f8fbff; font:700 11px Inter,sans-serif; cursor:pointer; }
-    .layout-button.secondary { background:#ecfeff; color:#0b7286; border-color:#bae6fd; }
-    .layout-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0 18px; color:#64748b; font-size:11px; }
-    .layout-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
-    .floor-card { padding:14px; border:1px solid #e5edf2; border-radius:12px; background:linear-gradient(180deg,#f8fbff,#eef8ff); }
-    .floor-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-    .floor-name { margin:0; color:#0f172a; font-size:15px; font-weight:700; }
-    .floor-delete { border:0; background:transparent; color:#a84138; font:700 10px Inter,sans-serif; cursor:pointer; }
-    .room-list { display:grid; gap:10px; }
-    .room-item { padding:10px; border:1px solid #dfeaf3; border-radius:9px; background:#fff; }
-    .room-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
-    .room-name { margin:0; color:#0f172a; font-size:12px; font-weight:650; }
-    .room-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:#64748b; font-size:10px; }
-    .room-meta .pill { padding:4px 8px; border-radius:999px; background:#ecfeff; color:#0f766e; font-weight:700; }
-    .room-field-grid { display:grid; grid-template-columns:1.4fr .7fr .9fr; gap:8px; margin-top:8px; }
-    .room-field { display:flex; flex-direction:column; gap:4px; }
-    .room-field label { color:#64748b; font-size:8px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    .room-field input, .room-field select, .floor-name-input { width:100%; height:34px; padding:0 8px; border:1px solid #d8e1e9; border-radius:7px; background:#fff; color:#101827; font:500 10px Inter,sans-serif; }
-    .floor-name-input { height:36px; }
-    .room-controls { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:8px; }
-    .layout-input.small { width:100%; }
-    .layout-button.link { min-height:34px; padding:0 10px; background:#f1f5f9; color:#0f172a; border-color:#dfeaf3; }
-    .add-room { margin-top:12px; }
-    .layout-status { min-height:18px; margin-top:12px; color:#0f766e; font-size:10px; }
-    .layout-status.error { color:#a84138; }
-    .note-copy { max-width:620px; margin:14px 0 0; color:#607168; font-size:13px; line-height:1.75; }
     .page-foot { display:flex; justify-content:space-between; gap:15px; margin:17px 2px 0; color:#829087; font-size:9px; }
     .page-foot span:last-child { letter-spacing:.09em; text-transform:uppercase; }
     .loading { color:#64748b; font-size:11px; }
     @keyframes enter { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes rise-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    body { background:radial-gradient(ellipse at 12% 0%,rgba(16,116,88,.10),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(78,157,122,.08),transparent 28%),#f3f7f4; }
+    .page { width:min(1320px,100%); }
+    .topbar { position:relative; overflow:hidden; min-height:132px; padding:28px clamp(22px,4vw,40px); border:0; border-radius:22px; background:linear-gradient(118deg,#103c31 0%,#0d5a48 58%,#16745c 100%); box-shadow:0 18px 42px rgba(13,72,54,.18); animation:rise-in .65s cubic-bezier(.2,.75,.25,1) both; }
+    .topbar::after { position:absolute; top:-118px; right:6%; width:340px; height:340px; border:1px solid rgba(255,255,255,.12); border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.11),transparent 67%); content:""; pointer-events:none; }
+    .topbar > div,.topbar .signout { position:relative; z-index:1; }
+    .topbar .eyebrow { color:#b8d7c9; }
+    .topbar h1 { color:#fff; }
+    .signout { border-color:rgba(255,255,255,.24); background:rgba(255,255,255,.09); color:#fff; backdrop-filter:blur(8px); }
+    .signout:hover { border-color:rgba(255,255,255,.5); background:rgba(255,255,255,.16); }
+    .principal-panel,.setup-panel { border-color:#e0eae3; border-radius:18px; background:rgba(255,255,255,.94); box-shadow:0 12px 32px rgba(27,65,46,.055); }
+    .principal-panel { animation:rise-in .62s .08s cubic-bezier(.2,.75,.25,1) both; }
+    #class-overview-panel { animation-delay:.16s; }
+    .principal-title,.setup-title { letter-spacing:-.8px; }
+    .principal-copy,.setup-copy { max-width:680px; }
+    .overview-refresh,.class-overview-toggle { min-height:42px; border-radius:11px; transition:transform .2s ease,box-shadow .2s ease,background .2s ease,border-color .2s ease; }
+    .overview-refresh:hover { transform:translateY(-2px); border-color:#9bbdac; box-shadow:0 7px 16px rgba(20,76,54,.09); }
+    .class-overview-toggle { border-color:#0b5b46; background:linear-gradient(135deg,#0d7259,#0d5a48); box-shadow:0 7px 16px rgba(13,90,72,.16); }
+    .class-overview-toggle:hover { transform:translateY(-2px); background:linear-gradient(135deg,#0d644f,#084536); box-shadow:0 10px 20px rgba(13,90,72,.22); }
+    .overview-stat { position:relative; overflow:hidden; min-height:104px; border-color:#e2ece5; border-radius:14px; background:linear-gradient(145deg,#fff,#f8fbf9); box-shadow:0 4px 12px rgba(27,65,46,.025); animation:rise-in .52s cubic-bezier(.2,.75,.25,1) both; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+    .overview-stat::before { position:absolute; top:0; bottom:0; left:0; width:3px; background:linear-gradient(180deg,#0d7259,#64b88d); content:""; }
+    .overview-stat:nth-child(2) { animation-delay:.05s; }
+    .overview-stat:nth-child(3) { animation-delay:.1s; }
+    .overview-stat:nth-child(4) { animation-delay:.15s; }
+    .overview-stat:hover { transform:translateY(-3px); border-color:#c8ddd0; box-shadow:0 10px 22px rgba(27,65,46,.08); }
+    .overview-stat-label { letter-spacing:.09em; }
+    .overview-stat-value { color:#0d5a48; font-size:30px; }
+    .overview-queue { border-color:#e2ece5; border-radius:14px; background:linear-gradient(145deg,#fff,#fbfdfb); }
+    .overview-queue-item { border:1px solid transparent; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+    .overview-queue-item:hover { transform:translateX(3px); border-color:#dbe9df; background:#eff7f1; }
+    .class-overview-list { gap:10px; }
+    .class-overview-card { border-color:#e0eae3; border-radius:13px; background:#fff; box-shadow:0 3px 11px rgba(27,65,46,.025); animation:rise-in .4s cubic-bezier(.2,.75,.25,1) both; transition:border-color .2s ease,box-shadow .2s ease; }
+    .class-overview-card:hover { border-color:#c6dccd; box-shadow:0 8px 18px rgba(27,65,46,.06); }
+    .class-overview-row { padding:15px 16px; background:linear-gradient(100deg,#fff,#fbfdfb); transition:background .2s ease; }
+    .class-overview-row:hover { background:#f3f8f4; }
+    .class-overview-row-title { font-size:14px; }
+    .class-overview-chip { border:1px solid #e3eee6; border-radius:999px; background:#f5faf6; color:#3e6652; }
+    .class-overview-card-details { animation:rise-in .24s ease both; }
+    .class-overview-metric { border:1px solid #e5eee7; border-radius:10px; background:#f7faf8; }
+    .class-overview-metric a { color:#08765b; font-weight:750; text-decoration:none; text-underline-offset:3px; }
+    .class-overview-metric a:hover { text-decoration:underline; }
+    .module-grid { gap:14px; margin-top:24px; }
+    .module { position:relative; overflow:hidden; min-height:168px; padding:23px; border-color:#e0eae3; border-radius:17px; background:linear-gradient(150deg,#fff 5%,#f8fbf9 100%); box-shadow:0 8px 22px rgba(27,65,46,.045); animation:rise-in .62s var(--delay,.15s) cubic-bezier(.2,.75,.25,1) both; }
+    .module::before { position:absolute; top:0; left:0; width:100%; height:3px; background:linear-gradient(90deg,#0d7259,#7ac49a,#77cce6); content:""; transform:scaleX(0); transform-origin:left; transition:transform .28s ease; }
+    .module::after { position:absolute; top:24px; right:23px; width:8px; height:8px; border-top:2px solid #8da99a; border-right:2px solid #8da99a; content:""; opacity:.65; transform:rotate(45deg); transition:transform .2s ease,opacity .2s ease; }
+    .module:hover::before { transform:scaleX(1); }
+    .module:hover::after { opacity:1; transform:translate(2px,-2px) rotate(45deg); }
+    .module-label { color:#39725b; }
+    .setup-panel { animation:rise-in .65s .24s cubic-bezier(.2,.75,.25,1) both; }
+    .setup-progress-track { height:9px; background:#e9f0eb; }
+    .setup-progress-fill { background:linear-gradient(90deg,#0d7259,#3fa77d 65%,#60b9d1); transition:width .7s cubic-bezier(.2,.75,.25,1); }
+    .setup-step { border-color:#e2ece5; border-radius:12px; background:linear-gradient(145deg,#fff,#f9fbfa); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+    .setup-step:hover { transform:translateY(-2px); border-color:#c8ddd0; box-shadow:0 7px 16px rgba(27,65,46,.055); }
+    .setup-step.complete { background:linear-gradient(145deg,#f3fbf6,#eef8f1); }
+    button:active,.module:active { transform:scale(.985); }
+    a:focus-visible,button:focus-visible { outline:3px solid rgba(26,144,112,.5); outline-offset:3px; }
+    @media (max-width:760px) {
+      .topbar::after { right:-150px; }
+      .principal-panel { border-radius:16px; }
+      .class-overview-actions { width:100%; align-items:flex-start; }
+      .class-overview-row { grid-template-columns:minmax(0,1fr) auto; gap:9px; padding:13px; }
+      .class-overview-summary { grid-column:1/-1; grid-row:2; justify-content:flex-start; }
+      .class-overview-chevron { grid-column:2; grid-row:1; }
+      .module { border-radius:14px; }
+    }
     @media (max-width:760px) {
       .page { padding:16px 16px 30px; }
-      .topbar { min-height:98px; padding:18px; }
+      .topbar { min-height:98px; padding:18px; border-radius:18px; }
+      .principal-panel { margin-top:17px; padding:17px; }
+      .principal-header { flex-direction:column; gap:10px; }
+      .overview-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .overview-lower { grid-template-columns:1fr; }
+      .overview-stat { min-height:82px; padding:12px; }
+      .overview-queue-item { align-items:flex-start; flex-direction:column; gap:5px; }
+      .overview-queue-item span { text-align:left; }
       .module-grid { grid-template-columns:1fr; gap:11px; margin-top:17px; }
       .module { min-height:133px; padding:19px; }
       .module-label { margin-bottom:11px; }
@@ -428,7 +537,7 @@
     }
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { animation-duration:.01ms!important; animation-delay:0ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
-      .module,.topbar { opacity:1; transform:none; }
+      .module,.topbar,.overview-stat,.principal-panel,.setup-panel,.class-overview-card { opacity:1; transform:none; }
     }
   </style>
 </head>
@@ -442,24 +551,103 @@
       <button class="signout" id="signout" type="button">Sign out</button>
     </header>
 
+    <section class="setup-panel" data-feature="schoolOperations" aria-labelledby="push-settings-title">
+      <header class="setup-header">
+        <div><p class="eyebrow">Notifications</p><h2 class="setup-title" id="push-settings-title">School push alerts</h2></div>
+      </header>
+      <p class="setup-copy">Opt in on this device for approved attendance, class, fee, and transport updates.</p>
+      <button class="overview-refresh" type="button" data-push-opt-in disabled>Loading push settings...</button>
+      <p class="overview-error" data-push-status role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="principal-panel" aria-labelledby="principal-title">
+      <header class="principal-header">
+        <div>
+          <p class="eyebrow">Leadership overview</p>
+          <h2 class="principal-title" id="principal-title">Today at a glance</h2>
+          <p class="principal-copy">Review key school activity and follow up on items that need attention.</p>
+        </div>
+        <button class="overview-refresh" id="overview-refresh" type="button">Refresh overview</button>
+      </header>
+      <div class="overview-stats" aria-live="polite">
+        <article class="overview-stat"><p class="overview-stat-label">Active students</p><strong class="overview-stat-value" id="overview-students">—</strong></article>
+        <article class="overview-stat" data-overview-any-feature="schoolOperations,parentPortal"><p class="overview-stat-label">Family requests</p><strong class="overview-stat-value" id="overview-requests">—</strong></article>
+        <article class="overview-stat" data-overview-feature="schoolOperations"><p class="overview-stat-label">Admissions to review</p><strong class="overview-stat-value" id="overview-admissions">—</strong></article>
+        <article class="overview-stat" data-overview-feature="locationMonitoring"><p class="overview-stat-label">Open attendance alerts</p><strong class="overview-stat-value" id="overview-alerts">—</strong></article>
+      </div>
+      <div class="overview-lower">
+        <section class="overview-queue" aria-labelledby="overview-queue-title">
+          <h3 id="overview-queue-title">Needs your attention</h3>
+          <ul class="overview-queue-list" id="overview-queue" aria-live="polite">
+            <li class="overview-empty">Loading your action items...</li>
+          </ul>
+          <p class="overview-error" id="overview-error" role="status" hidden></p>
+        </section>
+      </div>
+    </section>
+
+    <section class="principal-panel" id="class-overview-panel" data-requires-feature="schoolOperations" aria-labelledby="class-overview-title">
+      <header class="principal-header">
+        <div>
+          <p class="eyebrow">School performance</p>
+          <h2 class="principal-title" id="class-overview-title">Classes at a glance</h2>
+          <p class="principal-copy">Compare teacher roll call, fee balances, and term-result progress by class.</p>
+        </div>
+        <div class="class-overview-actions">
+          <span class="class-overview-context" id="class-overview-context"></span>
+          <button class="class-overview-toggle" id="class-overview-toggle" type="button" aria-expanded="false" aria-controls="class-overview-details" hidden>Show class list</button>
+        </div>
+      </header>
+      <div id="class-overview-details" hidden>
+        <div class="class-overview-list" id="class-overview-list" aria-live="polite">
+          <p class="overview-empty">Loading class summaries...</p>
+        </div>
+        <p class="class-overview-note">Attendance is the teacher-entered roll call, separate from sensor alerts. Term marks show the most recently updated gradebook's completion and finalization status; progress assessments are tracked separately.</p>
+      </div>
+      <p class="overview-error" id="class-overview-error" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="setup-panel" id="teacher-referrals-panel" data-requires-feature="schoolOperations" aria-labelledby="teacher-referrals-title">
+      <header class="setup-header">
+        <div>
+          <p class="eyebrow">Staff coordination</p>
+          <h2 class="setup-title" id="teacher-referrals-title">Teacher follow-ups</h2>
+        </div>
+        <button class="overview-refresh" id="teacher-referrals-refresh" type="button">Refresh follow-ups</button>
+      </header>
+      <p class="setup-copy">Private concerns submitted by class teachers. Review them here; families do not see these notes.</p>
+      <div class="teacher-referral-list" id="teacher-referral-list"><p class="overview-empty">Loading teacher follow-ups...</p></div>
+      <p class="overview-error" id="teacher-referral-status" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="module-grid" aria-label="Institution workspace">
-      <a class="module" href="/institution-students.html"><p class="module-label">Student records</p><h2>Students</h2><p>Manage this institution&apos;s student records.</p></a>
-      <a class="module" href="/institution-admissions.html" data-requires-feature="schoolOperations"><p class="module-label">Enrollment</p><h2>Admissions</h2><p>Collect applications, review decisions, and enroll accepted students.</p></a>
       <a class="module" href="/institution-school.html" data-requires-any-feature="schoolOperations,locationMonitoring"><p class="module-label">Institution tools</p><h2>Campus operations</h2><p>Open the institution's enabled class, timetable, zone, and attendance tools.</p></a>
-      <a class="module" href="/institution-rooms.html" data-requires-feature="hostelManagement"><p class="module-label">Accommodation</p><h2>Rooms</h2><p>View room capacity and allocation.</p></a>
+      <a class="module" href="/institution-transport.html" data-requires-feature="schoolOperations"><p class="module-label">Transport</p><h2>Routes and buses</h2><p>Configure scheduled stops, GPS-equipped buses, and student transport assignments.</p></a>
+      <a class="module" href="/institution-school.html#teacher-roster" data-requires-feature="schoolOperations"><p class="module-label">Staff management</p><h2>Teachers</h2><p>Manage teacher accounts and assign teachers to classes.</p></a>
+      <a class="module" href="/institution-admissions.html" data-requires-feature="schoolOperations"><p class="module-label">Enrollment</p><h2>Admissions</h2><p>Collect applications, review decisions, and enroll accepted students.</p></a>
+      <a class="module" href="/institution-students.html"><p class="module-label">Student records</p><h2>Students</h2><p>Manage this institution&apos;s student records.</p></a>
       <a class="module" href="/institution-payments.html" data-requires-feature="feeManagement"><p class="module-label">Finance</p><h2>Payments</h2><p>Review fee due dates, payments, and reminders.</p></a>
       <a class="module" href="/institution-permissions.html" data-requires-feature="parentPortal"><p class="module-label">Family requests</p><h2>Permissions</h2><p>Review parent outing requests.</p></a>
+      <a class="module" href="/institution-rooms.html" data-requires-feature="hostelManagement"><p class="module-label">Accommodation</p><h2>Rooms</h2><p>View room capacity and allocation.</p></a>
+    </section>
+
+    <section class="setup-panel" id="notification-channel-panel" data-requires-feature="schoolOperations" aria-labelledby="notification-channel-title">
+      <header class="setup-header">
+        <div><p class="eyebrow">Delivery status</p><h2 class="setup-title" id="notification-channel-title">Family notifications</h2></div>
+      </header>
+      <p class="setup-copy">In-app notices are available. SMS and push remain off until a delivery provider and school-approved notification policy are configured.</p>
+      <p class="overview-empty" id="notification-channel-status" role="status" aria-live="polite">Checking delivery status...</p>
     </section>
 
     <section class="setup-panel" id="setup-panel" aria-labelledby="setup-title">
       <header class="setup-header">
         <div>
-          <p class="eyebrow">Getting started</p>
-          <h2 class="setup-title" id="setup-title">Institution setup checklist</h2>
+          <p class="eyebrow">Launch sequence</p>
+          <h2 class="setup-title" id="setup-title">Recommended setup order</h2>
         </div>
         <span class="setup-progress-label" id="setup-progress-label">Loading setup progress...</span>
       </header>
-      <p class="setup-copy">Complete the steps for the modules enabled for your institution. Progress is based on your current records.</p>
+      <p class="setup-copy">Complete the applicable steps in order. When setup is complete, test attendance, marks, admissions, and payment recording before launch.</p>
       <div class="setup-progress-track" id="setup-progress-track" role="progressbar" aria-label="Institution setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="setup-progress-fill" id="setup-progress-fill"></div>
       </div>
@@ -469,40 +657,68 @@
       <p class="setup-error" id="setup-error" role="alert" hidden></p>
     </section>
 
-    <section class="layout-panel" id="institution-layout-panel" aria-label="Institution layout overview">
-      <div class="layout-head">
-        <h2 class="layout-title">Campus layout overview</h2>
-        <div class="layout-actions">
-          <select id="institution-type" class="layout-select" aria-label="Institution type" disabled>
-            <option value="hostel">Hostel</option>
-            <option value="college">College</option>
-            <option value="school">School</option>
-          </select>
+    <section class="setup-panel" id="pilot-readiness-panel" data-requires-feature="schoolOperations" aria-labelledby="pilot-readiness-title">
+      <header class="setup-header">
+        <div>
+          <p class="eyebrow">Before production</p>
+          <h2 class="setup-title" id="pilot-readiness-title">School pilot evidence</h2>
         </div>
-      </div>
-      <p class="note-copy" style="margin:0 0 14px; color:#64748b;">Floor and room layouts are managed by the platform owner.</p>
-      <div class="layout-summary">
-        <span id="layout-summary-text">No floors created yet.</span>
-      </div>
-      <div id="layout-grid" class="layout-grid"></div>
-      <p id="layout-status" class="layout-status" aria-live="polite">Layout is currently view-only.</p>
+        <button class="overview-refresh" id="pilot-readiness-refresh" type="button">Refresh evidence</button>
+      </header>
+      <p class="setup-copy">Record these gates only after the school completes them. This is a school attestation, not automatic verification of provider settings, hardware, or policy approval. Add evidence references or blockers only—never student details, credentials, or incident records.</p>
+      <p class="pilot-readiness-summary" id="pilot-readiness-summary" role="status" aria-live="polite">Loading pilot evidence...</p>
+      <ol class="pilot-gates" id="pilot-readiness-gates" aria-live="polite"></ol>
+      <p class="overview-error" id="pilot-readiness-error" role="alert" hidden></p>
     </section>
 
     <footer class="page-foot"><span>CampusKavach</span><span>Authorized institution staff</span></footer>
   </main>
+  <script src="/assets/push-notifications.js"></script>
   <script>
     const institutionName = document.querySelector("#institution-name");
     const signOutButton = document.querySelector("#signout");
-    const layoutGrid = document.querySelector("#layout-grid");
-    const layoutSummaryText = document.querySelector("#layout-summary-text");
-    const institutionType = document.querySelector("#institution-type");
-    const layoutStatus = document.querySelector("#layout-status");
     const setupSteps = document.querySelector("#setup-steps");
     const setupProgressLabel = document.querySelector("#setup-progress-label");
     const setupProgressTrack = document.querySelector("#setup-progress-track");
     const setupProgressFill = document.querySelector("#setup-progress-fill");
     const setupError = document.querySelector("#setup-error");
-    let layoutState = { type: "hostel", floors: [] };
+    const pilotReadinessSummary = document.querySelector("#pilot-readiness-summary");
+    const pilotReadinessList = document.querySelector("#pilot-readiness-gates");
+    const pilotReadinessError = document.querySelector("#pilot-readiness-error");
+    const overviewQueue = document.querySelector("#overview-queue");
+    const overviewError = document.querySelector("#overview-error");
+    const classOverviewList = document.querySelector("#class-overview-list");
+    const classOverviewContext = document.querySelector("#class-overview-context");
+    const classOverviewToggle = document.querySelector("#class-overview-toggle");
+    const classOverviewDetails = document.querySelector("#class-overview-details");
+    const classOverviewError = document.querySelector("#class-overview-error");
+    const teacherReferralsPanel = document.querySelector("#teacher-referrals-panel");
+    const teacherReferralList = document.querySelector("#teacher-referral-list");
+    const teacherReferralStatus = document.querySelector("#teacher-referral-status");
+    let institutionFeatures = {};
+
+    classOverviewToggle.addEventListener("click", () => {
+      const expanded = classOverviewToggle.getAttribute("aria-expanded") !== "true";
+      classOverviewToggle.setAttribute("aria-expanded", String(expanded));
+      classOverviewToggle.textContent = expanded ? "Hide class list" : "Show class list";
+      classOverviewDetails.hidden = !expanded;
+    });
+
+    classOverviewList.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-class-overview-toggle]");
+      if (!trigger) return;
+
+      const expanded = trigger.getAttribute("aria-expanded") !== "true";
+      classOverviewList.querySelectorAll("[data-class-overview-toggle]").forEach((button) => {
+        button.setAttribute("aria-expanded", "false");
+        button.closest(".class-overview-card").querySelector(".class-overview-card-details").hidden = true;
+      });
+
+      if (expanded) {
+        trigger.setAttribute("aria-expanded", "true");
+        trigger.closest(".class-overview-card").querySelector(".class-overview-card-details").hidden = false;
+      }
+    });
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -514,9 +730,96 @@
       })[character]);
     }
 
-    function setStatus(message, isError = false) {
-      layoutStatus.textContent = message;
-      layoutStatus.classList.toggle("error", isError);
+    function formatClassOverviewCurrency(paise) {
+      return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2
+      }).format((Number(paise) || 0) / 100);
+    }
+
+    function renderClassOverview(result) {
+      classOverviewError.hidden = true;
+      classOverviewContext.textContent = `Roll call: ${result.attendanceDate} · Fees: ${result.currentMonth}`;
+      if (!result.sections.length) {
+        classOverviewToggle.hidden = true;
+        classOverviewToggle.setAttribute("aria-expanded", "false");
+        classOverviewToggle.textContent = "Show class list";
+        classOverviewDetails.hidden = false;
+        classOverviewList.innerHTML = '<p class="overview-empty">No classes yet. Set them up in campus operations.</p>';
+        return;
+      }
+
+      classOverviewToggle.hidden = false;
+      classOverviewList.innerHTML = result.sections.map((section, index) => {
+        const studentCount = Number(section.studentCount) || 0;
+        const attendance = section.attendance;
+        const unmarked = Math.max(0, studentCount - attendance.marked);
+        const attendanceDetail = studentCount
+          ? `${attendance.marked}/${studentCount} marked · ${attendance.present} present · ${attendance.absent} absent · ${attendance.late} late · ${attendance.excused} excused · ${unmarked} unmarked`
+          : "No active students in this class.";
+        const marks = section.marks;
+        const termMarks = section.termMarks;
+        const termStateLabel = termMarks?.status === "locked" ? "Final" : "Draft";
+        const marksValue = termMarks
+          ? `${termMarks.term} · ${termStateLabel}`
+          : marks.averageScorePercent === null
+            ? "No marks yet"
+            : `${Number(marks.averageScorePercent).toFixed(1)}% progress average`;
+        const progressMarksDetail = marks.averageScorePercent === null
+          ? ""
+          : `Progress assessments: ${marks.scoredStudents}/${studentCount} students · ${marks.scoredAssessments} scored${marks.latestAssessmentDate ? ` · latest ${escapeHTML(marks.latestAssessmentDate)}` : ""}.`;
+        const marksDetail = termMarks
+          ? `${termMarks.completedSubjects}/${termMarks.expectedSubjects} subjects complete · ${termMarks.status === "locked" ? "final results locked" : termMarks.allSubjectsComplete ? "ready for principal review" : "awaiting teacher entries"}. <a href="/institution-school.html#term-review-panel">Review term results</a>${progressMarksDetail ? `<br>${progressMarksDetail}` : ""}`
+          : marks.averageScorePercent === null
+            ? `No term results or scored progress assessments yet. <a href="/institution-school.html#term-review-panel">Open term review</a>`
+            : `${progressMarksDetail} No term gradebook yet.`;
+        const attendanceSummary = studentCount ? `${attendance.marked}/${studentCount} marked` : "No students";
+        const feeSummary = result.feeManagementEnabled && section.fees
+          ? `<span class="class-overview-chip">${section.fees.outstandingDues} unpaid</span>`
+          : "";
+        const marksSummary = termMarks
+          ? `${termMarks.term} ${termStateLabel}`
+          : marks.averageScorePercent === null
+            ? "No marks"
+            : `${Number(marks.averageScorePercent).toFixed(1)}% progress`;
+        const feeMetric = result.feeManagementEnabled && section.fees
+          ? `<div class="class-overview-metric">
+              <p class="class-overview-metric-label">Fees · all outstanding cycles</p>
+              <p class="class-overview-metric-value">${escapeHTML(formatClassOverviewCurrency(section.fees.outstandingPaise))} outstanding · ${section.fees.overdueDues} overdue</p>
+              <p class="class-overview-metric-detail">${section.fees.outstandingDues} unpaid overall · ${section.fees.paidThisMonth} paid and ${section.fees.pendingThisMonth} pending this month</p>
+            </div>`
+          : "";
+
+        return `<article class="class-overview-card">
+          <button class="class-overview-row" type="button" data-class-overview-toggle aria-expanded="false" aria-controls="class-overview-section-${index}">
+            <span>
+              <span class="class-overview-row-title">${escapeHTML(section.className)}</span>
+              <span class="class-overview-teacher">${studentCount} active students · Class teacher: ${escapeHTML(section.teacherName || "Not assigned")}</span>
+            </span>
+            <span class="class-overview-summary">
+              <span class="class-overview-chip">Roll call ${escapeHTML(attendanceSummary)}</span>
+              ${feeSummary}
+              <span class="class-overview-chip">Marks ${escapeHTML(marksSummary)}</span>
+            </span>
+            <span class="class-overview-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="class-overview-card-details" id="class-overview-section-${index}" hidden>
+            <div class="class-overview-metrics">
+              <div class="class-overview-metric">
+                <p class="class-overview-metric-label">Teacher roll call · ${escapeHTML(result.attendanceDate)}</p>
+                <p class="class-overview-metric-value">${escapeHTML(attendanceDetail)}</p>
+              </div>
+              ${feeMetric}
+              <div class="class-overview-metric">
+                <p class="class-overview-metric-label">Academic marks</p>
+                <p class="class-overview-metric-value">${escapeHTML(marksValue)}</p>
+                <p class="class-overview-metric-detail">${marksDetail}</p>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
     }
 
     async function requestJson(path) {
@@ -528,65 +831,153 @@
 
     function renderSetupSteps(steps) {
       const completeCount = steps.filter((step) => step.complete).length;
+      const nextStepIndex = steps.findIndex((step) => !step.complete);
       const percentage = Math.round((completeCount / steps.length) * 100);
       setupProgressLabel.textContent = `${completeCount} of ${steps.length} steps complete`;
       setupProgressTrack.setAttribute("aria-valuenow", String(percentage));
       setupProgressFill.style.width = `${percentage}%`;
-      setupSteps.innerHTML = steps.map((step) => `
+      setupSteps.innerHTML = steps.map((step, index) => {
+        const status = step.complete ? "Done" : index === nextStepIndex ? "Next" : "Later";
+        const statusClass = status.toLowerCase();
+        return `
         <li class="setup-step ${step.complete ? "complete" : ""}">
-          <p class="setup-step-title"><span class="setup-step-state">${step.complete ? "Done" : "Next"}</span>${escapeHTML(step.title)}</p>
+          <p class="setup-step-title"><span class="setup-step-state ${statusClass}">${status}</span>${escapeHTML(step.title)}</p>
           <p class="setup-step-copy">${escapeHTML(step.copy)}</p>
           ${step.href && !step.complete ? `<a class="setup-step-link" href="${escapeHTML(step.href)}">${escapeHTML(step.action)}</a>` : ""}
         </li>
-      `).join("");
+      `;
+      }).join("");
+    }
+
+    function renderPilotReadiness(gates) {
+      const verifiedCount = gates.filter((gate) => gate.status === "verified").length;
+      pilotReadinessSummary.textContent = `${verifiedCount} of ${gates.length} school pilot gates have evidence recorded. This does not clear provider or deployment gates.`;
+      pilotReadinessError.hidden = true;
+      pilotReadinessList.innerHTML = gates.map((gate) => {
+        const verified = gate.status === "verified";
+        const updatedAt = gate.updatedAt ? new Date(Number(gate.updatedAt)).toLocaleString("en-IN") : "";
+        const history = gate.events.map((event) => `
+          <li class="pilot-gate-event">
+            ${escapeHTML(event.previousStatus || "not recorded")} → ${escapeHTML(event.status)} by ${escapeHTML(event.actor)}
+            · ${escapeHTML(new Date(Number(event.occurredAt)).toLocaleString("en-IN"))}
+            · ${escapeHTML(event.evidenceNote)}
+          </li>`).join("");
+        return `
+          <li class="pilot-gate ${verified ? "verified" : ""}" data-pilot-gate="${escapeHTML(gate.key)}">
+            <div class="pilot-gate-heading">
+              <h3 class="pilot-gate-title">${escapeHTML(gate.title)}</h3>
+              <span class="pilot-gate-state ${verified ? "verified" : ""}">${verified ? "Evidence recorded" : "Pending"}</span>
+            </div>
+            <p class="pilot-gate-copy">${escapeHTML(gate.description)}</p>
+            <p class="pilot-gate-meta">${updatedAt
+              ? `Last updated ${escapeHTML(updatedAt)} by ${escapeHTML(gate.updatedBy || "former staff")}.`
+              : "No evidence or next action has been recorded."}</p>
+            <label class="pilot-gate-note" for="pilot-note-${escapeHTML(gate.key)}">
+              Evidence reference or next action (10–500 characters)
+              <textarea id="pilot-note-${escapeHTML(gate.key)}" data-pilot-note maxlength="500" minlength="10" required
+                placeholder="Add the date and a brief evidence reference, result, or blocker. Do not include student data.">${escapeHTML(gate.evidenceNote)}</textarea>
+            </label>
+            <div class="pilot-gate-actions">
+              <button type="button" data-pilot-status="verified">Record evidence</button>
+              <button type="button" data-pilot-status="pending">Keep pending</button>
+            </div>
+            ${history ? `<details class="pilot-gate-history"><summary>Change history (${gate.events.length})</summary><ol class="pilot-gate-history-list">${history}</ol></details>` : ""}
+          </li>`;
+      }).join("");
+    }
+
+    async function loadPilotReadiness() {
+      pilotReadinessError.hidden = true;
+      try {
+        const result = await requestJson("/api/institution/pilot-readiness");
+        renderPilotReadiness(result.gates);
+      } catch (error) {
+        pilotReadinessSummary.textContent = "Pilot evidence is unavailable.";
+        pilotReadinessError.textContent = error.message;
+        pilotReadinessError.hidden = false;
+      }
+    }
+
+    async function loadNotificationStatus() {
+      const statusElement = document.querySelector("#notification-channel-status");
+      try {
+        const result = await requestJson("/api/institution/notifications/status");
+        statusElement.textContent = `In-app: ${result.inApp.status} · SMS: ${result.sms.status.replace(/_/g, " ")} · Push: ${result.push.status.replace(/_/g, " ")}. No SMS or push messages are sent.`;
+      } catch (error) {
+        statusElement.textContent = error.message;
+      }
     }
 
     async function loadSetupChecklist(features) {
       setupError.hidden = true;
       try {
-        const [studentResult, classResult, zoneResult, layoutResult] = await Promise.all([
+        const [studentResult, classResult, teacherResult, timetableResult, zoneResult] = await Promise.all([
           requestJson("/api/institution/students?includeArchived=true"),
           features.schoolOperations ? requestJson("/api/institution/classes") : Promise.resolve({ classes: [] }),
-          features.locationMonitoring ? requestJson("/api/institution/zones") : Promise.resolve({ zones: [] }),
-          features.hostelManagement ? requestJson("/api/institution/layout") : Promise.resolve({ floors: [] })
+          features.schoolOperations ? requestJson("/api/institution/teachers") : Promise.resolve({ teachers: [] }),
+          features.schoolOperations ? requestJson("/api/institution/timetable") : Promise.resolve({ periods: [] }),
+          features.locationMonitoring ? requestJson("/api/institution/zones") : Promise.resolve({ zones: [] })
         ]);
         const students = studentResult.students.filter((student) => !student.archivedAt);
         const steps = [];
+        const sections = features.schoolOperations
+          ? classResult.classes.flatMap((schoolClass) => schoolClass.sections)
+          : [];
 
         if (features.schoolOperations) {
-          const hasClassAndSection = classResult.classes.some((schoolClass) => schoolClass.sections.length > 0);
+          const hasClasses = classResult.classes.length > 0;
+          const teachersById = new Map(teacherResult.teachers.map((teacher) => [teacher.id, teacher]));
+          const staffedSections = sections.filter((section) => (
+            section.classTeacherId && teachersById.get(section.classTeacherId)?.accountActive
+          ));
           steps.push({
-            title: "Create a class and section",
-            copy: hasClassAndSection ? "At least one class has a section ready for enrollment." : "Create a class and at least one section before enrolling students.",
-            complete: hasClassAndSection,
+            title: "Create classes",
+            copy: hasClasses ? "Classes are ready for teacher assignment and enrollment." : "Create at least one class before assigning teachers or enrolling students.",
+            complete: hasClasses,
             href: "/institution-school.html",
             action: "Set up classes"
+          });
+          steps.push({
+            title: "Set up teachers and assign class teachers",
+            copy: sections.length
+              ? staffedSections.length === sections.length
+                ? "Every class has an active class teacher. Assign subject teachers before marks collection."
+                : `${staffedSections.length} of ${sections.length} classes have an active class teacher. Add teacher accounts, assign them, and complete account setup.`
+              : "Create classes first, then add teachers and assign one to each class.",
+            complete: sections.length > 0 && staffedSections.length === sections.length,
+            href: "/institution-school.html#teacher-roster",
+            action: "Manage teachers"
           });
         }
 
         steps.push({
-          title: "Add the first student",
-          copy: students.length ? `${students.length} active student record(s) found.` : "Add a student to start building the roster.",
+          title: "Enroll or import students",
+          copy: students.length ? `${students.length} active student records are in the roster.` : "Enroll or import students after classes are ready.",
           complete: students.length > 0,
           href: "/institution-students.html",
           action: "Open students"
         });
 
         if (features.parentPortal) {
-          const hasGuardian = students.some((student) => student.parentPhone);
+          const studentsWithGuardian = students.filter((student) => student.parentPhone).length;
+          const allStudentsHaveGuardian = students.length > 0 && studentsWithGuardian === students.length;
           steps.push({
-            title: "Add a guardian contact",
-            copy: hasGuardian ? "At least one active student has a guardian mobile number." : "Include a guardian mobile number when registering or importing a student.",
-            complete: hasGuardian,
+            title: "Add guardian contacts",
+            copy: allStudentsHaveGuardian
+              ? `All ${students.length} active students have a guardian mobile number.`
+              : students.length
+                ? `${studentsWithGuardian} of ${students.length} active students have a guardian mobile number.`
+                : "Add students with a guardian mobile number to enable family access.",
+            complete: allStudentsHaveGuardian,
             href: "/institution-students.html",
-            action: "Update student records"
+            action: "Review student records"
           });
         }
 
         if (features.feeManagement) {
           const hasFee = students.some((student) => student.monthlyFeePaise > 0);
           steps.push({
-            title: "Set the first monthly fee",
+            title: "Configure monthly fees",
             copy: hasFee ? "At least one active student has a monthly fee configured." : "Set a monthly fee while registering or importing a student.",
             complete: hasFee,
             href: "/institution-students.html",
@@ -595,24 +986,52 @@
         }
 
         if (features.locationMonitoring) {
-          const hasZone = zoneResult.zones.length > 0;
+          const classroomZones = zoneResult.zones.filter((zone) => zone.type === "classroom");
+          const onlineClassroomReaders = classroomZones.filter((zone) => zone.readerStatus?.status === "online").length;
+          const hasClassroomZone = classroomZones.length > 0;
           steps.push({
-            title: "Create a campus zone",
-            copy: hasZone ? `${zoneResult.zones.length} active campus zone(s) configured.` : "Create a gate, classroom, or other zone before connecting a reader.",
-            complete: hasZone,
-            href: "/institution-school.html",
-            action: "Set up campus zones"
+            title: "Add classroom zones",
+            copy: hasClassroomZone
+              ? `${classroomZones.length} classroom zone(s) configured.`
+              : "Add at least one classroom zone before connecting readers or linking timetable periods.",
+            complete: hasClassroomZone,
+            href: "/institution-school.html#zones-panel",
+            action: "Add classrooms"
           });
+          if (features.schoolOperations) {
+            steps.push({
+              title: "Verify classroom readers",
+              copy: classroomZones.length
+                ? onlineClassroomReaders === classroomZones.length
+                  ? "All configured classroom readers are reporting online."
+                  : `${onlineClassroomReaders} of ${classroomZones.length} classroom readers are reporting. Connect gateways and verify their heartbeats before relying on automatic attendance.`
+                : "Add classroom zones first, then connect a gateway to each reader.",
+              complete: classroomZones.length > 0 && onlineClassroomReaders === classroomZones.length,
+              href: "/institution-school.html#zones-panel",
+              action: "Check reader status"
+            });
+          }
         }
 
-        if (features.hostelManagement) {
-          const hasRooms = layoutResult.floors.some((floor) => floor.rooms.length > 0);
+        if (features.schoolOperations) {
+          const linkedSectionIds = new Set(timetableResult.periods
+            .filter((period) => !features.locationMonitoring || period.zoneId)
+            .map((period) => period.sectionId));
+          const scheduledSections = sections.filter((section) => linkedSectionIds.has(section.id));
           steps.push({
-            title: "Configure hostel rooms",
-            copy: hasRooms ? "Hostel floors and rooms are configured." : "The platform owner manages hostel floors and rooms; ask them to finish the layout.",
-            complete: hasRooms,
-            href: null,
-            action: ""
+            title: features.locationMonitoring ? "Build timetable and link classrooms" : "Set up a timetable",
+            copy: sections.length
+              ? scheduledSections.length === sections.length
+                ? features.locationMonitoring
+                  ? "Every class has a scheduled period linked to a classroom zone."
+                  : "Every class has recurring timetable periods."
+                : features.locationMonitoring
+                  ? `Classroom-linked periods are set for ${scheduledSections.length} of ${sections.length} classes.`
+                  : `Recurring timetable periods are set for ${scheduledSections.length} of ${sections.length} classes.`
+              : "Create classes first, then add recurring timetable periods.",
+            complete: sections.length > 0 && scheduledSections.length === sections.length,
+            href: "/institution-school.html#timetable-panel",
+            action: "Set up timetable"
           });
         }
 
@@ -625,41 +1044,102 @@
       }
     }
 
-    function renderLayout() {
-      if (!layoutState.floors.length) {
-        layoutGrid.innerHTML = "";
-        layoutSummaryText.textContent = "No floors created yet.";
+    async function loadPrincipalOverview(features = institutionFeatures) {
+      const endpoints = [
+        ["students", requestJson("/api/institution/students")],
+        ["leave", features.schoolOperations ? requestJson("/api/institution/leave-requests") : Promise.resolve({ requests: [] })],
+        ["permissions", features.parentPortal ? requestJson("/api/institution/permission-requests") : Promise.resolve({ requests: [] })],
+        ["admissions", features.schoolOperations ? requestJson("/api/institution/admissions") : Promise.resolve({ applications: [] })],
+        ["alerts", features.locationMonitoring ? requestJson("/api/institution/attendance/alerts") : Promise.resolve({ alerts: [] })],
+        ["attendanceRegisters", features.schoolOperations ? requestJson("/api/institution/attendance-registers") : Promise.resolve({ registers: [] })],
+        ["teacherReferrals", features.schoolOperations ? requestJson("/api/institution/teacher-referrals") : Promise.resolve({ referrals: [] })],
+        ["classOverview", features.schoolOperations ? requestJson("/api/institution/class-overview") : Promise.resolve({ sections: [], feeManagementEnabled: false })]
+      ];
+      const results = await Promise.all(endpoints.map(async ([name, promise]) => {
+        try {
+          return [name, await promise, null];
+        } catch (error) {
+          return [name, null, error];
+        }
+      }));
+      const data = {};
+      const failures = [];
+      results.forEach(([name, result, error]) => {
+        if (error) failures.push(name);
+        else data[name] = result;
+      });
+
+      document.querySelector("#overview-students").textContent =
+        data.students ? String(data.students.students.length) : "—";
+
+      const pendingLeave = (data.leave?.requests || []).filter((request) => request.status === "pending").length;
+      const pendingPermissions = (data.permissions?.requests || []).filter((request) => request.status === "pending").length;
+      document.querySelector("#overview-requests").textContent =
+        failures.includes("leave") || failures.includes("permissions") ? "—" : String(pendingLeave + pendingPermissions);
+
+      const pendingAdmissions = (data.admissions?.applications || [])
+        .filter((application) => ["submitted", "under_review"].includes(application.status)).length;
+      const openAlerts = (data.alerts?.alerts || []).filter((alert) => !alert.acknowledgedAt).length;
+      const pendingAttendanceRegisters = (data.attendanceRegisters?.registers || []).length;
+      const teacherReferrals = data.teacherReferrals?.referrals || [];
+      const openTeacherReferrals = teacherReferrals.filter((referral) => referral.status === "open");
+      const urgentTeacherReferrals = openTeacherReferrals.filter((referral) => referral.priority === "urgent");
+      const routineTeacherReferrals = openTeacherReferrals.length - urgentTeacherReferrals.length;
+      document.querySelector("#overview-admissions").textContent =
+        data.admissions ? String(pendingAdmissions) : "—";
+      document.querySelector("#overview-alerts").textContent =
+        data.alerts ? String(openAlerts) : "—";
+
+      const queueItems = [];
+      if (openAlerts) queueItems.push(`<li class="overview-queue-item"><a href="/institution-students.html">${openAlerts} attendance alert${openAlerts === 1 ? "" : "s"} need follow-up</a><span>Check student records</span></li>`);
+      if (pendingAttendanceRegisters) queueItems.push(`<li class="overview-queue-item"><a href="/institution-school.html#daily-attendance-review-panel">${pendingAttendanceRegisters} daily attendance register${pendingAttendanceRegisters === 1 ? "" : "s"} await approval</a><span>Review and lock today's registers</span></li>`);
+      if (pendingLeave) queueItems.push(`<li class="overview-queue-item"><a href="/institution-school.html">${pendingLeave} leave request${pendingLeave === 1 ? "" : "s"} to review</a><span>Review in campus operations</span></li>`);
+      if (urgentTeacherReferrals.length) queueItems.push(`<li class="overview-queue-item"><a href="#teacher-referrals-panel">${urgentTeacherReferrals.length} urgent teacher follow-up${urgentTeacherReferrals.length === 1 ? "" : "s"} need review</a><span>Private staff referrals</span></li>`);
+      if (pendingPermissions) queueItems.push(`<li class="overview-queue-item"><a href="/institution-permissions.html">${pendingPermissions} permission request${pendingPermissions === 1 ? "" : "s"} to review</a><span>Review family requests</span></li>`);
+      if (pendingAdmissions) queueItems.push(`<li class="overview-queue-item"><a href="/institution-admissions.html">${pendingAdmissions} admission${pendingAdmissions === 1 ? "" : "s"} awaiting review</a><span>Review applicant decisions</span></li>`);
+      if (routineTeacherReferrals) queueItems.push(`<li class="overview-queue-item"><a href="#teacher-referrals-panel">${routineTeacherReferrals} teacher follow-up${routineTeacherReferrals === 1 ? "" : "s"} need review</a><span>Private staff referrals</span></li>`);
+      overviewQueue.innerHTML = queueItems.length
+        ? queueItems.join("")
+        : failures.length
+          ? '<li class="overview-empty">Action items are unavailable until the overview data loads.</li>'
+          : '<li class="overview-empty">No pending items found. Check back later for updates.</li>';
+
+      overviewError.hidden = failures.length === 0;
+      overviewError.textContent = failures.length
+        ? `Some overview data could not be loaded (${failures.join(", ")}). Refresh to try again.`
+        : "";
+      if (failures.includes("classOverview")) {
+        classOverviewList.innerHTML = "";
+        classOverviewToggle.hidden = true;
+        classOverviewDetails.hidden = true;
+        classOverviewToggle.setAttribute("aria-expanded", "false");
+        classOverviewToggle.textContent = "Show class list";
+        classOverviewError.textContent = "Class summaries are unavailable. Refresh to try again.";
+        classOverviewError.hidden = false;
+      } else {
+        renderClassOverview(data.classOverview);
+      }
+      if (failures.includes("teacherReferrals")) {
+        teacherReferralsPanel.hidden = false;
+        teacherReferralList.innerHTML = '<p class="overview-empty">Teacher follow-ups are unavailable. Refresh to try again.</p>';
+      } else {
+        renderTeacherReferrals(teacherReferrals);
+      }
+    }
+
+    function renderTeacherReferrals(referrals) {
+      teacherReferralsPanel.hidden = referrals.length === 0;
+      if (!referrals.length) {
+        teacherReferralList.innerHTML = "";
         return;
       }
-      const totalRooms = layoutState.floors.reduce((sum, floor) => sum + floor.rooms.length, 0);
-      layoutSummaryText.textContent = `${layoutState.floors.length} floor(s) • ${totalRooms} room(s) configured`;
-      layoutGrid.innerHTML = "";
-      layoutState.floors.forEach((floor) => {
-        const card = document.createElement("article");
-        card.className = "floor-card";
-        const roomsHtml = floor.rooms.length
-          ? floor.rooms.map((room) => `
-              <div class="room-item">
-                <div class="room-row">
-                  <p class="room-name">${room.name}</p>
-                  <span class="pill">${String(room.sharing || "single").toUpperCase()}</span>
-                </div>
-                <div class="room-meta">
-                  <span>Capacity: ${room.capacity || 1}</span>
-                  <span>•</span>
-                  <span>Sharing: ${String(room.sharing || "single").replace(/^(.)/, (character) => character.toUpperCase())}</span>
-                </div>
-              </div>
-            `).join("")
-          : "<div class=\"room-item\"><div class=\"room-meta\">No rooms in this floor yet.</div></div>";
-        card.innerHTML = `
-          <div class="floor-header">
-            <h3 class="floor-name">${floor.name}</h3>
-          </div>
-          <div class="room-list">${roomsHtml}</div>
-        `;
-        layoutGrid.appendChild(card);
-      });
+      teacherReferralList.innerHTML = referrals.map((referral) => `
+        <article class="teacher-referral-card">
+          <p class="teacher-referral-title">${escapeHTML(referral.studentName || "Student")} · ${escapeHTML(referral.category)} <span>${escapeHTML(referral.priority)}</span></p>
+          <p class="teacher-referral-meta">${escapeHTML(referral.className || "Class")} · ${escapeHTML(referral.teacherName || "Former teacher")} · ${escapeHTML(referral.status)}</p>
+          <p class="teacher-referral-details">${escapeHTML(referral.details)}${referral.resolutionNote ? `\nResolution: ${escapeHTML(referral.resolutionNote)}` : ""}</p>
+          ${referral.status === "open" ? `<div class="teacher-referral-tools"><input data-resolution-note="${escapeHTML(referral.id)}" maxlength="500" placeholder="Optional note for the teacher" aria-label="Resolution note"><button type="button" data-resolve-referral="${escapeHTML(referral.id)}">Mark resolved</button></div>` : ""}
+        </article>`).join("");
     }
 
     async function parseJsonResponse(response) {
@@ -678,19 +1158,6 @@
       }
     }
 
-    async function loadLayout() {
-      try {
-        const response = await fetch("/api/institution/layout", { credentials: "same-origin" });
-        const result = await parseJsonResponse(response);
-        if (!response.ok) throw new Error(result.error || "Unable to load layout.");
-        institutionType.value = result.type || "hostel";
-        layoutState = { type: result.type || "hostel", floors: Array.isArray(result.floors) ? result.floors : [] };
-        renderLayout();
-      } catch (error) {
-        setStatus(error.message, true);
-      }
-    }
-
     async function loadInstitutionWorkspace() {
       try {
         const response = await fetch("/api/auth/me", { credentials: "same-origin" });
@@ -701,17 +1168,24 @@
         }
         institutionName.textContent = session.institutionName || "Your Institution";
         const features = session.features || {};
+        institutionFeatures = features;
+        document.querySelectorAll("[data-overview-feature]").forEach((stat) => {
+          stat.hidden = !features[stat.dataset.overviewFeature];
+        });
+        document.querySelectorAll("[data-overview-any-feature]").forEach((stat) => {
+          stat.hidden = !stat.dataset.overviewAnyFeature.split(",").some((feature) => features[feature]);
+        });
         document.querySelectorAll("[data-requires-feature]").forEach((module) => {
           module.hidden = !features[module.dataset.requiresFeature];
         });
+        teacherReferralsPanel.hidden = true;
         document.querySelectorAll("[data-requires-any-feature]").forEach((module) => {
           module.hidden = !module.dataset.requiresAnyFeature.split(",").some((feature) => features[feature]);
         });
-        const layoutPanel = document.querySelector("#institution-layout-panel");
-        layoutPanel.hidden = !features.hostelManagement;
         await Promise.all([
           loadSetupChecklist(features),
-          features.hostelManagement ? loadLayout() : Promise.resolve()
+          loadPrincipalOverview(features),
+          ...(features.schoolOperations ? [loadPilotReadiness(), loadNotificationStatus()] : [])
         ]);
       } catch {
         window.location.replace("/institution-login.html");
@@ -729,6 +1203,92 @@
         });
       } finally {
         window.location.assign("/institution-login.html");
+      }
+    });
+
+    document.querySelector("#overview-refresh").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Refreshing...";
+      try {
+        await loadPrincipalOverview();
+      } finally {
+        button.disabled = false;
+        button.textContent = "Refresh overview";
+      }
+    });
+
+    document.querySelector("#teacher-referrals-refresh").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await loadPrincipalOverview();
+        teacherReferralStatus.textContent = "Teacher follow-ups refreshed.";
+      } catch (error) {
+        teacherReferralStatus.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#pilot-readiness-refresh").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await loadPilotReadiness();
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    pilotReadinessList.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-pilot-status]");
+      if (!button) return;
+      const card = button.closest("[data-pilot-gate]");
+      const note = card.querySelector("[data-pilot-note]");
+      if (!note.reportValidity()) return;
+
+      const buttons = card.querySelectorAll("button");
+      buttons.forEach((item) => { item.disabled = true; });
+      pilotReadinessError.hidden = true;
+      try {
+        const response = await fetch(`/api/institution/pilot-readiness/${encodeURIComponent(card.dataset.pilotGate)}`, {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: button.dataset.pilotStatus, evidenceNote: note.value })
+        });
+        const result = await parseJsonResponse(response);
+        if (!response.ok) throw new Error(result.error || "Unable to update pilot evidence.");
+        await loadPilotReadiness();
+      } catch (error) {
+        pilotReadinessError.textContent = error.message;
+        pilotReadinessError.hidden = false;
+      } finally {
+        buttons.forEach((item) => { item.disabled = false; });
+      }
+    });
+
+    teacherReferralList.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-resolve-referral]");
+      if (!button) return;
+      button.disabled = true;
+      teacherReferralStatus.textContent = "";
+      try {
+        const note = teacherReferralList.querySelector(`[data-resolution-note="${CSS.escape(button.dataset.resolveReferral)}"]`)?.value || "";
+        const response = await fetch(`/api/institution/teacher-referrals/${encodeURIComponent(button.dataset.resolveReferral)}`, {
+          method: "PATCH",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "resolved", resolutionNote: note })
+        });
+        const result = await parseJsonResponse(response);
+        if (!response.ok) throw new Error(result.error || "Unable to resolve the teacher follow-up.");
+        await loadPrincipalOverview();
+        teacherReferralStatus.textContent = "Teacher follow-up marked resolved.";
+      } catch (error) {
+        teacherReferralStatus.textContent = error.message;
+        button.disabled = false;
       }
     });
 

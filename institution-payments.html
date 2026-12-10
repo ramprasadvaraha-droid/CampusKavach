@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f7f3">
-  <meta name="description" content="Track monthly fees and payment reminders.">
+  <meta name="description" content="Track monthly fees, record manual collections, and review payment history.">
   <title>Payments | CampusKavach</title>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
@@ -14,6 +14,7 @@
   <style>
     :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f3; --line:#dbe5dd; --green:#0d5a48; --red:#a33c31; --amber:#94551c; }
     * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
     body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.34),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
     button:focus-visible,a:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
     .page { width:min(1320px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(16px,3vw,40px) 40px; }
@@ -22,6 +23,7 @@
     h1 { margin:0; font-size:32px; line-height:1.15; }
     .top-actions { display:flex; gap:9px; }
     .button { min-height:40px; padding:0 14px; border:1px solid #ccd8d1; border-radius:8px; background:#fff; color:#263b4c; font:600 12px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+    .button.primary { border-color:var(--green); background:var(--green); color:#fff; }
     .month-label { margin:20px 0 14px; color:#52677a; font-size:14px; text-align:right; }
     .provider-status { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:17px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
     .provider-status h2 { margin:0; font-size:17px; }
@@ -34,6 +36,8 @@
     .summary-item.pending { border-color:#f8d45e; background:#fffbed; color:#75330d; }
     .summary-label { display:block; font-size:13px; }
     .summary-value { display:block; margin-top:7px; font-size:26px; font-weight:800; }
+    .summary-link { width:max-content; color:inherit; text-decoration:none; }
+    .summary-link:hover { text-decoration:underline; text-underline-offset:3px; }
     .class-breakdown { margin:0 0 26px; }
     .class-breakdown h2 { margin:0 0 10px; font-size:18px; }
     .class-summary-list { display:grid; gap:8px; }
@@ -50,6 +54,10 @@
     .class-student-list { display:grid; }
     .class-student-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(100px,.7fr) minmax(100px,.7fr) auto; align-items:center; gap:12px; padding:12px 15px; border-bottom:1px solid var(--line); }
     .class-student-row:last-child { border-bottom:0; }
+    .student-filters { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(150px,.7fr) auto; align-items:end; gap:10px; padding:12px 15px; border-bottom:1px solid var(--line); background:#f8fbf8; }
+    .student-filter-field { display:flex; flex-direction:column; gap:5px; color:#52677a; font-size:9px; font-weight:700; }
+    .student-filter-field input,.student-filter-field select { width:100%; min-height:36px; padding:0 9px; border:1px solid #ccd8d1; border-radius:7px; background:#fff; color:var(--ink); font:500 11px Inter,sans-serif; }
+    .student-filter-count { color:var(--muted); font-size:9px; text-align:right; }
     .class-student-name { margin:0; font-size:12px; font-weight:700; overflow-wrap:anywhere; }
     .class-student-meta { margin:4px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
     .class-student-fee,.class-student-status { font-size:11px; font-weight:650; }
@@ -58,6 +66,27 @@
     .class-student-status.not-yet-due { color:var(--amber); }
     .class-student-status.no-fee { color:var(--muted); }
     .class-student-row .mark-paid { margin-top:0; white-space:nowrap; }
+    .view-fee-details { min-height:32px; padding:0 9px; border:1px solid #ccd8d1; border-radius:7px; background:#fff; color:#263b4c; font:600 10px Inter,sans-serif; cursor:pointer; }
+    .student-fee-actions { display:flex; align-items:center; justify-content:flex-end; gap:6px; flex-wrap:wrap; }
+    .fee-detail-dialog { width:min(560px,calc(100% - 28px)); max-height:min(85vh,720px); padding:0; overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); box-shadow:0 24px 70px rgba(15,23,42,.25); }
+    .fee-detail-dialog::backdrop { background:rgba(15,23,42,.48); }
+    .fee-detail-content { padding:22px; }
+    .fee-detail-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .fee-detail-header h2 { margin:0; font-size:20px; }
+    .fee-detail-close { min-height:34px; padding:0 10px; border:1px solid #ccd8d1; border-radius:7px; background:#fff; color:#263b4c; font:600 11px Inter,sans-serif; cursor:pointer; }
+    .fee-detail-id { margin:6px 0 0; color:var(--muted); font-size:12px; }
+    .fee-detail-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:18px 0; }
+    .fee-detail-item { min-width:0; padding:11px; border:1px solid var(--line); border-radius:8px; background:#fbfdfb; }
+    .fee-detail-item dt { color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+    .fee-detail-item dd { margin:5px 0 0; color:var(--ink); font-size:12px; font-weight:650; overflow-wrap:anywhere; }
+    .fee-detail-link { display:inline-flex; min-height:38px; align-items:center; padding:0 12px; border-radius:8px; background:var(--green); color:#fff; font-size:11px; font-weight:700; text-decoration:none; }
+    .payment-record-form { display:grid; gap:12px; margin-top:17px; }
+    .payment-record-field { display:flex; flex-direction:column; gap:6px; color:#52677a; font-size:11px; font-weight:700; }
+    .payment-record-field input,.payment-record-field select,.payment-record-field textarea { width:100%; min-height:40px; padding:9px 10px; border:1px solid #ccd8d1; border-radius:7px; background:#fff; color:var(--ink); font:500 12px Inter,sans-serif; }
+    .payment-record-field textarea { min-height:76px; resize:vertical; }
+    .payment-record-actions { display:flex; align-items:center; gap:10px; }
+    .payment-record-error { min-height:18px; margin:0; color:var(--red); font-size:11px; }
+    .payment-columns[hidden] { display:none; }
     .class-summary-details[hidden] { display:none; }
     .class-detail-error { padding:14px 15px; color:var(--red); font-size:12px; }
     .class-detail-error .item-button { min-height:28px; margin-left:6px; padding:0 9px; border:1px solid #e4c3bf; border-radius:6px; background:#fff; color:#943a31; font:600 11px Inter,sans-serif; cursor:pointer; }
@@ -84,7 +113,7 @@
     .page-status.error { color:var(--red); }
     .foot { margin-top:28px; color:#83929c; font-size:10px; text-align:center; }
     @media(max-width:760px) { .summary { grid-template-columns:1fr; gap:8px; } .summary-item { min-height:74px; } .payment-columns { grid-template-columns:1fr; gap:20px; } }
-    @media(max-width:700px) { .class-student-row { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .class-student-row .mark-paid { grid-column:2; grid-row:1 / span 3; } .class-student-fee,.class-student-status { font-size:10px; } }
+    @media(max-width:700px) { .student-filters { grid-template-columns:1fr; } .student-filter-count { text-align:left; } .class-student-row { grid-template-columns:minmax(0,1fr) auto; gap:8px; } .class-student-row .mark-paid { grid-column:2; grid-row:1 / span 3; } .class-student-row .student-fee-actions { grid-column:2; grid-row:1 / span 3; flex-direction:column; align-items:stretch; } .class-student-fee,.class-student-status { font-size:10px; } }
     @media(max-width:520px) { .page { padding:16px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; text-align:center; } .provider-status { flex-direction:column; } .provider-badge { text-align:left; } .payment-row { align-items:flex-start; flex-direction:column; gap:9px; } .payment-side { width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; } .mark-paid { margin-top:0; } .class-summary-row { gap:8px; padding:12px; } .class-student-row { padding:11px 12px; } .class-summary-amount { font-size:12px; } }
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
   </style>
@@ -92,8 +121,8 @@
 <body>
   <main class="page">
     <header class="topbar">
-      <div><p class="eyebrow" id="institution-name">Institution payments</p><h1>Payment status</h1></div>
-      <div class="top-actions"><a class="button" href="/institution-dashboard.html">Dashboard</a><button class="button" id="signout" type="button">Sign out</button></div>
+      <div><p class="eyebrow" id="institution-name">Institution payments</p><h1 id="payment-title">Payment status</h1></div>
+      <div class="top-actions"><a class="button" href="/institution-dashboard.html">Dashboard</a><a class="button" id="all-payments-link" href="/institution-payments.html" hidden>All payment activity</a><button class="button" id="signout" type="button">Sign out</button></div>
     </header>
 
     <p class="month-label" id="current-month">Loading billing cycle...</p>
@@ -105,19 +134,19 @@
 
     <section class="summary" aria-label="Payment summary">
       <div class="summary-item paid"><span class="summary-label">Paid dues</span><span class="summary-value" id="paid-count">0</span></div>
-      <div class="summary-item pending"><span class="summary-label">Unpaid dues</span><span class="summary-value" id="pending-count">0</span></div>
+      <div class="summary-item pending"><span class="summary-label">Unpaid dues</span><a class="summary-value summary-link" id="pending-count" href="/institution-payments.html?view=unpaid" aria-label="View unpaid dues by class">0</a></div>
       <div class="summary-item"><span class="summary-label">Outstanding balance</span><span class="summary-value" id="outstanding-total">₹0.00</span></div>
     </section>
 
     <section class="class-breakdown" aria-labelledby="class-summary-title">
       <h2 id="class-summary-title">Class-wise collection status</h2>
-      <p class="class-summary-meta">Select a class and section to view each student's fee status, amount due, and parent update.</p>
+      <p class="class-summary-meta" id="class-summary-copy">Select a class to view each student's fee status, amount due, and parent update.</p>
       <div class="class-summary-list" id="class-summary"><p class="empty">Loading class summary...</p></div>
     </section>
 
-    <div class="payment-columns">
+    <div class="payment-columns" id="payment-columns">
       <section class="payment-group paid" aria-labelledby="paid-heading">
-        <div class="group-heading"><h2 id="paid-heading">Paid</h2><span class="group-count" id="paid-total">0 dues</span></div>
+        <div class="group-heading"><h2 id="paid-heading">Payment history</h2><span class="group-count" id="paid-total">0 payments</span></div>
         <div class="payment-list" id="paid-list"><p class="empty">Loading payment records...</p></div>
       </section>
       <section class="payment-group pending" aria-labelledby="pending-heading">
@@ -125,17 +154,82 @@
         <div class="payment-list" id="pending-list"><p class="empty">Loading payment records...</p></div>
       </section>
     </div>
+    <dialog class="fee-detail-dialog" id="fee-detail-dialog" aria-labelledby="fee-detail-title">
+      <div class="fee-detail-content">
+        <header class="fee-detail-header">
+          <div><h2 id="fee-detail-title">Student fee details</h2><p class="fee-detail-id" id="fee-detail-student-id"></p></div>
+          <button class="fee-detail-close" id="fee-detail-close" type="button">Close</button>
+        </header>
+        <div id="fee-detail-body"></div>
+      </div>
+    </dialog>
+    <dialog class="fee-detail-dialog" id="payment-record-dialog" aria-labelledby="payment-record-title">
+      <div class="fee-detail-content">
+        <header class="fee-detail-header">
+          <div><h2 id="payment-record-title">Record a manual payment</h2><p class="fee-detail-id" id="payment-record-context"></p></div>
+          <button class="fee-detail-close" id="payment-record-close" type="button">Close</button>
+        </header>
+        <form class="payment-record-form" id="payment-record-form">
+          <label class="payment-record-field">Payment method
+            <select name="paymentMethod" required>
+              <option value="">Choose a method</option>
+              <option value="cash">Cash</option>
+              <option value="upi">UPI</option>
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="cheque">Cheque</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label class="payment-record-field">Transaction or receipt reference (optional)
+            <input name="reference" maxlength="120" autocomplete="off">
+          </label>
+          <label class="payment-record-field">Internal note (optional)
+            <textarea name="note" maxlength="500"></textarea>
+          </label>
+          <p class="payment-record-error" id="payment-record-error" role="status" aria-live="polite"></p>
+          <div class="payment-record-actions">
+            <button class="button" type="button" id="payment-record-cancel">Cancel</button>
+            <button class="button primary" type="submit">Save payment record</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
     <p class="page-status" id="page-status" role="status" aria-live="polite"></p>
-    <footer class="foot">Monthly fees are due on the joining-date anniversary. WhatsApp reminders repeat every 48 hours after the due date until marked paid.</footer>
+    <footer class="foot">Monthly fees are due on the joining-date anniversary. Manual collection records include amount, method, timestamp, and staff member; they do not represent online payment processing.</footer>
   </main>
   <script>
     const paidList = document.querySelector("#paid-list");
     const pendingList = document.querySelector("#pending-list");
     const classSummaryList = document.querySelector("#class-summary");
     const pageStatus = document.querySelector("#page-status");
+    const feeDetailDialog = document.querySelector("#fee-detail-dialog");
+    const feeDetailBody = document.querySelector("#fee-detail-body");
+    const paymentRecordDialog = document.querySelector("#payment-record-dialog");
+    const paymentRecordForm = document.querySelector("#payment-record-form");
+    const paymentRecordError = document.querySelector("#payment-record-error");
+    const unpaidView = new URLSearchParams(window.location.search).get("view") === "unpaid";
     const expandedClassGroups = new Set();
     const classStudentCache = new Map();
     const classStudentLoads = new Map();
+    const studentSearchByClass = new Map();
+    const dueFilterByClass = new Map();
+    let billingToday = "";
+    let activePaymentClassGroupKey = null;
+
+    if (unpaidView) {
+      document.querySelector("#payment-title").textContent = "Unpaid dues by class";
+      document.querySelector("#class-summary-title").textContent = "Classes with unpaid fees";
+      document.querySelector("#class-summary-copy").textContent =
+        "Choose a class to see students with unpaid dues, then select a student for fee details.";
+      document.querySelector("#payment-columns").hidden = true;
+      document.querySelector("#all-payments-link").hidden = false;
+      const unpaidCountLink = document.querySelector("#pending-count");
+      const staticUnpaidCount = document.createElement("span");
+      staticUnpaidCount.className = unpaidCountLink.className;
+      staticUnpaidCount.id = unpaidCountLink.id;
+      staticUnpaidCount.textContent = unpaidCountLink.textContent;
+      unpaidCountLink.replaceWith(staticUnpaidCount);
+    }
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -186,32 +280,50 @@
       const markPaid = payment.status === "pending"
         ? `<button class="mark-paid" type="button" data-mark-paid="${escapeHTML(payment.id)}">Mark paid</button>`
         : "";
-      const classText = payment.className ? ` · ${payment.className}${payment.sectionName ? ` / ${payment.sectionName}` : ""}` : "";
+      const classText = payment.className
+        ? ` · ${payment.className}${payment.sectionName ? ` / ${payment.sectionName}` : ""}`
+        : "";
       const archiveText = payment.archivedAt !== null && payment.archivedAt !== undefined ? " · Archived student record" : "";
       const parentResponse = payment.parentRemark || payment.expectedPaymentDate
         ? `<p class="payment-meta">Parent update: ${escapeHTML(payment.parentRemark || "No remark")}${payment.expectedPaymentDate ? ` · Expected ${escapeHTML(formatDate(payment.expectedPaymentDate))}` : ""}</p>`
         : "";
-      return `<article class="payment-row"><div><p class="student-name">${escapeHTML(payment.studentName)}</p><p class="student-meta">${escapeHTML(payment.studentId)}${escapeHTML(classText)}${escapeHTML(archiveText)} · Guardian: ${escapeHTML(payment.parentName || "Not recorded")}</p><p class="payment-meta due ${overdue ? "overdue" : payment.status === "pending" ? "upcoming" : ""}">${escapeHTML(dueText)}</p>${parentResponse}${reminderText}</div><div class="payment-side"><div class="amount">${escapeHTML(payment.amount)}</div>${markPaid}</div></article>`;
+      const methodLabels = {
+        cash: "Cash",
+        upi: "UPI",
+        bank_transfer: "Bank transfer",
+        cheque: "Cheque",
+        other: "Other",
+        unspecified: "Method not recorded",
+        legacy: "Legacy record · method not captured"
+      };
+      const paymentRecord = payment.status === "paid" && payment.paymentRecordId
+        ? `<p class="payment-meta">Collected ${escapeHTML(payment.paymentReceivedAt ? new Date(payment.paymentReceivedAt).toLocaleString() : "date not recorded")} · ${escapeHTML(methodLabels[payment.paymentMethod] || "Payment")}${payment.paymentReference ? ` · Reference: ${escapeHTML(payment.paymentReference)}` : ""}${payment.recordedBy ? ` · Recorded by ${escapeHTML(payment.recordedBy)}` : ""}${payment.paymentNote ? `<br>Note: ${escapeHTML(payment.paymentNote)}` : ""}</p>`
+        : "";
+      return `<article class="payment-row"><div><p class="student-name">${escapeHTML(payment.studentName)}</p><p class="student-meta">${escapeHTML(payment.studentId)}${escapeHTML(classText)}${escapeHTML(archiveText)} · Guardian: ${escapeHTML(payment.parentName || "Not recorded")}</p><p class="payment-meta due ${overdue ? "overdue" : payment.status === "pending" ? "upcoming" : ""}">${escapeHTML(dueText)}</p>${paymentRecord}${parentResponse}${reminderText}</div><div class="payment-side"><div class="amount">${escapeHTML(payment.amount)}</div>${markPaid}</div></article>`;
     }
 
     function renderClassSummary(summary) {
-      classSummaryList.innerHTML = summary.length ? summary.map((group) => {
+      const visibleSummary = unpaidView
+        ? summary.filter((group) => Number(group.unpaidDues) > 0)
+        : summary;
+      classSummaryList.innerHTML = visibleSummary.length ? visibleSummary.map((group) => {
         const notYetDue = group.notYetDueStudents ?? Math.max(0, group.studentCount - group.generatedDues - (group.noFeeStudents || 0));
         const noFeeStudents = group.noFeeStudents || 0;
         const key = group.classId && group.sectionId ? `${group.classId}:${group.sectionId}` : "";
         const expanded = key && expandedClassGroups.has(key);
+        const groupName = `${group.className}${group.sectionName ? ` / ${group.sectionName}` : ""}`;
         const feeCounts = `${group.studentCount} students · ${group.paidDues} paid · ${group.unpaidDues} unpaid · ${notYetDue} not yet due${noFeeStudents ? ` · ${noFeeStudents} no fee set` : ""}`;
         const trigger = key
           ? `<button class="class-summary-row" type="button" data-class-toggle="${escapeHTML(key)}" aria-controls="class-details-${escapeHTML(key)}" aria-expanded="${expanded ? "true" : "false"}">
-              <div><p class="class-summary-name">${escapeHTML(group.className)} · ${escapeHTML(group.sectionName)}<span class="class-summary-chevron" aria-hidden="true">⌄</span></p><p class="class-summary-meta">${escapeHTML(feeCounts)}</p></div>
+              <div><p class="class-summary-name">${escapeHTML(groupName)}<span class="class-summary-chevron" aria-hidden="true">⌄</span></p><p class="class-summary-meta">${escapeHTML(feeCounts)}</p></div>
               <div class="class-summary-amount">${escapeHTML(formatCurrency(group.outstandingPaise))}<br><span class="class-summary-meta">outstanding</span></div>
             </button>`
-          : `<div class="class-summary-row"><div><p class="class-summary-name">${escapeHTML(group.className)} · ${escapeHTML(group.sectionName)}</p><p class="class-summary-meta">${escapeHTML(feeCounts)}</p></div><div class="class-summary-amount">${escapeHTML(formatCurrency(group.outstandingPaise))}<br><span class="class-summary-meta">outstanding</span></div></div>`;
+          : `<div class="class-summary-row"><div><p class="class-summary-name">${escapeHTML(groupName)}</p><p class="class-summary-meta">${escapeHTML(feeCounts)}</p></div><div class="class-summary-amount">${escapeHTML(formatCurrency(group.outstandingPaise))}<br><span class="class-summary-meta">outstanding</span></div></div>`;
         const details = key
-          ? `<div class="class-summary-details" id="class-details-${escapeHTML(key)}" data-class-detail="${escapeHTML(key)}" ${expanded ? "" : "hidden"}>${expanded ? classStudentCache.has(key) ? renderClassStudents(classStudentCache.get(key)) : '<p class="empty">Loading student fee details...</p>' : ""}</div>`
+          ? `<div class="class-summary-details" id="class-details-${escapeHTML(key)}" data-class-detail="${escapeHTML(key)}" ${expanded ? "" : "hidden"}>${expanded ? classStudentCache.has(key) ? renderClassStudents(classStudentCache.get(key), key) : '<p class="empty">Loading student fee details...</p>' : ""}</div>`
           : "";
         return `<article class="class-summary-item">${trigger}${details}</article>`;
-      }).join("") : '<p class="empty">No students are assigned to a class yet.</p>';
+      }).join("") : `<p class="empty">${unpaidView ? "No classes currently have unpaid dues." : "No students are assigned to a class yet."}</p>`;
       for (const key of expandedClassGroups) {
         const detail = findClassDetail(key);
         if (detail && !classStudentCache.has(key)) void loadClassStudents(key);
@@ -222,34 +334,109 @@
       return [...classSummaryList.querySelectorAll("[data-class-detail]")].find((item) => item.dataset.classDetail === key) || null;
     }
 
-    function renderClassStudents(students) {
-      if (!students.length) return '<p class="empty">No active students are assigned to this section.</p>';
-      return `<div class="class-student-list">${students.map((student) => {
+    function renderClassStudents(students, classKey) {
+      const visibleStudents = unpaidView
+        ? students.filter((student) => student.feeStatus === "pending")
+        : students;
+      if (!visibleStudents.length) {
+        return `<p class="empty">${unpaidView ? "No students with unpaid dues in this class." : "No active students are assigned to this class."}</p>`;
+      }
+      const searchValue = studentSearchByClass.get(classKey) || "";
+      const dueFilterValue = dueFilterByClass.get(classKey) || "all";
+      const filters = unpaidView ? `
+        <div class="student-filters">
+          <label class="student-filter-field">Search this class
+            <input type="search" data-student-search value="${escapeHTML(searchValue)}" placeholder="Name or student ID" autocomplete="off">
+          </label>
+          <label class="student-filter-field">Due status
+            <select data-due-filter>
+              <option value="all" ${dueFilterValue === "all" ? "selected" : ""}>All unpaid</option>
+              <option value="overdue" ${dueFilterValue === "overdue" ? "selected" : ""}>Overdue</option>
+              <option value="today" ${dueFilterValue === "today" ? "selected" : ""}>Due today</option>
+              <option value="upcoming" ${dueFilterValue === "upcoming" ? "selected" : ""}>Upcoming</option>
+            </select>
+          </label>
+          <span class="student-filter-count" data-filter-count></span>
+        </div>
+        <p class="empty" data-filter-empty hidden>No students match these filters.</p>
+      ` : "";
+      return `${filters}<div class="class-student-list">${visibleStudents.map((student) => {
         const feeStatus = student.feeStatus;
         const statusLabel = feeStatus === "pending" ? "Unpaid" : feeStatus === "paid" ? "Paid" : feeStatus === "not_yet_due" ? "Not yet due" : "Fee not set";
         const statusClass = feeStatus === "pending" ? "pending" : feeStatus === "paid" ? "paid" : feeStatus === "not_yet_due" ? "not-yet-due" : "no-fee";
+        const dueState = student.dueDate && student.dueDate < billingToday
+          ? "overdue"
+          : student.dueDate === billingToday ? "today" : "upcoming";
         const amount = student.feeCycleId ? formatCurrency(student.dueAmountPaise) : student.monthlyFeePaise > 0 ? `${formatCurrency(student.monthlyFeePaise)} / month` : "—";
         const feeLabel = student.feeCycleId ? "Due this month" : student.monthlyFeePaise > 0 ? "Monthly fee" : "Fee";
-        const dueLabel = student.dueDate ? `Due ${formatDate(student.dueDate)}` : feeStatus === "not_yet_due" ? "No due this month" : "No due date";
+        const dueLabel = student.dueDate
+          ? dueState === "overdue" ? `Overdue since ${formatDate(student.dueDate)}` : dueState === "today" ? "Due today" : `Due ${formatDate(student.dueDate)}`
+          : feeStatus === "not_yet_due" ? "No due this month" : "No due date";
         const response = student.parentRemark || student.expectedPaymentDate
           ? `<p class="class-student-meta">Parent update: ${escapeHTML(student.parentRemark || "No remark")}${student.expectedPaymentDate ? ` · Expected ${escapeHTML(formatDate(student.expectedPaymentDate))}` : ""}</p>`
           : "";
         const markPaid = feeStatus === "pending"
           ? `<button class="mark-paid" type="button" data-mark-paid="${escapeHTML(student.feeCycleId)}">Mark paid</button>`
           : "";
-        return `<article class="class-student-row">
+        const detailButton = `<button class="view-fee-details" type="button" data-fee-student-details="${escapeHTML(student.id)}" data-fee-class-key="${escapeHTML(classKey)}">View details</button>`;
+        const actions = unpaidView
+          ? `<div class="student-fee-actions">${detailButton}${markPaid}</div>`
+          : markPaid;
+        return `<article class="class-student-row" data-student-row data-student-search-text="${escapeHTML(`${student.name} ${student.studentId}`.toLocaleLowerCase())}" data-due-state="${dueState}">
           <div><p class="class-student-name">${escapeHTML(student.name)}</p><p class="class-student-meta">${escapeHTML(student.studentId)} · Guardian: ${escapeHTML(student.parentName || "Not recorded")}</p>${response}</div>
           <div><span class="class-student-fee">${escapeHTML(amount)}</span><p class="class-student-meta">${feeLabel}</p></div>
           <div><span class="class-student-status ${statusClass}">${statusLabel}</span><p class="class-student-meta">${escapeHTML(dueLabel)}</p></div>
-          ${markPaid}
+          ${actions}
         </article>`;
       }).join("")}</div>`;
+    }
+
+    function applyStudentFilters(detail) {
+      const searchInput = detail.querySelector("[data-student-search]");
+      if (!searchInput) return;
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const dueFilter = detail.querySelector("[data-due-filter]").value;
+      let visibleCount = 0;
+      const rows = [...detail.querySelectorAll("[data-student-row]")];
+      rows.forEach((row) => {
+        const matchesSearch = row.dataset.studentSearchText.includes(query);
+        const matchesDue = dueFilter === "all" || row.dataset.dueState === dueFilter;
+        row.hidden = !matchesSearch || !matchesDue;
+        if (!row.hidden) visibleCount += 1;
+      });
+      detail.querySelector("[data-filter-count]").textContent =
+        `${visibleCount} of ${rows.length} unpaid student${rows.length === 1 ? "" : "s"}`;
+      detail.querySelector("[data-filter-empty]").hidden = visibleCount > 0;
+    }
+
+    function showStudentFeeDetails(student, classKey) {
+      const [classId] = classKey.split(":");
+      document.querySelector("#fee-detail-student-id").textContent = student.studentId;
+      const fields = [
+        ["Name", student.name],
+        ["Guardian", student.parentName || "Not recorded"],
+        ["Fee due", student.dueAmountPaise ? formatCurrency(student.dueAmountPaise) : "—"],
+        ["Due date", student.dueDate ? formatDate(student.dueDate) : "—"],
+        ["Monthly fee", student.monthlyFeePaise ? `${formatCurrency(student.monthlyFeePaise)} / month` : "—"],
+        ["Parent update", student.parentRemark || "No update recorded"],
+        ["Expected payment", student.expectedPaymentDate ? formatDate(student.expectedPaymentDate) : "Not provided"]
+      ];
+      feeDetailBody.innerHTML = `
+        <dl class="fee-detail-list">
+          ${fields.map(([label, value]) => `<div class="fee-detail-item"><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`).join("")}
+        </dl>
+        <a class="fee-detail-link" href="/student-detail.html?${new URLSearchParams({ id: student.id, classId })}">Open full student record</a>
+      `;
+      feeDetailDialog.showModal();
     }
 
     async function loadClassStudents(key) {
       if (classStudentCache.has(key)) {
         const detail = findClassDetail(key);
-        if (detail) detail.innerHTML = renderClassStudents(classStudentCache.get(key));
+        if (detail) {
+          detail.innerHTML = renderClassStudents(classStudentCache.get(key), key);
+          if (unpaidView) applyStudentFilters(detail);
+        }
         return;
       }
       if (classStudentLoads.has(key)) return classStudentLoads.get(key);
@@ -259,7 +446,10 @@
         .then((result) => {
           classStudentCache.set(key, result.students);
           const detail = findClassDetail(key);
-          if (detail) detail.innerHTML = renderClassStudents(result.students);
+          if (detail) {
+            detail.innerHTML = renderClassStudents(result.students, key);
+            if (unpaidView) applyStudentFilters(detail);
+          }
         })
         .catch((error) => {
           const detail = findClassDetail(key);
@@ -271,6 +461,7 @@
     }
 
     function renderPayments(result) {
+      billingToday = result.today;
       const paid = result.payments.filter((payment) => payment.status === "paid");
       const pending = result.payments.filter((payment) => payment.status === "pending");
       const balance = pending.reduce((total, payment) => total + payment.amountPaise, 0);
@@ -279,11 +470,14 @@
       document.querySelector("#paid-count").textContent = String(paid.length);
       document.querySelector("#pending-count").textContent = String(pending.length);
       document.querySelector("#outstanding-total").textContent = formatCurrency(balance);
-      document.querySelector("#paid-total").textContent = `${paid.length} ${paid.length === 1 ? "due" : "dues"}`;
+      document.querySelector("#paid-total").textContent = `${paid.length} ${paid.length === 1 ? "payment" : "payments"}`;
       document.querySelector("#pending-total").textContent = `${pending.length} ${pending.length === 1 ? "due" : "dues"}`;
-      paidList.innerHTML = paid.length ? paid.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No paid fee cycles yet.</p>';
+      paidList.innerHTML = paid.length ? paid.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No recorded payments yet.</p>';
       pendingList.innerHTML = pending.length ? pending.map((payment) => renderPayment(payment, result.today)).join("") : '<p class="empty">No unpaid fee cycles.</p>';
       renderClassSummary(result.classSummary || []);
+      if (unpaidView) {
+        classSummaryList.querySelectorAll("[data-class-detail]").forEach(applyStudentFilters);
+      }
 
       const providerBadge = document.querySelector("#provider-badge");
       providerBadge.textContent = result.whatsappConfigured ? "Credentials configured" : "Credentials not configured";
@@ -309,27 +503,61 @@
       }
     }
 
-    async function recordPayment(button, classGroupKey = null) {
+    let activePaymentButton = null;
+
+    function openPaymentRecord(button, classGroupKey = null) {
+      activePaymentButton = button;
+      activePaymentClassGroupKey = classGroupKey;
+      const row = button.closest(".payment-row, .class-student-row");
+      const studentName = row?.querySelector(".student-name, .class-student-name")?.textContent?.trim() || "Student fee";
+      const amount = row?.querySelector(".amount, .class-student-fee")?.textContent?.trim() || "";
+      document.querySelector("#payment-record-context").textContent = `${studentName}${amount ? ` · ${amount}` : ""} · record the school's manual collection`;
+      paymentRecordForm.dataset.feeCycleId = button.dataset.markPaid;
+      paymentRecordForm.reset();
+      paymentRecordError.textContent = "";
       button.disabled = true;
-      try {
-        await requestJson(`/api/institution/payments/${encodeURIComponent(button.dataset.markPaid)}/mark-paid`, {
-          method: "POST",
-          body: "{}"
-        });
-        if (classGroupKey) classStudentCache.delete(classGroupKey);
-        pageStatus.classList.remove("error");
-        pageStatus.textContent = "Payment recorded.";
-        await loadPayments();
-      } catch (error) {
-        pageStatus.textContent = error.message;
-        pageStatus.classList.add("error");
-        button.disabled = false;
-      }
+      paymentRecordDialog.showModal();
     }
 
-    document.querySelector("#pending-list").addEventListener("click", async (event) => {
+    paymentRecordDialog.addEventListener("close", () => {
+      if (activePaymentButton) activePaymentButton.disabled = false;
+      activePaymentButton = null;
+      activePaymentClassGroupKey = null;
+    });
+
+    paymentRecordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submitButton = paymentRecordForm.querySelector("button[type=submit]");
+      submitButton.disabled = true;
+      paymentRecordError.textContent = "";
+      try {
+        const formData = new FormData(paymentRecordForm);
+        await requestJson(`/api/institution/payments/${encodeURIComponent(paymentRecordForm.dataset.feeCycleId)}/mark-paid`, {
+          method: "POST",
+          body: JSON.stringify({
+            paymentMethod: formData.get("paymentMethod"),
+            reference: formData.get("reference"),
+            note: formData.get("note")
+          })
+        });
+        if (activePaymentClassGroupKey) classStudentCache.delete(activePaymentClassGroupKey);
+        pageStatus.classList.remove("error");
+        pageStatus.textContent = "Payment and collection details recorded.";
+        paymentRecordDialog.close();
+        await loadPayments();
+      } catch (error) {
+        paymentRecordError.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+
+    document.querySelector("#payment-record-close").addEventListener("click", () => paymentRecordDialog.close());
+    document.querySelector("#payment-record-cancel").addEventListener("click", () => paymentRecordDialog.close());
+
+    document.querySelector("#pending-list").addEventListener("click", (event) => {
       const button = event.target.closest("[data-mark-paid]");
-      if (button) await recordPayment(button);
+      if (button) openPaymentRecord(button);
     });
 
     classSummaryList.addEventListener("click", (event) => {
@@ -341,7 +569,15 @@
       const paymentButton = event.target.closest("[data-mark-paid]");
       if (paymentButton) {
         const detail = paymentButton.closest("[data-class-detail]");
-        void recordPayment(paymentButton, detail?.dataset.classDetail || null);
+        openPaymentRecord(paymentButton, detail?.dataset.classDetail || null);
+        return;
+      }
+      const studentDetailsButton = event.target.closest("[data-fee-student-details]");
+      if (studentDetailsButton) {
+        const student = [...classStudentCache.values()]
+          .flat()
+          .find((item) => item.id === studentDetailsButton.dataset.feeStudentDetails);
+        if (student) showStudentFeeDetails(student, studentDetailsButton.dataset.feeClassKey);
         return;
       }
       const trigger = event.target.closest("[data-class-toggle]");
@@ -360,6 +596,26 @@
       detail.hidden = false;
       void loadClassStudents(key);
     });
+
+    classSummaryList.addEventListener("input", (event) => {
+      if (!event.target.matches("[data-student-search]")) return;
+      const detail = event.target.closest("[data-class-detail]");
+      if (detail) {
+        studentSearchByClass.set(detail.dataset.classDetail, event.target.value);
+        applyStudentFilters(detail);
+      }
+    });
+
+    classSummaryList.addEventListener("change", (event) => {
+      if (!event.target.matches("[data-due-filter]")) return;
+      const detail = event.target.closest("[data-class-detail]");
+      if (detail) {
+        dueFilterByClass.set(detail.dataset.classDetail, event.target.value);
+        applyStudentFilters(detail);
+      }
+    });
+
+    document.querySelector("#fee-detail-close").addEventListener("click", () => feeDetailDialog.close());
 
     document.querySelector("#signout").addEventListener("click", async (event) => {
       event.currentTarget.disabled = true;

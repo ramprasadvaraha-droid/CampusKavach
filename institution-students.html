@@ -168,11 +168,11 @@
       </div>
       <div class="field" data-feature="schoolOperations">
         <label for="roster-section">Section</label>
-        <select id="roster-section" disabled><option value="">Choose a class first</option></select>
+        <select id="roster-section" disabled><option value="">Select a section</option></select>
       </div>
       <label class="archive-filter"><input type="checkbox" id="include-archived">Show archived students</label>
-      <p class="roster-hint" id="roster-hint" aria-live="polite" data-feature="schoolOperations">Select a class, then a section, to view its students.</p>
-      <a class="manage-classes-link" href="/institution-school.html" data-feature="schoolOperations">Manage classes and sections</a>
+      <p class="roster-hint" id="roster-hint" aria-live="polite" data-feature="schoolOperations">Select a class to view its students.</p>
+      <a class="manage-classes-link" href="/institution-school.html" data-feature="schoolOperations">Manage classes</a>
     </section>
 
     <section class="stats" aria-label="Student attendance summary">
@@ -194,7 +194,7 @@
         <div class="field"><label for="student-id">Student ID</label><input id="student-id" name="studentId" type="text" placeholder="e.g. STU-1001" required></div>
         <div class="field" data-feature="locationMonitoring"><label for="student-ble-tag">BLE tag ID (optional)</label><input id="student-ble-tag" name="bleTagId" type="text" maxlength="128" placeholder="ID printed on the student's BLE tag"></div>
         <div class="field" data-feature="schoolOperations"><label for="student-class">Class</label><select id="student-class" name="classId" required disabled><option value="">Select a roster class</option></select></div>
-        <div class="field" data-feature="schoolOperations"><label for="student-section">Section</label><select id="student-section" name="sectionId" required disabled><option value="">Select a roster section</option></select></div>
+        <div class="field" data-feature="schoolOperations"><label for="student-section">Section</label><select id="student-section" name="sectionId" required disabled><option value="">Select a section</option></select></div>
         <div class="field"><label for="student-joining-date">Joining date</label><input id="student-joining-date" name="joiningDate" type="date" required></div>
         <div class="field" data-feature="feeManagement"><label for="student-monthly-fee">Monthly fee (INR)</label><input id="student-monthly-fee" name="monthlyFee" type="number" min="0.01" step="0.01" placeholder="6500.00" required></div>
         <div class="field"><label for="student-parent-name">Parent / guardian name</label><input id="student-parent-name" name="studentParentName" type="text" placeholder="Enter parent or guardian name"></div>
@@ -209,7 +209,7 @@
 
     <section class="csv-import" aria-labelledby="csv-import-title">
       <h3 class="csv-import-heading" id="csv-import-title">Import students from CSV</h3>
-      <p class="csv-import-copy">Choose the class and section above first. Every imported row will be assigned to that selection. Imports are limited to 200 rows; room assignments and reminder consent must be managed separately.</p>
+      <p class="csv-import-copy">Choose a class above first. Every imported row will be assigned to that class. Imports are limited to 200 rows; room assignments and reminder consent must be managed separately.</p>
       <div class="csv-import-actions">
         <button class="button" id="download-csv-template" type="button">Download CSV template</button>
         <label class="csv-file-label" for="student-csv-file">Choose CSV file
@@ -329,14 +329,12 @@
       document.querySelector("#outside-count").textContent = String(outside);
       document.querySelector("#registered-count").textContent = `${students.length} ${students.length === 1 ? "student" : "students"}`;
 
-      if (institutionFeatures.schoolOperations && !rosterSection.value) {
+      if (institutionFeatures.schoolOperations && !rosterClass.value) {
         const selectedClass = rosterClass.value;
         rosterHint.textContent = selectedClass === "__unassigned__"
-          ? "Unassigned students are shown here. Open a student record to assign a class and section."
-          : selectedClass
-            ? "Choose a section to view its students."
-            : "Select a class, then a section, to view its students.";
-        studentList.innerHTML = '<p class="empty-state">Choose a class and section to view students.</p>';
+          ? "Select a class to view its students."
+          : "Select a class to view its students.";
+        studentList.innerHTML = '<p class="empty-state">Choose a class to view students.</p>';
         return;
       }
 
@@ -345,8 +343,8 @@
         : "Use Archive to remove a student from active operations without deleting their history.";
       if (!students.length) {
         studentList.innerHTML = includeArchived.checked
-          ? '<p class="empty-state">No students found in this section.</p>'
-          : '<p class="empty-state">No active students in this section yet. Add the first student here.</p>';
+          ? '<p class="empty-state">No students found in this class.</p>'
+          : '<p class="empty-state">No active students in this class yet. Add the first student here.</p>';
         return;
       }
 
@@ -355,7 +353,6 @@
         const detailParams = new URLSearchParams({
           id: student.id,
           classId: rosterClass.value,
-          sectionId: rosterSection.value,
           includeArchived: String(includeArchived.checked)
         });
         return `
@@ -363,7 +360,7 @@
           <div>
             <div class="student-name">${escapeHTML(student.name)}</div>
             <div class="student-id">${escapeHTML(student.studentId)}</div>
-            ${institutionFeatures.schoolOperations ? `<div class="student-room">${escapeHTML(schoolClasses.find((schoolClass) => schoolClass.id === student.classId)?.name || "Class unassigned")}${student.sectionId ? ` · ${escapeHTML(schoolClasses.flatMap((schoolClass) => schoolClass.sections).find((section) => section.id === student.sectionId)?.name || "Section unassigned")}` : ""}</div>` : ""}
+            ${institutionFeatures.schoolOperations ? `<div class="student-room">${escapeHTML(schoolClasses.find((schoolClass) => schoolClass.id === student.classId)?.name || "Class unassigned")} · ${escapeHTML(schoolClasses.flatMap((schoolClass) => schoolClass.sections).find((section) => section.id === student.sectionId)?.name || "Section unassigned")}</div>` : ""}
             ${institutionFeatures.hostelManagement ? `<div class="student-room">${escapeHTML(student.room || "Room unassigned")}</div>` : ""}
             <div class="student-joined">Joined ${escapeHTML(student.joiningDate || "Date not set")}</div>
           </div>
@@ -442,18 +439,18 @@
       }
       const schoolClass = schoolClasses.find((item) => item.id === rosterClass.value);
       const section = schoolClass?.sections.find((item) => item.id === rosterSection.value);
-      if (!schoolClass || !section) return null;
+      if (!section) return null;
       return {
         classId: schoolClass.id,
         sectionId: section.id,
-        description: `Import target: ${schoolClass.name} · ${section.name}.`
+        description: `Import target: ${schoolClass.name} — ${section.name}.`
       };
     }
 
     function updateCsvImportContext() {
       const assignment = csvAssignment();
       csvImportContext.textContent = assignment?.description
-        || "Select a class and section above to choose the import target.";
+        || "Select a class above to choose the import target.";
     }
 
     function downloadCsvTemplate() {
@@ -517,7 +514,7 @@
         if (!file.name.toLowerCase().endsWith(".csv")) throw new Error("Choose a .csv file.");
         if (file.size > 2 * 1024 * 1024) throw new Error("CSV files must be 2 MB or smaller.");
         const assignment = csvAssignment();
-        if (!assignment) throw new Error("Select a class and section before importing students.");
+        if (!assignment) throw new Error("Select a class before importing students.");
         const existing = await requestJson("/api/institution/students?includeArchived=true");
         const prepared = prepareStudentCsvImport(await file.text(), {
           features: institutionFeatures,
@@ -527,11 +524,10 @@
           selectedSectionId: assignment.sectionId
         });
         const schoolClass = schoolClasses.find((item) => item.id === assignment.classId);
-        const section = schoolClass?.sections.find((item) => item.id === assignment.sectionId);
         csvImportState = {
           ...prepared,
           targetDescription: institutionFeatures.schoolOperations
-            ? `Target: ${schoolClass.name} · ${section.name}.`
+            ? `Target: ${schoolClass.name}.`
             : assignment.description
         };
         csvPreviewPanel.hidden = false;
@@ -589,7 +585,7 @@
 
       if (institutionFeatures.schoolOperations && csvImportState.targetClassId) {
         rosterClass.value = csvImportState.targetClassId;
-        renderRosterSections(csvImportState.targetSectionId);
+        renderRosterClass();
       }
       try {
         renderStudents(await loadStudents());
@@ -648,13 +644,13 @@
         const result = await requestJson(`/api/institution/students?${params}`);
         return result.students;
       }
-      if (!rosterSection.value) return [];
+      if (rosterClass.value !== "__unassigned__" && !rosterClass.value) return [];
       const params = new URLSearchParams({ includeArchived: String(includeArchived.checked) });
       if (rosterClass.value === "__unassigned__") {
         params.set("unassigned", "true");
       } else {
         params.set("classId", rosterClass.value);
-        params.set("sectionId", rosterSection.value);
+        if (rosterSection.value) params.set("sectionId", rosterSection.value);
       }
       const result = await requestJson(`/api/institution/students?${params}`);
       return result.students;
@@ -662,41 +658,49 @@
 
     function syncRegistrationAssignment() {
       const selectedClass = schoolClasses.find((schoolClass) => schoolClass.id === rosterClass.value);
-      const selectedSection = selectedClass?.sections.find((section) => section.id === rosterSection.value);
-      const canAdd = !institutionFeatures.schoolOperations || Boolean(selectedClass && selectedSection);
+      const canAdd = !institutionFeatures.schoolOperations || Boolean(selectedClass?.defaultSectionId);
       registrationToggle.disabled = !canAdd;
       studentClass.closest(".field").hidden = !institutionFeatures.schoolOperations;
-      studentSection.closest(".field").hidden = !institutionFeatures.schoolOperations;
       studentClass.innerHTML = schoolClasses.map((schoolClass) =>
         `<option value="${escapeHTML(schoolClass.id)}">${escapeHTML(schoolClass.name)}</option>`
       ).join("");
-      studentSection.innerHTML = selectedClass
-        ? selectedClass.sections.map((section) => `<option value="${escapeHTML(section.id)}">${escapeHTML(section.name)}</option>`).join("")
-        : '<option value="">Select a roster section</option>';
-      studentClass.value = selectedClass?.id || "";
-      studentSection.value = selectedSection?.id || "";
+      if (!schoolClasses.some((schoolClass) => schoolClass.id === studentClass.value)) {
+        studentClass.value = selectedClass?.id || "";
+      }
+      const registrationClass = schoolClasses.find((schoolClass) => schoolClass.id === studentClass.value);
+      const previousSectionId = studentSection.value;
+      studentSection.innerHTML = registrationClass?.sections.map((section) =>
+        `<option value="${escapeHTML(section.id)}">${escapeHTML(section.name)}</option>`
+      ).join("") || '<option value="">Select a section</option>';
+      studentSection.value = registrationClass?.sections.some((section) => section.id === previousSectionId)
+        ? previousSectionId
+        : registrationClass?.defaultSectionId || "";
+      studentSection.disabled = !registrationClass?.sections.length;
       updateCsvImportContext();
     }
 
-    function renderRosterSections(preferredSectionId = "") {
-      const selectedClass = schoolClasses.find((schoolClass) => schoolClass.id === rosterClass.value);
+    function renderRosterClass() {
       if (rosterClass.value === "__unassigned__") {
-        rosterSection.disabled = false;
-        rosterSection.innerHTML = '<option value="__unassigned__">No class or section assigned</option>';
-        rosterSection.value = "__unassigned__";
-      } else if (!selectedClass) {
-        rosterSection.disabled = true;
-        rosterSection.innerHTML = '<option value="">Choose a class first</option>';
-      } else if (!selectedClass.sections.length) {
-        rosterSection.disabled = true;
-        rosterSection.innerHTML = '<option value="">Create a section for this class first</option>';
+        rosterHint.textContent = "Showing students who are not assigned to a class.";
+      } else if (!rosterClass.value) {
+        rosterHint.textContent = "Select a class to view its students.";
       } else {
-        rosterSection.disabled = false;
-        rosterSection.innerHTML = `<option value="">Choose a section</option>${selectedClass.sections.map((section) => `<option value="${escapeHTML(section.id)}">${escapeHTML(section.name)}</option>`).join("")}`;
-        if (selectedClass.sections.some((section) => section.id === preferredSectionId)) {
-          rosterSection.value = preferredSectionId;
-        }
+        const selectedClass = schoolClasses.find((item) => item.id === rosterClass.value);
+        const selectedSectionId = rosterSection.value || initialRosterParams.get("sectionId");
+        const sections = selectedClass?.sections || [];
+        rosterSection.innerHTML = sections.map((section) =>
+          `<option value="${escapeHTML(section.id)}">${escapeHTML(section.name)}</option>`
+        ).join("");
+        rosterSection.value = sections.some((section) => section.id === selectedSectionId)
+          ? selectedSectionId
+          : selectedClass?.defaultSectionId || "";
+        rosterSection.disabled = !sections.length;
+        const sectionName = sections.find((section) => section.id === rosterSection.value)?.name;
+        rosterHint.textContent = `Showing ${selectedClass?.name || "class"}${sectionName ? ` · ${sectionName}` : ""}. Archive preserves student history.`;
       }
+      studentClass.value = schoolClasses.some((schoolClass) => schoolClass.id === rosterClass.value)
+        ? rosterClass.value
+        : "";
       syncRegistrationAssignment();
     }
 
@@ -708,12 +712,11 @@
       }
       const result = await requestJson("/api/institution/classes");
       const selectedClassId = rosterClass.value || initialRosterParams.get("classId") || "";
-      const selectedSectionId = rosterSection.value || initialRosterParams.get("sectionId") || "";
       schoolClasses = result.classes;
       rosterClass.innerHTML = `<option value="">Select a class</option>${schoolClasses.map((schoolClass) => `<option value="${escapeHTML(schoolClass.id)}">${escapeHTML(schoolClass.name)}</option>`).join("")}<option value="__unassigned__">Unassigned students</option>`;
       const validClass = schoolClasses.some((schoolClass) => schoolClass.id === selectedClassId);
       rosterClass.value = validClass ? selectedClassId : selectedClassId === "__unassigned__" ? "__unassigned__" : "";
-      renderRosterSections(selectedSectionId);
+      renderRosterClass();
     }
 
     function formatAlertTime(timestamp) {
@@ -899,7 +902,16 @@
     loadInstitution();
     setDefaultJoiningDate();
     rosterClass.addEventListener("change", async () => {
-      renderRosterSections();
+      rosterSection.value = "";
+      renderRosterClass();
+      try {
+        renderStudents(await loadStudents());
+      } catch (error) {
+        rosterHint.textContent = error.message;
+      }
+    });
+    rosterClass.addEventListener("change", async () => {
+      syncRegistrationAssignment();
       try {
         renderStudents(await loadStudents());
       } catch (error) {
@@ -913,6 +925,10 @@
       } catch (error) {
         rosterHint.textContent = error.message;
       }
+    });
+    studentClass.addEventListener("change", () => {
+      studentSection.value = "";
+      syncRegistrationAssignment();
     });
     includeArchived.addEventListener("change", async () => {
       try {

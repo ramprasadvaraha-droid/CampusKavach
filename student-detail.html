@@ -175,7 +175,7 @@
           </div>
           <div class="field">
             <label for="detail-section">Section</label>
-            <select id="detail-section" name="sectionId" disabled><option value="">Choose a class first</option></select>
+            <select id="detail-section" name="sectionId" disabled><option value="">Select a section</option></select>
           </div>
         </div>
 
@@ -298,22 +298,6 @@
       renderBedNumbers(currentStudent.bedNumber);
     }
 
-    function renderSectionChoices(selectedSectionId = "") {
-      const selectedClass = schoolClasses.find((schoolClass) => schoolClass.id === classInput.value);
-      sectionInput.replaceChildren(new Option(selectedClass ? "Choose a section" : "Choose a class first", ""));
-      if (!selectedClass) {
-        sectionInput.disabled = true;
-        return;
-      }
-      for (const section of selectedClass.sections) {
-        sectionInput.add(new Option(section.name, section.id));
-      }
-      sectionInput.disabled = Boolean(currentStudent?.archivedAt) || selectedClass.sections.length === 0;
-      if (selectedClass.sections.some((section) => section.id === selectedSectionId)) {
-        sectionInput.value = selectedSectionId;
-      }
-    }
-
     async function loadClassChoices() {
       const { classes } = await requestJson("/api/institution/classes");
       schoolClasses = classes;
@@ -322,8 +306,20 @@
         classInput.add(new Option(schoolClass.name, schoolClass.id));
       }
       classInput.value = currentStudent.classId || "";
+      syncSectionChoices(currentStudent.sectionId);
       classInput.disabled = Boolean(currentStudent.archivedAt);
-      renderSectionChoices(currentStudent.sectionId || "");
+    }
+
+    function syncSectionChoices(selectedSectionId = "") {
+      const schoolClass = schoolClasses.find((item) => item.id === classInput.value);
+      sectionInput.replaceChildren(new Option("Select a section", ""));
+      for (const section of schoolClass?.sections || []) {
+        sectionInput.add(new Option(section.name, section.id));
+      }
+      sectionInput.value = (schoolClass?.sections || []).some((section) => section.id === selectedSectionId)
+        ? selectedSectionId
+        : schoolClass?.defaultSectionId || "";
+      sectionInput.disabled = Boolean(currentStudent.archivedAt) || !(schoolClass?.sections.length);
     }
 
     function studentListUrl() {
@@ -389,8 +385,6 @@
     });
 
     roomInput.addEventListener("change", () => renderBedNumbers());
-    classInput.addEventListener("change", () => renderSectionChoices());
-
     deleteButton.addEventListener("click", async () => {
       if (!currentStudent) return;
       const restoring = deleteButton.dataset.action === "restore";
@@ -409,6 +403,8 @@
         setStatus(error.message, true);
       }
     });
+
+    classInput.addEventListener("change", () => syncSectionChoices());
 
     detailForm.addEventListener("submit", async (event) => {
       event.preventDefault();

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Secure sign-in for CampusKavach class teachers.">
+  <title>Teacher Sign In | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f3; --line:#dbe5dd; --green:#0d5a48; --red:#a33c31; }
+    * { box-sizing:border-box; }
+    body { min-width:320px; min-height:100vh; display:grid; place-items:center; margin:0; padding:24px; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.45),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; }
+    .card { width:min(440px,100%); padding:30px; border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 18px 48px rgba(24,57,39,.08); }
+    .eyebrow { margin:0 0 8px; color:#567269; font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { margin:0; font-size:26px; letter-spacing:-.7px; }
+    .copy { margin:9px 0 22px; color:var(--muted); font-size:13px; line-height:1.6; }
+    form { display:grid; gap:13px; }
+    label { display:grid; gap:6px; color:#354a5a; font-size:12px; font-weight:700; }
+    input { width:100%; min-height:43px; padding:10px 12px; border:1px solid #cad6d0; border-radius:8px; background:white; color:var(--ink); font:14px Inter,sans-serif; }
+    button { min-height:43px; padding:0 14px; border:1px solid var(--green); border-radius:8px; background:var(--green); color:white; font:700 13px Inter,sans-serif; cursor:pointer; }
+    button:disabled { opacity:.65; cursor:wait; }
+    .status { min-height:20px; margin:12px 0 0; color:var(--red); font-size:12px; line-height:1.5; }
+    .hint { margin:0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .back { display:inline-block; margin-top:18px; color:var(--green); font-size:12px; font-weight:700; text-decoration:none; }
+    [hidden] { display:none !important; }
+    @media(max-width:480px) { body { padding:14px; } .card { padding:22px; } h1 { font-size:23px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">CampusKavach · Educator</p>
+    <section id="login-view">
+      <h1>Teacher sign in</h1>
+      <p class="copy">Sign in to view your assigned sections, take attendance, enter subject results, import marks by CSV, and review draft rankings. The principal finalizes term results.</p>
+      <form id="login-form">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="status" id="login-status" role="status" aria-live="polite"></p>
+      <a class="back" href="/institution-login.html">Institution staff sign in</a>
+    </section>
+    <section id="setup-view" hidden>
+      <h1>Set up your teacher account</h1>
+      <p class="copy">Create a password using the one-time setup link shared by your principal.</p>
+      <form id="setup-form">
+        <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+        <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+        <p class="hint">Use 8–128 characters, including an uppercase letter, a number, and a symbol.</p>
+        <button type="submit">Create account</button>
+      </form>
+      <p class="status" id="setup-status" role="status" aria-live="polite"></p>
+      <a class="back" href="/teacher-login.html">Back to sign in</a>
+    </section>
+  </main>
+  <script>
+    const setupToken = new URLSearchParams(window.location.search).get("setup") || "";
+    const loginView = document.querySelector("#login-view");
+    const setupView = document.querySelector("#setup-view");
+
+    async function requestJson(path, body) {
+      const response = await fetch(path, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    if (setupToken) {
+      loginView.hidden = true;
+      setupView.hidden = false;
+    }
+
+    document.querySelector("#login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      document.querySelector("#login-status").textContent = "";
+      try {
+        const values = Object.fromEntries(new FormData(form).entries());
+        await requestJson("/api/auth/teacher/login", values);
+        window.location.assign("/teacher-portal.html");
+      } catch (error) {
+        document.querySelector("#login-status").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#setup-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      const values = Object.fromEntries(new FormData(form).entries());
+      const status = document.querySelector("#setup-status");
+      status.textContent = "";
+      if (values.password !== values.confirmation) {
+        status.textContent = "The passwords do not match.";
+        return;
+      }
+      button.disabled = true;
+      try {
+        await requestJson("/api/auth/teacher/setup", { token: setupToken, password: values.password });
+        window.location.assign("/teacher-portal.html");
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

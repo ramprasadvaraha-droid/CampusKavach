@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Class teacher workspace for attendance, term marks and rankings, student progress, family announcements, and principal follow-ups.">
+  <title>Teacher Workspace | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --paper:#f4f7f3; --line:#dbe5dd; --green:#0d5a48; --red:#a33c31; --amber:#94551c; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.34),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(56,189,248,.78); outline-offset:3px; }
+    .page { width:min(1200px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(16px,3vw,40px) 40px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line); }
+    .eyebrow { margin:0 0 6px; color:#567269; font-size:10px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+    h1 { margin:0; font-size:30px; line-height:1.15; }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .button { min-height:40px; padding:0 13px; border:1px solid #ccd8d1; border-radius:8px; background:#fff; color:#263b4c; font:600 12px Inter,sans-serif; cursor:pointer; }
+    .button.primary { border-color:var(--green); background:var(--green); color:#fff; }
+    .button:disabled { opacity:.6; cursor:wait; }
+    .section-picker { display:flex; align-items:center; gap:8px; margin-top:17px; }
+    .section-picker label { color:#354a5a; font-size:12px; font-weight:750; }
+    .section-picker select,.field input,.field select,.field textarea,.search { width:100%; min-height:40px; padding:9px 10px; border:1px solid #cad6d0; border-radius:7px; background:#fff; color:var(--ink); font:13px Inter,sans-serif; }
+    .section-picker select { width:min(420px,70vw); }
+    .stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:18px; }
+    .stat,.panel { min-width:0; padding:15px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .stat-label { margin:0; color:#64786d; font-size:10px; font-weight:750; letter-spacing:.05em; text-transform:uppercase; }
+    .stat-value { display:block; margin-top:7px; color:#193b2d; font-size:23px; font-weight:800; }
+    .workspace { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; }
+    .panel h2 { margin:0; font-size:17px; }
+    .copy { margin:6px 0 13px; color:var(--muted); font-size:12px; line-height:1.55; }
+    .panel.wide { grid-column:1/-1; }
+    .panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field label { color:#354a5a; font-size:11px; font-weight:700; }
+    .field textarea { min-height:84px; resize:vertical; }
+    .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .field.full { grid-column:1/-1; }
+    .field-grid .button { justify-self:start; }
+    .search { margin:2px 0 10px; }
+    .roster,.record-list { display:grid; gap:7px; max-height:380px; overflow:auto; }
+    .student-row,.record-row { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:9px 10px; border-radius:7px; background:#f4f7f4; }
+    .student-name,.record-title { margin:0; font-size:12px; font-weight:750; }
+    .student-id,.record-meta { margin:4px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .student-pick { min-height:29px; padding:0 9px; border:1px solid #ccd8d1; border-radius:6px; background:#fff; color:#263b4c; font:600 10px Inter,sans-serif; cursor:pointer; }
+    .attendance-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0; }
+    .attendance-head input { width:auto; min-height:36px; }
+    .attendance-row { display:grid; grid-template-columns:minmax(0,1fr) 120px minmax(130px,.7fr); align-items:center; gap:8px; padding:8px; border-bottom:1px solid #e8eee9; }
+    .attendance-row:last-child { border-bottom:0; }
+    .attendance-row select,.attendance-row input { min-width:0; min-height:34px; padding:6px 8px; border:1px solid #cad6d0; border-radius:6px; background:#fff; color:var(--ink); font:11px Inter,sans-serif; }
+    .attendance-student { font-size:11px; font-weight:650; }
+    .attendance-student span { display:block; margin-top:3px; color:var(--muted); font-size:9px; font-weight:500; }
+    .presence-list,.presence-alerts { display:grid; gap:7px; }
+    .presence-row,.presence-alert { padding:9px 10px; border-radius:7px; background:#f4f7f4; font-size:11px; line-height:1.5; }
+    .presence-alert { border-left:3px solid var(--amber); background:#fff8ed; }
+    .presence-state { color:var(--muted); font-size:10px; }
+    .status { min-height:18px; margin:9px 0 0; color:var(--green); font-size:11px; line-height:1.5; }
+    .status.error { color:var(--red); }
+    .list { display:grid; gap:8px; margin-top:11px; }
+    .schedule-row,.notice,.referral { padding:10px 11px; border:1px solid #e1e9e3; border-radius:7px; background:#fbfdfb; }
+    .schedule-title,.notice-title,.referral-title { margin:0; font-size:12px; font-weight:750; }
+    .schedule-meta,.notice-meta,.referral-meta { margin:4px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .notice-body,.referral-body { margin:7px 0 0; color:#354a5a; font-size:11px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .term-loader { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; max-width:540px; }
+    .term-mark-entry { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+    .term-mark-entry h3,.term-results h3 { margin:0; font-size:14px; }
+    .term-mark-students { display:grid; gap:6px; max-height:440px; overflow:auto; margin:12px 0; }
+    .term-mark-student { display:grid; grid-template-columns:minmax(0,1.4fr) 110px minmax(90px,130px) minmax(120px,.8fr); align-items:center; gap:8px; padding:8px 10px; border-radius:7px; background:#f4f7f4; }
+    .term-mark-student-name { min-width:0; font-size:11px; font-weight:650; overflow-wrap:anywhere; }
+    .term-mark-student-name span { display:block; margin-top:3px; color:var(--muted); font-size:9px; font-weight:500; }
+    .term-mark-student input,.term-mark-student select { width:100%; min-width:0; min-height:34px; padding:6px 8px; border:1px solid #cad6d0; border-radius:6px; background:#fff; color:var(--ink); font:11px Inter,sans-serif; }
+    .term-mark-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+    .term-mark-tools input[type=file] { display:none; }
+    .term-csv-preview { margin:10px 0; }
+    .term-csv-preview table { width:100%; border-collapse:collapse; font-size:10px; }
+    .term-csv-preview th,.term-csv-preview td { padding:7px; border-bottom:1px solid #e8eee9; text-align:left; }
+    .term-csv-preview tr.blocked td { color:var(--red); }
+    .term-result-status.exempt { color:#74519a; }
+    .term-results { margin-top:18px; }
+    .term-subject-status { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+    .term-subject-status span { padding:5px 7px; border-radius:6px; background:#f2f7f3; color:#52675b; font-size:9px; font-weight:650; }
+    .term-subject-status .incomplete { background:#fff4e5; color:#8a501b; }
+    .term-results-scroll { overflow:auto; border:1px solid var(--line); border-radius:7px; }
+    .term-results-table { width:100%; min-width:720px; border-collapse:collapse; background:#fff; font-size:10px; text-align:left; }
+    .term-results-table th,.term-results-table td { padding:9px 10px; border-bottom:1px solid #e8eee9; white-space:nowrap; }
+    .term-results-table th { background:#f4f7f4; color:#52675b; font-size:9px; text-transform:uppercase; }
+    .term-results-table th span { display:block; margin-top:3px; color:var(--muted); font-size:8px; font-weight:500; text-transform:none; }
+    .term-results-table tr:last-child td { border-bottom:0; }
+    .term-results-table tr.term-rank-top td { background:#eaf7ef; }
+    .term-rank-badge { display:inline-block; min-width:25px; padding:4px 6px; border-radius:12px; background:#d3eddd; color:#15563c; font-weight:800; text-align:center; }
+    .term-result-status { font-weight:750; }
+    .term-result-status.failed { color:var(--red); }
+    .term-result-status.passed { color:var(--green); }
+    .term-result-status.pending { color:var(--amber); }
+    .referral-priority { display:inline-block; padding:3px 6px; border-radius:5px; background:#eef2f5; color:#435568; font-size:9px; font-weight:800; text-transform:uppercase; }
+    .referral-priority.urgent { background:#fff0ed; color:var(--red); }
+    .empty { padding:15px; border:1px dashed #bdcbc0; border-radius:7px; color:var(--muted); font-size:11px; line-height:1.5; text-align:center; }
+    .foot { margin-top:25px; color:#83929c; font-size:9px; text-align:center; }
+    @media(max-width:760px) { .page { padding:16px 14px 28px; } .topbar { align-items:flex-start; flex-direction:column; } .top-actions { width:100%; } .top-actions .button { flex:1; } .stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .workspace { grid-template-columns:1fr; } .panel.wide { grid-column:auto; } .section-picker { align-items:stretch; flex-direction:column; } .section-picker select { width:100%; } }
+    @media(max-width:600px) { .term-mark-student { grid-template-columns:minmax(0,1fr) minmax(90px,120px); } .term-mark-student-name { grid-column:1/-1; } .term-mark-student input[data-term-mark-remark] { grid-column:1/-1; } }
+    @media(max-width:480px) { .field-grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } .attendance-row { grid-template-columns:minmax(0,1fr) 105px; } .attendance-row input { grid-column:1/-1; } .student-row,.record-row { flex-direction:column; } .student-pick { width:100%; } h1 { font-size:25px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div><p class="eyebrow" id="institution-name">CampusKavach · Educator</p><h1 id="teacher-heading">Teacher workspace</h1></div>
+      <div class="top-actions"><button class="button" id="signout" type="button">Sign out</button></div>
+    </header>
+
+    <section class="panel" aria-labelledby="push-settings-title">
+      <h2 id="push-settings-title">School push alerts</h2>
+      <p class="copy">Opt in on this device for approved attendance, class, fee, and transport updates.</p>
+      <button class="button" type="button" data-push-opt-in disabled>Loading push settings...</button>
+      <p class="status" data-push-status role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="section-picker">
+      <label for="section-select">Assigned class</label>
+      <select id="section-select" disabled><option value="">Loading assigned classes...</option></select>
+    </div>
+    <p class="status" id="page-status" role="status" aria-live="polite"></p>
+    <section id="no-sections" class="panel" hidden>
+      <h2>No classes assigned</h2>
+      <p class="copy">Ask your principal to assign you as a class teacher or subject teacher. Only assigned classes appear in this workspace.</p>
+    </section>
+    <div id="teacher-workspace" hidden>
+      <section class="stats" aria-label="Class overview" data-class-teacher-only>
+        <article class="stat"><p class="stat-label">Students</p><strong class="stat-value" id="student-count">0</strong></article>
+        <article class="stat"><p class="stat-label">Present today</p><strong class="stat-value" id="present-count">—</strong></article>
+        <article class="stat"><p class="stat-label">Unmarked today</p><strong class="stat-value" id="unmarked-count">—</strong></article>
+        <article class="stat"><p class="stat-label">Open follow-ups</p><strong class="stat-value" id="referral-count">0</strong></article>
+      </section>
+
+      <div class="workspace">
+        <section class="panel" aria-labelledby="schedule-title">
+          <h2 id="schedule-title">Class timetable</h2>
+          <p class="copy">A read-only view of the recurring timetable for this class.</p>
+          <div class="list" id="schedule-list"><p class="empty">Loading timetable...</p></div>
+        </section>
+
+        <section class="panel" aria-labelledby="roster-title">
+          <h2 id="roster-title">Student roster</h2>
+          <p class="copy">Search by student name or ID. Student contact details are not shown here.</p>
+          <input class="search" id="roster-search" type="search" placeholder="Search students" aria-label="Search students">
+          <div class="roster" id="student-list"><p class="empty">Loading students...</p></div>
+        </section>
+
+        <section class="panel wide" id="classroom-presence-panel" aria-labelledby="classroom-presence-title" data-class-teacher-only>
+          <div class="panel-head"><div><h2 id="classroom-presence-title">Current lesson · check classroom status</h2><p class="copy">Review current-period detections and alerts first. Reader issues are shown as unverified, not automatically marked absent.</p></div><button class="button" id="reload-classroom-presence" type="button">Refresh</button></div>
+          <div class="list" id="classroom-presence-period"><p class="empty">Loading current classroom status...</p></div>
+          <div class="presence-list" id="classroom-presence-list"></div>
+          <h3 class="subheading">Roster alerts</h3>
+          <div class="presence-alerts" id="classroom-presence-alerts" role="log" aria-live="polite"><p class="empty">Loading roster alerts...</p></div>
+          <p class="status" id="classroom-presence-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel wide" aria-labelledby="attendance-title" data-class-teacher-only>
+          <div class="panel-head"><div><h2 id="attendance-title">Daily attendance · review, save, submit</h2><p class="copy">Use the current lesson status above as supporting evidence. Review every student, save the register, then submit it to the principal for sign-off. Verified classroom detections prefill Present; missing or unavailable evidence stays unverified until you choose a status. Manual entry remains available during reader outages.</p></div></div>
+          <div class="attendance-head"><label class="field"><span class="eyebrow">School date</span><input id="attendance-date" type="date"></label><button class="button" id="reload-attendance" type="button">Reload</button></div>
+          <div id="attendance-list"><p class="empty">Loading attendance...</p></div>
+          <button class="button primary" id="save-attendance" type="button">Save reviewed attendance</button>
+          <button class="button" id="submit-attendance" type="button">Submit register to principal</button>
+          <p class="copy" id="attendance-register-state"></p>
+          <p class="status" id="attendance-status" role="status" aria-live="polite"></p>
+          <h3 class="subheading">Attendance change history</h3>
+          <div class="record-list" id="attendance-audit"><p class="empty">Loading attendance history...</p></div>
+        </section>
+
+        <section class="panel" aria-labelledby="progress-title" data-class-teacher-only>
+          <h2 id="progress-title">Academic progress</h2>
+          <p class="copy">Record an individual assessment result or a concise learning observation. Use the term marksheet below for subject totals, pass status, and class ranks.</p>
+          <form id="progress-form" class="field-grid">
+            <label class="field full">Student<select name="studentId" id="progress-student" required></select></label>
+            <label class="field">Subject<input name="subject" maxlength="100" required placeholder="Mathematics"></label>
+            <label class="field">Assessment<input name="assessment" maxlength="100" required placeholder="Unit test 1"></label>
+            <label class="field">Date<input name="assessmentDate" id="progress-date" type="date" required></label>
+            <label class="field">Score (optional)<input name="score" type="number" min="0" step="any"></label>
+            <label class="field">Maximum score<input name="maximumScore" type="number" min="0.01" step="any"></label>
+            <label class="field full">Observation<textarea name="observation" minlength="5" maxlength="1200" required placeholder="Summarize progress or an area to work on"></textarea></label>
+            <button class="button primary" type="submit">Save progress</button>
+          </form>
+          <p class="status" id="progress-status" role="status" aria-live="polite"></p>
+          <div class="list" id="progress-list"><p class="empty">Loading progress records...</p></div>
+        </section>
+
+        <section class="panel wide" aria-labelledby="term-marks-title">
+          <h2 id="term-marks-title">Term marks &amp; class rankings</h2>
+          <p class="copy">Enter one subject’s result for every student. Draft totals and dense ranks appear when every timetable subject is resolved. Absent is recorded as zero and failed with an “Absent” remark. Exempt results are removed from that student’s total and keep them unranked.</p>
+          <div class="term-loader">
+            <label class="field">Term<input id="term-mark-term" list="term-mark-options" maxlength="80" placeholder="e.g. Term 1"></label>
+            <datalist id="term-mark-options"></datalist>
+            <button class="button" id="load-term-marks" type="button">Load term</button>
+          </div>
+          <p class="status" id="term-mark-status" role="status" aria-live="polite"></p>
+          <p class="copy" id="term-mark-subject-warning" hidden></p>
+          <div id="term-mark-workspace" hidden>
+            <form id="term-mark-form" class="term-mark-entry">
+              <h3>Enter or update subject marks</h3>
+              <p class="copy">The teacher name and class are taken from your signed-in account and class assignment.</p>
+              <div class="field-grid">
+                <label class="field">Subject<select id="term-mark-subject" name="subject" required></select></label>
+                <label class="field">Maximum marks<input id="term-mark-maximum" name="maximumScore" type="number" min="0.01" max="100000" step="any" required></label>
+                <label class="field">Pass marks<input id="term-mark-pass" name="passMark" type="number" min="0" step="any" required></label>
+              </div>
+              <div class="term-mark-tools" id="term-mark-tools">
+                <button class="button" id="download-term-csv" type="button">Download CSV template</button>
+                <label class="button" for="term-csv-file">Preview CSV</label>
+                <input id="term-csv-file" type="file" accept=".csv,text/csv">
+                <button class="button primary" id="import-term-csv" type="button" hidden>Import previewed results</button>
+              </div>
+              <p class="status" id="term-csv-status" role="status" aria-live="polite"></p>
+              <div class="term-csv-preview" id="term-csv-preview"></div>
+              <p class="copy" id="term-locked-note" hidden>This term is finalized. Ask the principal to reopen it before making corrections.</p>
+              <div class="term-mark-students" id="term-mark-students"><p class="empty">Load a term to enter marks.</p></div>
+              <button class="button primary" type="submit">Save subject marks</button>
+            </form>
+            <section class="term-results" aria-labelledby="term-results-title">
+              <h3 id="term-results-title">Subject-wise term results</h3>
+              <div class="term-subject-status" id="term-subject-status"></div>
+              <p class="copy" id="term-results-status" role="status" aria-live="polite"></p>
+              <div class="term-results-scroll">
+                <table class="term-results-table" id="term-results-table"></table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="referral-title" data-class-teacher-only>
+          <h2 id="referral-title">Refer a concern to the principal</h2>
+          <p class="copy">Use for an academic, wellbeing, or behaviour concern that needs staff follow-up. This is not visible to families.</p>
+          <form id="referral-form" class="field-grid">
+            <label class="field full">Student<select name="studentId" id="referral-student" required></select></label>
+            <label class="field">Concern type<select name="category"><option value="academic">Academic</option><option value="wellbeing">Wellbeing</option><option value="behavior">Behavior</option><option value="other">Other</option></select></label>
+            <label class="field">Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="urgent">Urgent</option></select></label>
+            <label class="field full">Details<textarea name="details" minlength="5" maxlength="2000" required placeholder="Share relevant observations and support already tried"></textarea></label>
+            <button class="button primary" type="submit">Send private follow-up</button>
+          </form>
+          <p class="status" id="referral-status" role="status" aria-live="polite"></p>
+          <div class="list" id="referral-list"><p class="empty">Loading follow-ups...</p></div>
+        </section>
+
+        <section class="panel" id="announcements-panel" aria-labelledby="announcement-title" data-class-teacher-only>
+          <h2 id="announcement-title">Class announcements</h2>
+          <p class="copy">Share a class update with guardians linked to students in this class through the family portal.</p>
+          <form id="announcement-form" class="field-grid">
+            <label class="field full">Title<input name="title" minlength="3" maxlength="120" required></label>
+            <label class="field full">Announcement<textarea name="message" minlength="5" maxlength="2000" required></textarea></label>
+            <button class="button primary" type="submit">Publish to families</button>
+          </form>
+          <p class="status" id="announcement-status" role="status" aria-live="polite"></p>
+          <div class="list" id="announcement-list"><p class="empty">Loading announcements...</p></div>
+        </section>
+      </div>
+    </div>
+    <footer class="foot">PRIVATE TEACHER WORKSPACE · ASSIGNED CLASSES ONLY</footer>
+  </main>
+  <script src="/assets/push-notifications.js"></script>
+  <script>
+    const sectionSelect = document.querySelector("#section-select");
+    const workspace = document.querySelector("#teacher-workspace");
+    const studentList = document.querySelector("#student-list");
+    const attendanceList = document.querySelector("#attendance-list");
+    const attendanceAuditList = document.querySelector("#attendance-audit");
+    const classroomPresenceList = document.querySelector("#classroom-presence-list");
+    const classroomPresencePeriod = document.querySelector("#classroom-presence-period");
+    const classroomPresenceAlerts = document.querySelector("#classroom-presence-alerts");
+    const progressList = document.querySelector("#progress-list");
+    const referralList = document.querySelector("#referral-list");
+    const announcementList = document.querySelector("#announcement-list");
+    const termMarkTerm = document.querySelector("#term-mark-term");
+    const termMarkSubject = document.querySelector("#term-mark-subject");
+    const termMarkMaximum = document.querySelector("#term-mark-maximum");
+    const termMarkPass = document.querySelector("#term-mark-pass");
+    const termMarkStudents = document.querySelector("#term-mark-students");
+    const termMarkWorkspace = document.querySelector("#term-mark-workspace");
+    const termMarkSubjectWarning = document.querySelector("#term-mark-subject-warning");
+    const termSubjectStatus = document.querySelector("#term-subject-status");
+    const termResultsStatus = document.querySelector("#term-results-status");
+    const termResultsTable = document.querySelector("#term-results-table");
+    let sections = [];
+    let students = [];
+    let referrals = [];
+    let expectedTermSubjects = [];
+    let currentTermGradebook = null;
+    let currentTermCsvPreview = null;
+    let attendanceRegister = { status: "draft" };
+    let features = {};
+    let today = "";
+    let timeZone = "Asia/Kolkata";
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    }
+
+    async function requestJson(path, options = {}) {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          throw new Error("The request couldn't be completed. Please try again.");
+        }
+      }
+      if (!response.ok) {
+        const error = new Error(result.error || "The request could not be completed.");
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    function setStatus(id, message, isError = false) {
+      const element = document.querySelector(`#${id}`);
+      element.textContent = message;
+      element.classList.toggle("error", isError);
+    }
+
+    function selectedSection() {
+      return sections.find((section) => section.sectionId === sectionSelect.value) || null;
+    }
+
+    function updateTeacherPanels() {
+      const classTeacher = Boolean(selectedSection()?.isClassTeacher);
+      document.querySelectorAll("[data-class-teacher-only]").forEach((element) => {
+        element.hidden = !classTeacher || (element.id === "announcements-panel" && !features.parentPortal);
+      });
+      document.querySelector("#classroom-presence-panel").hidden = !classTeacher || !features.locationMonitoring;
+    }
+
+    function updateStudentSelectors() {
+      const options = students.map((student) => `<option value="${escapeHTML(student.id)}">${escapeHTML(student.name)} · ${escapeHTML(student.studentId)}</option>`).join("");
+      for (const id of ["#progress-student", "#referral-student"]) {
+        const select = document.querySelector(id);
+        select.innerHTML = options || '<option value="">No students in this class</option>';
+        select.disabled = students.length === 0;
+      }
+      document.querySelector("#progress-form button").disabled = students.length === 0;
+      document.querySelector("#referral-form button").disabled = students.length === 0;
+    }
+
+    function renderStudents() {
+      const query = document.querySelector("#roster-search").value.trim().toLowerCase();
+      const matches = students.filter((student) => `${student.name} ${student.studentId}`.toLowerCase().includes(query));
+      studentList.innerHTML = matches.length ? matches.map((student) => `
+        <article class="student-row">
+          <div><p class="student-name">${escapeHTML(student.name)}</p><p class="student-id">${escapeHTML(student.studentId)}</p></div>
+          <button class="student-pick" type="button" data-select-student="${escapeHTML(student.id)}">Use in form</button>
+        </article>`).join("") : '<p class="empty">No students match this search.</p>';
+    }
+
+    function renderAttendance(records, audit, register) {
+      attendanceRegister = register || { status: "draft" };
+      const editable = attendanceRegister.status === "draft";
+      attendanceList.innerHTML = records.length ? records.map((student) => {
+        const selectedStatus = student.status || (student.autoStatus === "present" ? "present" : "");
+        const evidence = student.status
+          ? "Teacher-confirmed record"
+          : student.autoStatus === "present"
+            ? "Reader evidence verified"
+            : student.autoStatus === "excused"
+              ? "Approved leave"
+              : student.autoStatus === "unverified"
+                ? "No verified reader evidence · review manually"
+                : "Automatic attendance unavailable";
+        return `
+        <div class="attendance-row" data-attendance-row="${escapeHTML(student.id)}">
+          <div class="attendance-student">${escapeHTML(student.name)}<span>${escapeHTML(student.studentId)} · ${escapeHTML(evidence)}</span></div>
+          <select data-attendance-status="${escapeHTML(student.id)}" aria-label="Attendance for ${escapeHTML(student.name)}" ${editable ? "" : "disabled"}>
+            <option value="" ${selectedStatus ? "" : "selected"}>Review status</option>
+            <option value="present" ${selectedStatus === "present" ? "selected" : ""}>Present</option>
+            <option value="absent" ${selectedStatus === "absent" ? "selected" : ""}>Absent</option>
+            <option value="late" ${selectedStatus === "late" ? "selected" : ""}>Late</option>
+            <option value="excused" ${selectedStatus === "excused" ? "selected" : ""}>Excused</option>
+          </select>
+          <input data-attendance-note="${escapeHTML(student.id)}" maxlength="300" value="${escapeHTML(student.note || "")}" placeholder="Optional note" aria-label="Attendance note for ${escapeHTML(student.name)}" ${editable ? "" : "disabled"}>
+        </div>`;
+      }).join("") : '<p class="empty">No active students are assigned to this class.</p>';
+      attendanceAuditList.innerHTML = audit.length ? audit.map((entry) => `
+        <article class="record-row"><div><p class="record-title">${escapeHTML(entry.studentName)} · ${escapeHTML(entry.previousStatus || "Not recorded")} → ${escapeHTML(entry.newStatus)}</p>
+          <p class="record-meta">${escapeHTML(entry.teacherName || "Former teacher")} · ${escapeHTML(new Date(entry.changedAt).toLocaleString())}${entry.newNote ? ` · ${escapeHTML(entry.newNote)}` : ""}</p></div></article>`).join("")
+        : '<p class="empty">No attendance changes recorded for this date.</p>';
+      const present = records.filter((student) => student.status === "present" || (!student.status && student.autoStatus === "present")).length;
+      const unmarked = records.filter((student) => !student.status && student.autoStatus !== "present").length;
+      document.querySelector("#present-count").textContent = String(present);
+      document.querySelector("#unmarked-count").textContent = String(unmarked);
+      document.querySelector("#save-attendance").disabled = records.length === 0 || !editable;
+      document.querySelector("#submit-attendance").disabled = records.length === 0 || !editable || records.some((student) => !student.status);
+      document.querySelector("#attendance-register-state").textContent = attendanceRegister.status === "locked"
+        ? `Official register locked${attendanceRegister.lockedAt ? ` on ${new Date(attendanceRegister.lockedAt).toLocaleString()}` : ""}. Contact the principal to request a reasoned reopening.`
+        : attendanceRegister.status === "submitted"
+          ? `Submitted${attendanceRegister.submittedAt ? ` on ${new Date(attendanceRegister.submittedAt).toLocaleString()}` : ""}. Waiting for principal/admin sign-off; edits are disabled.`
+          : "Draft register. Save reviewed statuses, then submit it for principal/admin sign-off.";
+    }
+
+    function renderClassroomPresence(result) {
+      if (!result.period) {
+        classroomPresencePeriod.innerHTML = '<p class="empty">No class is scheduled right now.</p>';
+        classroomPresenceList.innerHTML = "";
+        classroomPresenceAlerts.innerHTML = result.alerts.length
+          ? result.alerts.map(renderClassroomAlert).join("")
+          : '<p class="empty">No open classroom alerts.</p>';
+        return;
+      }
+      const readerStatusLabels = {
+        online: `Reader online · heartbeat ${new Date(result.readerStatus.lastSeenAt).toLocaleTimeString()}`,
+        offline: `Reader offline · last heartbeat ${new Date(result.readerStatus.lastSeenAt).toLocaleTimeString()}`,
+        unknown: "Reader heartbeat not configured",
+        not_configured: "Classroom zone not configured"
+      };
+      classroomPresencePeriod.innerHTML = `<article class="schedule-row"><p class="schedule-title">${escapeHTML(result.period.subject)}</p><p class="schedule-meta">${escapeHTML(result.period.startsAt)}–${escapeHTML(result.period.endsAt)}${result.period.roomName ? ` · ${escapeHTML(result.period.roomName)}` : " · Classroom zone not configured"} · ${escapeHTML(readerStatusLabels[result.readerStatus.status] || "Reader status unavailable")}</p></article>`;
+      const stateLabels = {
+        in_classroom: "Detected in classroom",
+        outside_classroom: "Latest zone event is outside this classroom",
+        not_detected: "No classroom detection yet",
+        excused: "Approved leave",
+        zone_not_configured: "Classroom zone not configured",
+        reader_offline: "Reader offline; presence is unverified",
+        reader_unknown: "Reader heartbeat unavailable; presence is unverified"
+      };
+      const attendanceLabels = { present: "Present", unverified: "Unverified", excused: "Excused" };
+      classroomPresenceList.innerHTML = result.students.length ? result.students.map((student) => `
+        <article class="presence-row"><strong>${escapeHTML(student.name)}</strong> · ${escapeHTML(student.studentId)}
+          <span class="presence-state">${escapeHTML(stateLabels[student.status] || student.status)} · Automatic attendance: ${escapeHTML(attendanceLabels[student.attendanceStatus] || student.attendanceStatus)}${student.lastSeenAt ? ` · ${escapeHTML(new Date(student.lastSeenAt).toLocaleTimeString())}` : ""}</span>
+        </article>`).join("") : '<p class="empty">No active students are assigned to this class.</p>';
+      classroomPresenceAlerts.innerHTML = result.alerts.length ? result.alerts.map((alert) => `
+          ${renderClassroomAlert(alert)}`).join("") : '<p class="empty">No open classroom alerts.</p>';
+    }
+
+    function renderClassroomAlert(alert) {
+        const titles = {
+          unexpected_student: "Unexpected student detected",
+          student_not_detected: "Student not detected in class",
+          reader_offline: "Classroom reader offline"
+        };
+        const detail = alert.type === "reader_offline"
+          ? escapeHTML(alert.name)
+          : `${escapeHTML(alert.name)} · ${escapeHTML(alert.studentId)}`;
+        const action = alert.canAcknowledge
+          ? `<button class="student-pick" type="button" data-ack-classroom-alert="${escapeHTML(alert.id)}">Acknowledge</button>`
+          : `<span class="presence-state">Acknowledged</span>`;
+        return `<article class="presence-alert"><div><strong>${escapeHTML(titles[alert.type] || "Classroom alert")}:</strong> ${detail}</div><div class="presence-state">${escapeHTML(alert.status)} · ${escapeHTML(new Date(alert.createdAt).toLocaleTimeString())}</div>${action}</article>`;
+    }
+
+    async function loadClassroomPresence(sectionId = sectionSelect.value) {
+      if (!features.locationMonitoring || !selectedSection()?.isClassTeacher || !sectionId) return;
+      try {
+        const result = await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionId)}/classroom-presence`);
+        if (sectionSelect.value !== sectionId) return;
+        renderClassroomPresence(result);
+        setStatus("classroom-presence-status", `Last checked ${new Date().toLocaleTimeString()}. Device readings may be delayed.`);
+      } catch (error) {
+        if (sectionSelect.value === sectionId) setStatus("classroom-presence-status", error.message, true);
+      }
+    }
+
+    function renderSchedule(periods) {
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      document.querySelector("#schedule-list").innerHTML = periods.length ? periods.map((period) => `
+        <article class="schedule-row"><p class="schedule-title">${escapeHTML(period.subject)}</p>
+          <p class="schedule-meta">${days[period.dayOfWeek]} · ${escapeHTML(period.startsAt)}–${escapeHTML(period.endsAt)}${period.teacherName ? ` · ${escapeHTML(period.teacherName)}` : ""}${period.zoneName ? ` · ${escapeHTML(period.zoneName)}` : ""}</p>
+        </article>`).join("") : '<p class="empty">No timetable periods are set for this class.</p>';
+    }
+
+    function renderProgress(records) {
+      progressList.innerHTML = records.length ? records.map((record) => `
+        <article class="record-row"><div><p class="record-title">${escapeHTML(record.studentName)} · ${escapeHTML(record.subject)} — ${escapeHTML(record.assessment)}</p>
+          <p class="record-meta">${escapeHTML(record.assessmentDate)}${record.score !== null && record.score !== undefined ? ` · ${escapeHTML(record.score)} / ${escapeHTML(record.maximumScore)}` : ""}</p>
+          <p class="notice-body">${escapeHTML(record.observation)}</p></div></article>`).join("") : '<p class="empty">No academic progress records for this class yet.</p>';
+    }
+
+    function formatTermMark(value) {
+      const number = Number(value);
+      return Number.isInteger(number) ? String(number) : number.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function renderTermMarkInputs() {
+      const subject = termMarkSubject.value;
+      const subjectState = currentTermGradebook?.expectedSubjects.find((entry) => entry.subject === subject);
+      termMarkMaximum.value = subjectState?.maximumScore ?? "";
+      termMarkPass.value = subjectState?.passMark ?? "";
+      termMarkPass.max = subjectState?.maximumScore ?? "";
+      const saveButton = document.querySelector("#term-mark-form button[type='submit']");
+      saveButton.disabled = students.length === 0 || !subject;
+      if (!currentTermGradebook || !subject) {
+        termMarkStudents.innerHTML = '<p class="empty">Choose a subject to enter marks.</p>';
+        return;
+      }
+      termMarkStudents.innerHTML = students.length ? students.map((student) => {
+        const studentResult = currentTermGradebook.students.find((entry) => entry.studentId === student.id);
+        const mark = studentResult?.subjectMarks.find((entry) => entry.subject === subject);
+        const maxAttribute = subjectState?.maximumScore ? `max="${escapeHTML(subjectState.maximumScore)}"` : "";
+        const status = mark?.status && mark.status !== "pending" ? mark.status : "scored";
+        const score = status === "scored" ? mark?.score ?? "" : "";
+        return `<div class="term-mark-student">
+          <span class="term-mark-student-name">${escapeHTML(student.name)}<span>${escapeHTML(student.studentId)}</span></span>
+          <select data-term-mark-status="${escapeHTML(student.id)}" aria-label="Result status for ${escapeHTML(student.name)}">
+            <option value="scored" ${status === "scored" ? "selected" : ""}>Scored</option>
+            <option value="absent" ${status === "absent" ? "selected" : ""}>Absent</option>
+            <option value="exempt" ${status === "exempt" ? "selected" : ""}>Exempt</option>
+          </select>
+          <input type="number" min="0" step="any" ${maxAttribute} data-term-mark-score="${escapeHTML(student.id)}" value="${escapeHTML(score)}" ${status === "scored" ? "required" : "disabled"} aria-label="Mark for ${escapeHTML(student.name)}">
+          <input type="text" maxlength="300" data-term-mark-remark="${escapeHTML(student.id)}" value="${escapeHTML(status === "exempt" ? mark?.remark || "" : "")}" placeholder="Exempt reason" ${status === "exempt" ? "required" : "hidden"} aria-label="Exemption reason for ${escapeHTML(student.name)}">
+        </div>`;
+      }).join("") : '<p class="empty">No active students are assigned to this class.</p>';
+    }
+
+    function renderTermGradebook(gradebook) {
+      const expectedSubjects = gradebook.expectedSubjects;
+      termSubjectStatus.innerHTML = expectedSubjects.map((subject) => `
+        <span class="${subject.complete ? "" : "incomplete"}">${escapeHTML(subject.subject)} · ${subject.complete ? "Submitted" : `${subject.submittedStudentCount}/${gradebook.studentCount} marks`}</span>
+      `).join("");
+      if (!expectedSubjects.length) {
+        termResultsStatus.textContent = "Add subjects to this class timetable before entering term marks.";
+        termResultsTable.innerHTML = "";
+        return;
+      }
+      termResultsStatus.textContent = gradebook.allSubjectsComplete
+        ? "All timetable subjects are resolved. Failed and exempt students are unranked; exempt subjects are excluded from totals. Equal totals share a dense rank."
+        : `${gradebook.completedSubjectCount} of ${expectedSubjects.length} subjects have marks for every active student. Totals and ranks are hidden until all expected subject marks are submitted.`;
+      const header = `<thead><tr>
+        <th scope="col">Rank</th>
+        <th scope="col">Student</th>
+        ${expectedSubjects.map((subject) => `<th scope="col">${escapeHTML(subject.subject)}<span>out of ${subject.maximumScore === null ? "—" : escapeHTML(formatTermMark(subject.maximumScore))}</span></th>`).join("")}
+        <th scope="col">Total</th>
+        <th scope="col">Percent</th>
+        <th scope="col">Result</th>
+      </tr></thead>`;
+      const rows = gradebook.students.map((student) => {
+        const topRank = student.rank !== null && student.rank <= 3;
+        const rank = student.rank === null ? "—" : `<span class="term-rank-badge">${student.rank}</span>`;
+        const status = student.status === "pending" ? "Waiting"
+          : student.status === "failed" ? "Failed"
+            : student.status === "exempt" ? "Exempt · unranked" : "Passed";
+        const subjectCells = student.subjectMarks.map((mark) => {
+          if (mark.status === "absent") return `<td>Absent<span>Absent · Failed</span></td>`;
+          if (mark.status === "exempt") return `<td>Exempt<span>${escapeHTML(mark.remark)}</span></td>`;
+          return `<td>${mark.score === null ? "Pending" : `${escapeHTML(formatTermMark(mark.score))} / ${escapeHTML(formatTermMark(mark.maximumScore))}`}</td>`;
+        }).join("");
+        const total = student.totalScore === null
+          ? "—"
+          : `${escapeHTML(formatTermMark(student.totalScore))} / ${escapeHTML(formatTermMark(student.maximumScore))}`;
+        const percentage = student.percentage === null ? "—" : `${Number(student.percentage).toFixed(1)}%`;
+        return `<tr class="${topRank ? "term-rank-top" : ""}">
+          <td>${rank}</td>
+          <td>${escapeHTML(student.studentName)}<span>${escapeHTML(student.externalStudentId)}</span></td>
+          ${subjectCells}
+          <td>${total}</td>
+          <td>${percentage}</td>
+          <td><span class="term-result-status ${student.status}">${status}</span></td>
+        </tr>`;
+      }).join("");
+      termResultsTable.innerHTML = `${header}<tbody>${rows || `<tr><td colspan="${expectedSubjects.length + 5}">No active students in this class.</td></tr>`}</tbody>`;
+    }
+
+    function renderTermMarks(result) {
+      const section = selectedSection();
+      const allExpectedSubjects = result.expectedSubjects || [];
+      expectedTermSubjects = section?.isClassTeacher
+        ? allExpectedSubjects
+        : allExpectedSubjects.filter((subject) => section?.assignedSubjects?.some(
+          (assignedSubject) => assignedSubject.toLowerCase() === subject.toLowerCase()
+        ));
+      document.querySelector("#term-mark-options").innerHTML = result.terms
+        .map((term) => `<option value="${escapeHTML(term)}"></option>`).join("");
+      termMarkSubjectWarning.hidden = expectedTermSubjects.length > 0;
+      termMarkSubjectWarning.textContent = expectedTermSubjects.length
+        ? ""
+        : allExpectedSubjects.length
+          ? "No subjects are assigned to you for this class. Ask the principal to assign a subject."
+          : "No subjects are configured for this class. Ask the principal to add subjects to its timetable.";
+      const selectedSubject = termMarkSubject.value;
+      termMarkSubject.innerHTML = `<option value="">Choose a subject</option>${expectedTermSubjects
+        .map((subject) => `<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join("")}`;
+      if (expectedTermSubjects.includes(selectedSubject)) termMarkSubject.value = selectedSubject;
+      termMarkSubject.disabled = expectedTermSubjects.length === 0 || students.length === 0;
+      currentTermGradebook = result.gradebook;
+      termMarkWorkspace.hidden = !currentTermGradebook;
+      if (!currentTermGradebook) {
+        termMarkStudents.innerHTML = '<p class="empty">Load a term to enter marks.</p>';
+        return;
+      }
+      termMarkTerm.value = currentTermGradebook.term;
+      renderTermMarkInputs();
+      renderTermGradebook(currentTermGradebook);
+      const locked = currentTermGradebook.termStatus?.status === "locked";
+      document.querySelector("#term-locked-note").hidden = !locked;
+      document.querySelector("#term-mark-tools").hidden = locked;
+      document.querySelector("#term-mark-form button[type='submit']").hidden = locked;
+      document.querySelectorAll("#term-mark-form input, #term-mark-form select").forEach((input) => {
+        input.disabled = locked;
+      });
+      clearTermCsvPreview();
+    }
+
+    function clearTermCsvPreview() {
+      currentTermCsvPreview = null;
+      document.querySelector("#term-csv-preview").innerHTML = "";
+      document.querySelector("#import-term-csv").hidden = true;
+      document.querySelector("#term-csv-file").value = "";
+      setStatus("term-csv-status", "");
+    }
+
+    function csvCell(value) {
+      return `"${String(value ?? "").replace(/"/g, '""')}"`;
+    }
+
+    function downloadTermCsvTemplate() {
+      if (!students.length) {
+        setStatus("term-csv-status", "There are no active students in this class.", true);
+        return;
+      }
+      const rows = [
+        ["studentId", "name", "score", "status", "remark"],
+        ...students.map((student) => [student.studentId, student.name, "", "scored", ""])
+      ];
+      const content = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+      const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${termMarkTerm.value.trim() || "term"}-${termMarkSubject.value || "marks"}-template.csv`.replace(/[^\w.-]+/g, "-");
+      link.click();
+      URL.revokeObjectURL(url);
+      setStatus("term-csv-status", "Template downloaded. Fill each student row; use absent or exempt status when needed.");
+    }
+
+    async function previewTermCsv(file) {
+      clearTermCsvPreview();
+      if (!file) return;
+      try {
+        const { prepareTermMarksCsvImport } = await import("/lib/term-marks-csv.mjs");
+        const result = prepareTermMarksCsvImport(await file.text(), {
+          students,
+          maximumScore: Number(termMarkMaximum.value)
+        });
+        currentTermCsvPreview = result.ready ? result.records : null;
+        const previewRows = result.rows.map((row) => `
+          <tr class="${row.errors.length ? "blocked" : ""}">
+            <td>${row.rowNumber === null ? "—" : escapeHTML(row.rowNumber)}</td>
+            <td>${escapeHTML(row.externalStudentId)}</td>
+            <td>${escapeHTML(row.studentName)}</td>
+            <td>${escapeHTML(row.status || "—")}</td>
+            <td>${row.score === null ? "—" : escapeHTML(formatTermMark(row.score))}</td>
+            <td>${escapeHTML(row.errors.join(" ") || "Ready")}</td>
+          </tr>`).join("");
+        document.querySelector("#term-csv-preview").innerHTML = `
+          <div class="term-results-scroll">
+            <table><thead><tr><th>CSV row</th><th>Student ID</th><th>Name</th><th>Status</th><th>Score</th><th>Validation</th></tr></thead>
+            <tbody>${previewRows}</tbody></table>
+          </div>`;
+        document.querySelector("#import-term-csv").hidden = !result.ready;
+        setStatus("term-csv-status", result.ready
+          ? `Preview valid: ${result.records.length} student results are ready to import.`
+          : `Fix ${result.rows.filter((row) => row.errors.length).length} blocked row(s) before importing.`, !result.ready);
+      } catch (error) {
+        setStatus("term-csv-status", error.message, true);
+      }
+    }
+
+    async function saveTermMarkRecords(records, button, sourceLabel) {
+      const term = termMarkTerm.value.trim();
+      const subject = termMarkSubject.value;
+      if (!currentTermGradebook || currentTermGradebook.term.toLowerCase() !== term.toLowerCase()) {
+        setStatus("term-mark-status", "Load this term before saving subject marks.", true);
+        return;
+      }
+      if (!term || !subject || !termMarkMaximum.checkValidity() || !termMarkPass.checkValidity()) {
+        setStatus("term-mark-status", "Choose a subject and valid maximum and pass marks.", true);
+        return;
+      }
+      button.disabled = true;
+      setStatus("term-mark-status", "");
+      try {
+        const sectionPath = `/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/term-marks`;
+        await requestJson(sectionPath, {
+          method: "POST",
+          body: JSON.stringify({
+            term,
+            subject,
+            maximumScore: Number(termMarkMaximum.value),
+            passMark: Number(termMarkPass.value),
+            records
+          })
+        });
+        const result = await requestJson(`${sectionPath}?term=${encodeURIComponent(term)}`);
+        renderTermMarks(result);
+        setStatus("term-mark-status", `${sourceLabel} for ${records.length} students. ${result.gradebook.allSubjectsComplete ? "Draft totals and ranks are updated for principal review." : "Draft ranks will appear when all timetable subjects are resolved."}`);
+      } catch (error) {
+        setStatus("term-mark-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function loadTermMarks() {
+      const term = termMarkTerm.value.trim();
+      if (!term) {
+        setStatus("term-mark-status", "Enter a term name before loading marks.", true);
+        return;
+      }
+      const button = document.querySelector("#load-term-marks");
+      button.disabled = true;
+      currentTermGradebook = null;
+      termMarkWorkspace.hidden = true;
+      setStatus("term-mark-status", "");
+      try {
+        const sectionPath = `/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/term-marks`;
+        const result = await requestJson(`${sectionPath}?term=${encodeURIComponent(term)}`);
+        renderTermMarks(result);
+        setStatus("term-mark-status", `Loaded ${result.gradebook.term} for this class.`);
+      } catch (error) {
+        setStatus("term-mark-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    function renderReferrals() {
+      const openCount = referrals.filter((referral) => referral.status === "open").length;
+      document.querySelector("#referral-count").textContent = String(openCount);
+      referralList.innerHTML = referrals.length ? referrals.map((referral) => `
+        <article class="referral">
+          <p class="referral-title">${escapeHTML(referral.studentName || "Student")} · ${escapeHTML(referral.category)} <span class="referral-priority ${referral.priority === "urgent" ? "urgent" : ""}">${escapeHTML(referral.priority)}</span></p>
+          <p class="referral-meta">${escapeHTML(referral.className || "")} · ${escapeHTML(referral.status)}${referral.resolvedAt ? ` · Resolved ${escapeHTML(new Date(referral.resolvedAt).toLocaleDateString())}` : ""}</p>
+          <p class="referral-body">${escapeHTML(referral.details)}${referral.resolutionNote ? `\nPrincipal note: ${escapeHTML(referral.resolutionNote)}` : ""}</p>
+        </article>`).join("") : '<p class="empty">No principal follow-ups have been submitted.</p>';
+    }
+
+    function renderAnnouncements(announcements) {
+      announcementList.innerHTML = announcements.length ? announcements.map((announcement) => `
+        <article class="notice"><p class="notice-title">${escapeHTML(announcement.title)}</p>
+          <p class="notice-meta">Published ${escapeHTML(new Date(announcement.createdAt).toLocaleString())}</p>
+          <p class="notice-body">${escapeHTML(announcement.message)}</p>
+        </article>`).join("") : '<p class="empty">No announcements for this class yet.</p>';
+    }
+
+    async function loadReferrals() {
+      const result = await requestJson("/api/teacher/referrals");
+      referrals = result.referrals;
+      renderReferrals();
+    }
+
+    async function loadSectionWorkspace() {
+      const sectionId = sectionSelect.value;
+      if (!sectionId) return;
+      const sectionPath = `/api/teacher/sections/${encodeURIComponent(sectionId)}`;
+      const classTeacher = Boolean(selectedSection()?.isClassTeacher);
+      updateTeacherPanels();
+      const date = document.querySelector("#attendance-date").value;
+      const term = termMarkTerm.value.trim();
+      const termMarksPath = `${sectionPath}/term-marks${term ? `?term=${encodeURIComponent(term)}` : ""}`;
+      try {
+        let studentResult;
+        let timetableResult;
+        let termMarksResult;
+        let attendanceResult;
+        let progressResult;
+        let announcementResult;
+        if (classTeacher) {
+          [studentResult, attendanceResult, progressResult, timetableResult, announcementResult, termMarksResult] = await Promise.all([
+            requestJson(`${sectionPath}/students`),
+            requestJson(`${sectionPath}/attendance?date=${encodeURIComponent(date)}`),
+            requestJson(`${sectionPath}/progress`),
+            requestJson(`${sectionPath}/timetable`),
+            features.parentPortal ? requestJson(`${sectionPath}/announcements`) : Promise.resolve({ announcements: [] }),
+            requestJson(termMarksPath)
+          ]);
+        } else {
+          [studentResult, timetableResult, termMarksResult] = await Promise.all([
+            requestJson(`${sectionPath}/students`),
+            requestJson(`${sectionPath}/timetable`),
+            requestJson(termMarksPath)
+          ]);
+        }
+        students = studentResult.students;
+        document.querySelector("#student-count").textContent = String(students.length);
+        updateStudentSelectors();
+        renderStudents();
+        renderSchedule(timetableResult.periods);
+        if (classTeacher) {
+          renderAttendance(attendanceResult.students, attendanceResult.audit, attendanceResult.register);
+          renderProgress(progressResult.records);
+          if (features.parentPortal) renderAnnouncements(announcementResult.announcements);
+          await loadReferrals();
+          await loadClassroomPresence(sectionId);
+        }
+        renderTermMarks(termMarksResult);
+      } catch (error) {
+        setStatus("page-status", error.message, true);
+      }
+    }
+
+    async function initialize() {
+      try {
+        const session = await requestJson("/api/teacher/me");
+        sections = session.sections;
+        features = session.features || {};
+        timeZone = session.timeZone || "Asia/Kolkata";
+        today = session.today || new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
+        document.querySelector("#institution-name").textContent = `${session.institutionName} · Teacher`;
+        document.querySelector("#teacher-heading").textContent = `Welcome, ${session.teacher.name}`;
+        document.querySelector("#attendance-date").value = today;
+        document.querySelector("#progress-date").value = today;
+        document.querySelector("#announcements-panel").hidden = !features.parentPortal;
+        if (!sections.length) {
+          document.querySelector("#no-sections").hidden = false;
+          sectionSelect.innerHTML = '<option value="">No assigned classes</option>';
+          return;
+        }
+        sectionSelect.innerHTML = sections.map((section) => {
+          const roleLabel = section.isClassTeacher
+            ? "Class teacher"
+            : `Subject teacher · ${section.assignedSubjects.join(", ")}`;
+          return `<option value="${escapeHTML(section.sectionId)}">${escapeHTML(section.className)} (${escapeHTML(section.studentCount)} students · ${escapeHTML(roleLabel)})</option>`;
+        }).join("");
+        sectionSelect.disabled = false;
+        workspace.hidden = false;
+        await loadSectionWorkspace();
+      } catch (error) {
+        if (error.status === 401) {
+          window.location.replace("/teacher-login.html");
+          return;
+        }
+        setStatus("page-status", error.message || "The teacher workspace could not be loaded.", true);
+      }
+    }
+
+    sectionSelect.addEventListener("change", () => {
+      currentTermGradebook = null;
+      termMarkWorkspace.hidden = true;
+      clearTermCsvPreview();
+      void loadSectionWorkspace();
+    });
+    document.querySelector("#attendance-date").addEventListener("change", () => { void loadSectionWorkspace(); });
+    document.querySelector("#reload-attendance").addEventListener("click", () => { void loadSectionWorkspace(); });
+    document.querySelector("#reload-classroom-presence").addEventListener("click", () => { void loadClassroomPresence(); });
+    classroomPresenceAlerts.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-ack-classroom-alert]");
+      if (!button) return;
+      button.disabled = true;
+      try {
+        await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/classroom-alerts/${encodeURIComponent(button.dataset.ackClassroomAlert)}/acknowledge`, { method: "POST", body: "{}" });
+        await loadClassroomPresence();
+      } catch (error) {
+        setStatus("classroom-presence-status", error.message, true);
+        button.disabled = false;
+      }
+    });
+    window.setInterval(() => {
+      if (!document.hidden) void loadClassroomPresence();
+    }, 60_000);
+    document.querySelector("#roster-search").addEventListener("input", renderStudents);
+    termMarkTerm.addEventListener("input", () => {
+      if (currentTermGradebook && termMarkTerm.value.trim().toLowerCase() !== currentTermGradebook.term.toLowerCase()) {
+        currentTermGradebook = null;
+        termMarkWorkspace.hidden = true;
+        setStatus("term-mark-status", "Term changed. Load it before reviewing or saving marks.");
+      }
+      clearTermCsvPreview();
+    });
+    document.querySelector("#load-term-marks").addEventListener("click", () => { void loadTermMarks(); });
+    termMarkSubject.addEventListener("change", () => {
+      renderTermMarkInputs();
+      clearTermCsvPreview();
+    });
+    termMarkMaximum.addEventListener("input", () => {
+      termMarkPass.max = termMarkMaximum.value;
+      termMarkStudents.querySelectorAll("[data-term-mark-score]").forEach((input) => {
+        if (termMarkMaximum.value) input.max = termMarkMaximum.value;
+        else input.removeAttribute("max");
+      });
+      clearTermCsvPreview();
+    });
+    termMarkPass.addEventListener("input", clearTermCsvPreview);
+    termMarkStudents.addEventListener("change", (event) => {
+      const select = event.target.closest("[data-term-mark-status]");
+      if (!select) return;
+      const studentId = CSS.escape(select.dataset.termMarkStatus);
+      const score = termMarkStudents.querySelector(`[data-term-mark-score="${studentId}"]`);
+      const remark = termMarkStudents.querySelector(`[data-term-mark-remark="${studentId}"]`);
+      score.disabled = select.value !== "scored";
+      score.required = select.value === "scored";
+      if (select.value !== "scored") score.value = "";
+      remark.hidden = select.value !== "exempt";
+      remark.required = select.value === "exempt";
+      if (select.value !== "exempt") remark.value = "";
+      clearTermCsvPreview();
+    });
+    document.querySelector("#download-term-csv").addEventListener("click", downloadTermCsvTemplate);
+    document.querySelector("#term-csv-file").addEventListener("change", (event) => {
+      void previewTermCsv(event.currentTarget.files[0]);
+    });
+    document.querySelector("#import-term-csv").addEventListener("click", (event) => {
+      if (!currentTermCsvPreview) return;
+      if (!termMarkSubject.value || !termMarkMaximum.checkValidity() || !termMarkPass.checkValidity()) {
+        setStatus("term-csv-status", "Choose a subject and valid maximum and pass marks before importing.", true);
+        return;
+      }
+      void saveTermMarkRecords(currentTermCsvPreview, event.currentTarget, "Imported CSV results");
+    });
+    studentList.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-select-student]");
+      if (!button) return;
+      for (const id of ["#progress-student", "#referral-student"]) {
+        document.querySelector(id).value = button.dataset.selectStudent;
+      }
+    });
+
+    document.querySelector("#save-attendance").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const date = document.querySelector("#attendance-date").value;
+      const records = students.map((student) => ({
+        studentId: student.id,
+        status: document.querySelector(`[data-attendance-status="${CSS.escape(student.id)}"]`).value,
+        note: document.querySelector(`[data-attendance-note="${CSS.escape(student.id)}"]`).value
+      }));
+      if (records.some((record) => !record.status)) {
+        setStatus("attendance-status", "Choose a status for every student before saving.", true);
+        return;
+      }
+      button.disabled = true;
+      setStatus("attendance-status", "");
+      try {
+        const result = await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/attendance`, {
+          method: "PUT",
+          body: JSON.stringify({ date, records })
+        });
+        await loadSectionWorkspace();
+        setStatus("attendance-status", `Roll call saved: ${result.counts.present} present, ${result.counts.absent} absent, ${result.counts.late} late, ${result.counts.excused} excused.`);
+      } catch (error) {
+        setStatus("attendance-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#submit-attendance").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const date = document.querySelector("#attendance-date").value;
+      button.disabled = true;
+      setStatus("attendance-status", "");
+      try {
+        await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/attendance/submit`, {
+          method: "POST",
+          body: JSON.stringify({ date })
+        });
+        await loadSectionWorkspace();
+        setStatus("attendance-status", "Daily attendance submitted to the principal for sign-off.");
+      } catch (error) {
+        setStatus("attendance-status", error.message, true);
+      } finally {
+        button.disabled = attendanceRegister.status !== "draft";
+      }
+    });
+
+    document.querySelector("#progress-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      setStatus("progress-status", "");
+      try {
+        const values = Object.fromEntries(new FormData(form).entries());
+        await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/progress`, {
+          method: "POST",
+          body: JSON.stringify(values)
+        });
+        form.reset();
+        document.querySelector("#progress-date").value = today;
+        updateStudentSelectors();
+        await loadSectionWorkspace();
+        setStatus("progress-status", "Progress record saved.");
+      } catch (error) {
+        setStatus("progress-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#term-mark-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const button = form.querySelector("button[type='submit']");
+      const subject = termMarkSubject.value;
+      const records = [...termMarkStudents.querySelectorAll("[data-term-mark-status]")].map((select) => {
+        const studentId = select.dataset.termMarkStatus;
+        const scoreInput = termMarkStudents.querySelector(`[data-term-mark-score="${CSS.escape(studentId)}"]`);
+        const remarkInput = termMarkStudents.querySelector(`[data-term-mark-remark="${CSS.escape(studentId)}"]`);
+        return {
+          studentId,
+          status: select.value,
+          ...(select.value === "scored" ? { score: scoreInput.value } : {}),
+          remark: remarkInput.value
+        };
+      });
+      void saveTermMarkRecords(records, button, `Saved ${subject} results`);
+    });
+
+    document.querySelector("#referral-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      setStatus("referral-status", "");
+      try {
+        const values = Object.fromEntries(new FormData(form).entries());
+        await requestJson("/api/teacher/referrals", {
+          method: "POST",
+          body: JSON.stringify({ ...values, sectionId: sectionSelect.value })
+        });
+        form.reset();
+        updateStudentSelectors();
+        await loadReferrals();
+        setStatus("referral-status", "Private follow-up sent to the principal.");
+      } catch (error) {
+        setStatus("referral-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#announcement-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      setStatus("announcement-status", "");
+      try {
+        const values = Object.fromEntries(new FormData(form).entries());
+        await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/announcements`, {
+          method: "POST",
+          body: JSON.stringify(values)
+        });
+        form.reset();
+        const current = await requestJson(`/api/teacher/sections/${encodeURIComponent(sectionSelect.value)}/announcements`);
+        renderAnnouncements(current.announcements);
+        setStatus("announcement-status", "Announcement published to linked families.");
+      } catch (error) {
+        setStatus("announcement-status", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#signout").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await requestJson("/api/auth/teacher/logout", { method: "POST", body: "{}" });
+      } finally {
+        window.location.assign("/teacher-login.html");
+      }
+    });
+
+    initialize();
+  </script>
+</body>
+</html>

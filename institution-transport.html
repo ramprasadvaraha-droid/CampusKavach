@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="description" content="Manage school transport routes, buses, stops, and student assignments.">
+  <title>School Transport | CampusKavach</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:light; --ink:#101827; --muted:#64748b; --green:#0d5a48; --paper:#f4f7f3; --line:#dbe5dd; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none!important; }
+    body { min-width:320px; min-height:100vh; margin:0; background:radial-gradient(ellipse at 50% 0%,rgba(212,231,216,.38),transparent 48%),var(--paper); color:var(--ink); font-family:Inter,sans-serif; -webkit-font-smoothing:antialiased; }
+    button,input,select { font:inherit; }
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid rgba(56,189,248,.75); outline-offset:3px; }
+    .page { width:min(1280px,100%); min-height:100vh; margin:0 auto; padding:24px clamp(16px,3vw,42px) 40px; }
+    .topbar,.panel { border:1px solid rgba(213,225,216,.95); border-radius:13px; background:rgba(255,255,255,.92); box-shadow:0 8px 26px rgba(24,57,39,.045); }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px; }
+    .eyebrow { margin:0 0 7px; color:#5b7183; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(24px,3vw,34px); line-height:1.15; }
+    h2,h3,p { margin-top:0; }
+    .actions { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+    .button { min-height:40px; padding:0 13px; border:1px solid #d0dce6; border-radius:9px; background:#fff; color:#35475b; font-size:12px; font-weight:650; text-decoration:none; cursor:pointer; }
+    .button.primary { border-color:var(--green); background:var(--green); color:#fff; }
+    .button.danger { border-color:#e6c6c2; color:#a84138; }
+    .intro { margin:29px 0 18px; }
+    .intro h2 { margin:0; font-size:clamp(34px,5vw,52px); letter-spacing:-1.8px; line-height:1; }
+    .intro p:last-child { max-width:790px; margin:10px 0 0; color:#526778; font-size:13px; line-height:1.65; }
+    .notice { margin-top:17px; padding:13px 15px; border:1px solid #d8e6d9; border-radius:9px; background:#f7fbf7; color:#526778; font-size:12px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
+    .panel { padding:18px; }
+    .panel h3 { margin:0; font-size:17px; letter-spacing:-.3px; }
+    .hint { margin:6px 0 14px; color:#64748b; font-size:11px; line-height:1.55; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field.full { grid-column:1/-1; }
+    .field label { color:#35475b; font-size:11px; font-weight:700; }
+    .field input,.field select { width:100%; min-height:40px; padding:8px 10px; border:1px solid #cad6d0; border-radius:7px; background:#fff; color:#101827; font-size:12px; }
+    .form-actions { grid-column:1/-1; display:flex; align-items:center; gap:10px; }
+    .message { min-height:18px; margin:0; color:#0d7259; font-size:11px; }
+    .message.error { color:#a84138; }
+    .record-list { display:grid; gap:8px; margin-top:15px; }
+    .record { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:11px 12px; border:1px solid #e1e9e3; border-radius:8px; background:#fbfdfb; }
+    .record strong { display:block; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+    .record small { display:block; margin-top:4px; color:#64748b; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }
+    .empty { padding:18px; border:1px dashed #b9c9bd; border-radius:9px; color:#64748b; text-align:center; font-size:12px; line-height:1.6; }
+    .error-banner { margin-top:14px; color:#a84138; font-size:12px; }
+    @media(max-width:720px) { .page { padding:14px 13px 28px; } .topbar { align-items:flex-start; flex-direction:column; padding:16px; } .grid { grid-template-columns:1fr; } }
+    @media(max-width:480px) { .form-grid { grid-template-columns:1fr; } .field.full,.form-actions { grid-column:auto; } .form-actions { align-items:flex-start; flex-direction:column; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div><p class="eyebrow">Institution workspace</p><h1>School transport</h1></div>
+      <nav class="actions" aria-label="Transport actions">
+        <a class="button" href="/institution-dashboard.html">Dashboard</a>
+        <button class="button" id="refresh" type="button">Refresh</button>
+      </nav>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">Routes, vehicles, and riders</p>
+      <h2>Transport setup</h2>
+      <p>Create school-day schedules, register each GPS-equipped bus, and assign students to a route stop. Parent access stays hidden until the school confirms its privacy policy and each guardian opts in.</p>
+    </section>
+    <p class="notice">Only the latest GPS point is stored; no bus location history is retained. Locations older than five minutes are not shown as current. Arrival times use the configured stop schedule and are not traffic-aware ETAs. GPS hardware and a secured webhook feed must be configured separately.</p>
+    <p class="error-banner" id="page-error" role="status" aria-live="polite"></p>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="routes-title">
+        <h3 id="routes-title">Routes</h3>
+        <p class="hint">A route groups its stops and buses. Delete a route only after removing its buses.</p>
+        <form id="route-form" class="form-grid">
+          <div class="field full"><label for="route-name">Route name</label><input id="route-name" name="name" maxlength="80" required></div>
+          <div class="form-actions"><button class="button primary" type="submit">Add route</button><p class="message" role="status"></p></div>
+        </form>
+        <div class="record-list" id="route-list"><p class="empty">Loading routes...</p></div>
+      </section>
+
+      <section class="panel" aria-labelledby="buses-title">
+        <h3 id="buses-title">Buses</h3>
+        <p class="hint">Use the same bus ID and institution ID in the GPS webhook feed. GPS token: configure <code>BUS_GPS_WEBHOOK_TOKEN</code> on the server.</p>
+        <form id="bus-form" class="form-grid">
+          <div class="field"><label for="bus-route">Route</label><select id="bus-route" name="routeId" required><option value="">Add a route first</option></select></div>
+          <div class="field"><label for="vehicle-number">Vehicle number</label><input id="vehicle-number" name="vehicleNumber" maxlength="40" required></div>
+          <div class="form-actions"><button class="button primary" type="submit">Add bus</button><p class="message" role="status"></p></div>
+        </form>
+        <div class="record-list" id="bus-list"><p class="empty">Loading buses...</p></div>
+      </section>
+
+      <section class="panel" aria-labelledby="stops-title">
+        <h3 id="stops-title">Scheduled stops</h3>
+        <p class="hint">Coordinates identify the physical stop for school records. The current parent view shows the bus location, not the stop coordinates.</p>
+        <form id="stop-form" class="form-grid">
+          <div class="field"><label for="stop-route">Route</label><select id="stop-route" name="routeId" required><option value="">Add a route first</option></select></div>
+          <div class="field"><label for="stop-name">Stop name</label><input id="stop-name" name="name" maxlength="80" required></div>
+          <div class="field"><label for="stop-order">Stop order</label><input id="stop-order" name="stopOrder" type="number" min="1" step="1" required></div>
+          <div class="field"><label for="stop-arrival">Scheduled arrival</label><input id="stop-arrival" name="scheduledArrivalTime" type="time" required></div>
+          <div class="field"><label for="stop-latitude">Latitude</label><input id="stop-latitude" name="latitude" type="number" min="-90" max="90" step="any" required></div>
+          <div class="field"><label for="stop-longitude">Longitude</label><input id="stop-longitude" name="longitude" type="number" min="-180" max="180" step="any" required></div>
+          <div class="form-actions"><button class="button primary" type="submit">Add stop</button><p class="message" role="status"></p></div>
+        </form>
+        <div class="record-list" id="stop-list"><p class="empty">Loading stops...</p></div>
+      </section>
+
+      <section class="panel" aria-labelledby="assignments-title">
+        <h3 id="assignments-title">Student assignments</h3>
+        <p class="hint">Each student can have one current bus and stop assignment. Unassign before deleting a bus or stop.</p>
+        <form id="assignment-form" class="form-grid">
+          <div class="field"><label for="assignment-student">Student</label><select id="assignment-student" name="studentId" required><option value="">Loading students...</option></select></div>
+          <div class="field"><label for="assignment-bus">Bus</label><select id="assignment-bus" name="busId" required><option value="">Add a bus first</option></select></div>
+          <div class="field full"><label for="assignment-stop">Stop</label><select id="assignment-stop" name="stopId" required><option value="">Add a stop first</option></select></div>
+          <div class="form-actions"><button class="button primary" type="submit">Save assignment</button><p class="message" role="status"></p></div>
+        </form>
+        <div class="record-list" id="assignment-list"><p class="empty">Loading assignments...</p></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const pageError = document.querySelector("#page-error");
+    let transportData = { routes: [], stops: [], buses: [], assignments: [] };
+    let students = [];
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+      const body = await response.text();
+      let result = {};
+      if (body) {
+        try {
+          result = JSON.parse(body);
+        } catch {
+          throw new Error("The request could not be completed. Please try again.");
+        }
+      }
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      return result;
+    }
+
+    function optionsMarkup(items, label, valueKey = "id") {
+      return `<option value="">Choose ${escapeHTML(label)}</option>${items.map((item) =>
+        `<option value="${escapeHTML(item[valueKey])}">${escapeHTML(item.label)}</option>`
+      ).join("")}`;
+    }
+
+    function render() {
+      const routeById = new Map(transportData.routes.map((item) => [item.id, item]));
+      const busById = new Map(transportData.buses.map((item) => [item.id, item]));
+      document.querySelector("#bus-route").innerHTML = optionsMarkup(transportData.routes.map((item) => ({ ...item, label: item.name })), "route");
+      document.querySelector("#stop-route").innerHTML = optionsMarkup(transportData.routes.map((item) => ({ ...item, label: item.name })), "route");
+      document.querySelector("#assignment-student").innerHTML = optionsMarkup(
+        students.map((student) => ({ id: student.id, label: `${student.name} · ${student.studentId}` })),
+        "student"
+      );
+      document.querySelector("#assignment-bus").innerHTML = optionsMarkup(
+        transportData.buses.map((bus) => ({ id: bus.id, label: `${bus.vehicleNumber} · ${routeById.get(bus.routeId)?.name || "Route"}` })),
+        "bus"
+      );
+      updateStopOptions();
+      document.querySelector("#route-list").innerHTML = transportData.routes.length
+        ? transportData.routes.map((item) => `<article class="record"><div><strong>${escapeHTML(item.name)}</strong><small>${transportData.stops.filter((stop) => stop.routeId === item.id).length} stops · ${transportData.buses.filter((bus) => bus.routeId === item.id).length} buses</small></div><button class="button danger" type="button" data-delete="routes" data-id="${escapeHTML(item.id)}">Delete</button></article>`).join("")
+        : '<p class="empty">No routes configured.</p>';
+      document.querySelector("#bus-list").innerHTML = transportData.buses.length
+        ? transportData.buses.map((bus) => `<article class="record"><div><strong>${escapeHTML(bus.vehicleNumber)}</strong><small>${escapeHTML(routeById.get(bus.routeId)?.name || "Route")} · ${escapeHTML(bus.locationStatus.replace(/_/g, " "))}${bus.location ? ` · updated ${escapeHTML(new Date(bus.location.occurredAt).toLocaleTimeString())}` : ""}${bus.location ? ` · ${Number(bus.location.latitude).toFixed(5)}, ${Number(bus.location.longitude).toFixed(5)}` : ""}</small></div><button class="button danger" type="button" data-delete="buses" data-id="${escapeHTML(bus.id)}">Delete</button></article>`).join("")
+        : '<p class="empty">No buses configured.</p>';
+      document.querySelector("#stop-list").innerHTML = transportData.stops.length
+        ? transportData.stops.map((stop) => `<article class="record"><div><strong>${escapeHTML(routeById.get(stop.routeId)?.name || "Route")} · ${escapeHTML(stop.stopOrder)}. ${escapeHTML(stop.name)}</strong><small>${escapeHTML(stop.scheduledArrivalTime)} · ${Number(stop.latitude).toFixed(5)}, ${Number(stop.longitude).toFixed(5)}</small></div><button class="button danger" type="button" data-delete="stops" data-id="${escapeHTML(stop.id)}">Delete</button></article>`).join("")
+        : '<p class="empty">No stops configured.</p>';
+      document.querySelector("#assignment-list").innerHTML = transportData.assignments.length
+        ? transportData.assignments.map((assignment) => `<article class="record"><div><strong>${escapeHTML(assignment.studentName)} · ${escapeHTML(assignment.externalStudentId)}</strong><small>${escapeHTML(busById.get(assignment.busId)?.vehicleNumber || "Bus")} · ${escapeHTML(transportData.stops.find((stop) => stop.id === assignment.stopId)?.name || "Stop")}</small></div><button class="button danger" type="button" data-delete="assignments" data-id="${escapeHTML(assignment.studentId)}">Unassign</button></article>`).join("")
+        : '<p class="empty">No student transport assignments.</p>';
+    }
+
+    function updateStopOptions() {
+      const selectedBus = transportData.buses.find((bus) => bus.id === document.querySelector("#assignment-bus").value);
+      const routeStops = selectedBus
+        ? transportData.stops.filter((stop) => stop.routeId === selectedBus.routeId)
+        : [];
+      const routeById = new Map(transportData.routes.map((item) => [item.id, item]));
+      document.querySelector("#assignment-stop").innerHTML = optionsMarkup(
+        routeStops.map((stop) => ({ id: stop.id, label: `${routeById.get(stop.routeId)?.name || "Route"} · ${stop.stopOrder}. ${stop.name} · ${stop.scheduledArrivalTime}` })),
+        "stop"
+      );
+    }
+
+    async function load() {
+      pageError.textContent = "";
+      try {
+        const session = await requestJson("/api/auth/me");
+        if (session.role !== "institution") {
+          window.location.replace("/institution-portal.html");
+          return;
+        }
+        const [transport, roster] = await Promise.all([
+          requestJson("/api/institution/transport"),
+          requestJson("/api/institution/students")
+        ]);
+        transportData = transport;
+        students = roster.students;
+        render();
+      } catch (error) {
+        pageError.textContent = error.message;
+      }
+    }
+
+    async function submitForm(form, path, method = "POST") {
+      const button = form.querySelector("button[type=submit]");
+      const message = form.querySelector(".message");
+      button.disabled = true;
+      message.textContent = "";
+      message.classList.remove("error");
+      try {
+        const data = Object.fromEntries(new FormData(form).entries());
+        await requestJson(path, { method, body: JSON.stringify(data) });
+        form.reset();
+        message.textContent = "Saved.";
+        await load();
+      } catch (error) {
+        message.textContent = error.message;
+        message.classList.add("error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.querySelector("#route-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitForm(event.currentTarget, "/api/institution/transport/routes");
+    });
+    document.querySelector("#bus-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitForm(event.currentTarget, "/api/institution/transport/buses");
+    });
+    document.querySelector("#stop-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitForm(event.currentTarget, "/api/institution/transport/stops");
+    });
+    document.querySelector("#assignment-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      void submitForm(event.currentTarget, "/api/institution/transport/assignments", "PUT");
+    });
+    document.querySelector("#assignment-bus").addEventListener("change", updateStopOptions);
+    document.querySelector(".grid").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-delete]");
+      if (!button) return;
+      button.disabled = true;
+      pageError.textContent = "";
+      try {
+        await requestJson(`/api/institution/transport/${button.dataset.delete}/${button.dataset.id}`, { method: "DELETE" });
+        await load();
+      } catch (error) {
+        pageError.textContent = error.message;
+        button.disabled = false;
+      }
+    });
+    document.querySelector("#refresh").addEventListener("click", () => void load());
+    load();
+  </script>
+</body>
+</html>
