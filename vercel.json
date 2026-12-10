@@ -5,6 +5,26 @@
     {
       "source": "/api/:path*",
       "destination": "/api/handler?__campuskavach_path=:path*"
+    },
+    {
+      "source": "/features",
+      "destination": "/features.html"
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/how-it-works.html"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/portal.html"
     }
   ],
   "crons": [

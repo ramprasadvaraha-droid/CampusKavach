@@ -260,6 +260,37 @@ test("owner password reset emails a one-time link, revokes sessions, and reports
   assert.match(await ownerResetPage.text(), /api\/auth\/owner\/reset/);
 });
 
+test("marketing pages have direct routes and shared navigation", async (t) => {
+  const database = createDatabase(":memory:");
+  const server = createBackendServer({ database, recordKey: Buffer.alloc(32, 31), runBackgroundJobs: false });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    server.closeDatabase();
+  });
+
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const pages = [
+    ["/features", "Features | CampusKavach"],
+    ["/how-it-works", "How it works | CampusKavach"],
+    ["/pricing", "Pricing and onboarding | CampusKavach"],
+    ["/contact", "Contact | CampusKavach"],
+    ["/login", "Choose your portal"]
+  ];
+  for (const [route, expectedTitle] of pages) {
+    const response = await fetch(`${baseUrl}${route}`);
+    assert.equal(response.status, 200, `${route} should be available directly`);
+    assert.ok((await response.text()).includes(expectedTitle), `${route} should render the expected page`);
+  }
+
+  const homePage = await fetch(baseUrl);
+  assert.equal(homePage.status, 200);
+  assert.match(await homePage.text(), /href="\/features"/);
+  const sharedStyles = await fetch(`${baseUrl}/assets/marketing-pages.css`);
+  assert.equal(sharedStyles.status, 200);
+  assert.match(sharedStyles.headers.get("content-type"), /text\/css/);
+});
+
 test("Neon SQL adapter converts SQLite placeholders, aliases, and ignore inserts", () => {
   assert.equal(
     toPostgresSql("SELECT institutions.name AS institutionName FROM institutions WHERE id = ? COLLATE NOCASE"),

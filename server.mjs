@@ -51,6 +51,15 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const staticPages = new Map([
   ["/", "index.html"],
   ["/index.html", "index.html"],
+  ["/features", "features.html"],
+  ["/how-it-works", "how-it-works.html"],
+  ["/pricing", "pricing.html"],
+  ["/contact", "contact.html"],
+  ["/login", "portal.html"],
+  ["/features.html", "features.html"],
+  ["/how-it-works.html", "how-it-works.html"],
+  ["/pricing.html", "pricing.html"],
+  ["/contact.html", "contact.html"],
   ["/portal.html", "portal.html"],
   ["/institution-login.html", "institution-login.html"],
   ["/institution-dashboard.html", "institution-dashboard.html"],
@@ -78,6 +87,7 @@ const staticAssets = new Map([
   ["/assets/admissions.js", "assets/admissions.js"],
   ["/assets/admission-application.js", "assets/admission-application.js"],
   ["/assets/push-notifications.js", "assets/push-notifications.js"],
+  ["/assets/marketing-pages.css", "assets/marketing-pages.css"],
   ["/assets/site.css", "assets/site.css"],
   ["/assets/site.js", "assets/site.js"],
   ["/firebase-messaging-sw.js", "firebase-messaging-sw.js"]
